@@ -1077,6 +1077,14 @@ def main():
     pmk = poly_markets(cids)
 
     settled = settle(state, log_rows, mk, pmk, now)
+    # every bet is in the learning log (backfills bets placed before bet-logging existed)
+    logged = {r.get("tradeId") for r in log_rows if r.get("kind") == "bet"}
+    for t in state["trades"]:
+        if t["id"] not in logged:
+            log_rows.append({"ts": t["openedAt"], "side": t["side"], "kind": "bet", "betKind": t["kind"], "tradeId": t["id"],
+                             "label": t["label"], "sport": t.get("sport"), "band": t.get("band"), "double": t.get("double"),
+                             "cappers": t.get("cappers") or [], "entry": t["entry"], "stake": t["cost"],
+                             "sizing": t.get("sizing") or {"rule": "flat $2/$3/$5 (before bankroll rules)"}})
     update_scorecards(state)
     entered, combos, learn, priors = [], [], {}, {}
     for side in SIDES:
