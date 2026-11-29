@@ -1,13 +1,16 @@
 {
- "generatedAt": "Sun Nov 29 \u00b7 3:10 AM PT",
- "ts": 1795950623,
+ "generatedAt": "Sun Nov 29 \u00b7 3:23 AM PT",
+ "ts": 1795951424,
+ "race": 1,
+ "raceStarted": "Sun Nov 29 \u00b7 3:23 AM PT",
+ "rules": "combo-only (2 legs), best pairs, ride to settlement",
  "note": "Paper money only. No capper names in this file.",
  "sides": {
   "kalshi": {
    "name": "Kalshi Scanner",
    "mode": "full",
    "equity": 100.0,
-   "cash": 97.0,
+   "cash": 100.0,
    "change": 0.0,
    "record": {
     "n": 0,
@@ -36,7 +39,7 @@
     "pnl": 0,
     "roi": null
    },
-   "open": 1,
+   "open": 0,
    "today": {
     "n": 0,
     "w": 0,
@@ -66,7 +69,7 @@
    "name": "Polymarket Scanner",
    "mode": "full",
    "equity": 100.0,
-   "cash": 1.0,
+   "cash": 85.0,
    "change": 0.0,
    "record": {
     "n": 0,
@@ -95,7 +98,7 @@
     "pnl": 0,
     "roi": null
    },
-   "open": 35,
+   "open": 5,
    "today": {
     "n": 0,
     "w": 0,
@@ -122,6 +125,37 @@
    "settledLast24h": []
   }
  },
+ "archives": [
+  {
+   "name": "Race 0 (pre-reset)",
+   "sides": {
+    "kalshi": {
+     "settled": {
+      "n": 0,
+      "w": 0,
+      "l": 0,
+      "p": 0,
+      "staked": 0,
+      "pnl": 0,
+      "roi": null
+     },
+     "open": 1
+    },
+    "poly": {
+     "settled": {
+      "n": 0,
+      "w": 0,
+      "l": 0,
+      "p": 0,
+      "staked": 0,
+      "pnl": 0,
+      "roi": null
+     },
+     "open": 35
+    }
+   }
+  }
+ ],
  "leader": "Tied",
  "gap": 0.0
 }
