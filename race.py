@@ -995,6 +995,10 @@ def side_summary(state, side, log_rows, agg, weights, info, notes):
         "learned": learned[:40], "activeWeights": len(weights), "mode": info.get("mode"),
         "feedUpdated": info.get("feedUpdated"), "feedError": info.get("error"), "notes": notes.get(side, {}),
         "bankroll": bankroll(state, side), "scorecardPrior": scorecard_prior(state, side),
+        "portfolio": {"cash": state["sides"][side]["cash"], "positionsValue": positions_value(state, side),
+                      "total": round(state["sides"][side]["cash"] + positions_value(state, side), 2),
+                      "cost": round(sum(t["cost"] for t in side_open(state, side)), 2),
+                      "payoutIfAllWin": round(sum(t.get("payout") or 0 for t in side_open(state, side)), 2)},
     }
 
 
@@ -1022,13 +1026,66 @@ def daily_review(state, summaries, now):
     return out
 
 
+def kalshi_bid(m, yes_no):
+    """What a position could be sold for right now (the side's bid), like Kalshi's market value."""
+    yes = (yes_no or "").lower() == "yes"
+    v = fnum(m.get("yes_bid_dollars" if yes else "no_bid_dollars"))
+    if not v:
+        last = fnum(m.get("last_price_dollars"))
+        if last is not None:
+            v = last if yes else 1 - last
+    return v
+
+
+def leg_mark(leg, mk, pmk):
+    if leg.get("value") is not None:
+        return float(leg["value"]), "settled"
+    if leg.get("ticker"):
+        m = mk.get(leg["ticker"]) or {}
+        v = kalshi_settle_value(m, leg.get("yesNo"))
+        if v is not None:
+            return v, "settled"
+        b = kalshi_bid(m, leg.get("yesNo")) if m else None
+        return b, "Kalshi"
+    m = pmk.get(leg.get("cid")) or {}
+    return (poly_price(m, leg.get("polySide")) if m else None), "Polymarket"
+
+
+def mark_positions(state, mk, pmk):
+    """Kalshi-portfolio view of every open bet: market value at the live price, payout, gain/loss."""
+    for t in state["trades"]:
+        if t["status"] != "open":
+            continue
+        if t["kind"] == "single":
+            px, src = leg_mark(t, mk, pmk)
+        else:
+            marks = [leg_mark(l, mk, pmk) for l in t["legs"]]
+            px = None if any(m[0] is None for m in marks) else marks[0][0] * marks[1][0]
+            src = "Kalshi" if all(m[1] in ("Kalshi", "settled") for m in marks) else "Polymarket"
+        t["payout"] = round(t["contracts"] * 1.0, 2)
+        t["avgPx"] = round(t["cost"] / t["contracts"], 4) if t["contracts"] else None
+        if px is None:
+            px = t["entry"]
+            src = "entry (no live price)"
+        t["mark"] = round(px, 4)
+        t["markSrc"] = src
+        t["value"] = round(t["contracts"] * px, 2)
+        t["gl"] = round(t["value"] - t["cost"], 2)
+        t["glPct"] = round(t["gl"] / t["cost"] * 100, 1) if t["cost"] else None
+
+
+def positions_value(state, side):
+    return round(sum(t.get("value", t["cost"]) for t in side_open(state, side)), 2)
+
+
 def trade_view(t):
     v = {k: t.get(k) for k in ("id", "side", "kind", "status", "label", "game", "sport", "venue", "ticker", "yesNo",
                                 "cappers", "capperCount", "usd", "double", "why", "entry", "scannerPx", "band",
-                                "contracts", "fee", "stake", "cost", "result", "pnl", "startTs", "openedAt", "settledAt")}
+                                "contracts", "fee", "stake", "cost", "result", "pnl", "startTs", "openedAt", "settledAt",
+                                "payout", "avgPx", "mark", "markSrc", "value", "gl", "glPct")}
     if t["kind"] == "combo":
         v["legs"] = [{k: l.get(k) for k in ("label", "game", "ticker", "yesNo", "entry", "double", "cappers", "result",
-                                             "learnedWeight", "startTs")} for l in t["legs"]]
+                                             "learnedWeight", "startTs", "venue")} for l in t["legs"]]
     return v
 
 
@@ -1096,7 +1153,10 @@ def main():
         combos += c
     state["lastTick"] = now
     state["ticks"] = int(state.get("ticks") or 0) + 1
-    state["equity"].append({"ts": now, "kalshi": equity(state, "kalshi"), "poly": equity(state, "poly")})
+    mark_positions(state, mk, pmk)
+    state["equity"].append({"ts": now, "kalshi": equity(state, "kalshi"), "poly": equity(state, "poly"),
+                            "kalshiTotal": round(state["sides"]["kalshi"]["cash"] + positions_value(state, "kalshi"), 2),
+                            "polyTotal": round(state["sides"]["poly"]["cash"] + positions_value(state, "poly"), 2)})
     state["equity"] = state["equity"][-3000:]
 
     summaries = {side: side_summary(state, side, log_rows, learn[side][1], learn[side][0], infos[side], notes) for side in SIDES}

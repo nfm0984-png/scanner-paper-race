@@ -23,7 +23,7 @@
   function statCard(cl, label, val, sub, vc) { return `<div class="stat ${cl}"><div class="lbl">${label}</div><div class="val ${vc || ""}">${val}</div><div class="sub">${sub}</div></div>`; }
 
   function chart(series) {
-    const a = (series || []).filter((p) => p && p.kalshi != null);
+    const a = (series || []).filter((p) => p && p.kalshi != null).map((p) => ({ ts: p.ts, kalshi: p.kalshiTotal ?? p.kalshi, poly: p.polyTotal ?? p.poly }));
     if (a.length < 2) return '<p class="note">The equity chart fills in after a couple of 30-minute ticks.</p>';
     const w = 1050, h = 240, L = 58, R = 16, T = 16, B = 28;
     let min = Math.min(...a.map((p) => Math.min(p.kalshi, p.poly))), max = Math.max(...a.map((p) => Math.max(p.kalshi, p.poly)));
@@ -36,7 +36,7 @@
     for (let i = 0; i <= 4; i++) { const v = min + (max - min) * (i / 4), yy = y(v); grid += `<line x1="${L}" x2="${w - R}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="#E9E3FB"/><text x="${L - 8}" y="${(yy + 4).toFixed(1)}" text-anchor="end" fill="#8B7FA8" font-size="11">${money(v)}</text>`; }
     const base = `<line x1="${L}" x2="${w - R}" y1="${y(100).toFixed(1)}" y2="${y(100).toFixed(1)}" stroke="#C4B5FD" stroke-dasharray="4 4"/>`;
     return `<svg class="chart-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${grid}${base}<path d="${path("kalshi")}" fill="none" stroke="#7C3AED" stroke-width="2.4"/><path d="${path("poly")}" fill="none" stroke="#2563EB" stroke-width="2.4"/></svg>
-      <div class="legend"><span><i style="background:#7C3AED"></i>Kalshi side ${money(K.equity)}</span><span><i style="background:#2563EB"></i>Polymarket side ${money(P.equity)}</span><span class="muted">Dashed line = $100 start. Open bets count at cost.</span></div>`;
+      <div class="legend"><span><i style="background:#7C3AED"></i>Kalshi side ${money((K.portfolio || {}).total ?? K.equity)}</span><span><i style="background:#2563EB"></i>Polymarket side ${money((P.portfolio || {}).total ?? P.equity)}</span><span class="muted">Dashed line = $100 start. Totals = cash + open positions at the live Kalshi price.</span></div>`;
   }
 
   function splitTable(obj, title) {
@@ -59,6 +59,28 @@
       <h3 class="muted" style="margin-top:12px">Combos by grade</h3>${splitTable(s.byDoubleCombos, "Combo grade")}</div>`;
   }
 
+  function portfolio(key, s, list) {
+    const pf = s.portfolio || {};
+    const rows = list.filter((t) => t.side === key);
+    const head = `<div class="kv"><div><span>Cash</span><b>${money(pf.cash)}</b></div><div><span>Positions value</span><b>${money(pf.positionsValue)}</b></div><div><span>Total</span><b class="${cls((pf.total || 0) - 100)}">${money(pf.total)}</b></div></div>
+      <p class="muted">Cost of open positions ${money(pf.cost)} · pays ${money(pf.payoutIfAllWin)} if every one wins · marked at the live Kalshi bid (what you could sell for now) as of ${esc(D.updatedAt || "")}.</p>`;
+    if (!rows.length) return `<div class="card"><div class="card-kicker">${sideTag(key)}</div><div class="card-title">Portfolio</div>${head}<p class="note">No open positions.</p></div>`;
+    const sideBadge = (t) => t.kind === "combo" ? '<span class="tag combo">Combo · Yes</span>' : `<span class="tag ${String(t.yesNo).toLowerCase() === "no" ? "loss" : "win"}">${esc(t.yesNo || "")}</span>`;
+    const body = rows.map((t) => {
+      const poly = t.venue === "Polymarket" || t.markSrc === "Polymarket";
+      const sub = t.kind === "combo" ? (t.legs || []).map((l) => `${l.result ? (l.result === "win" ? "✓" : l.result === "loss" ? "✗" : "•") : "○"} ${esc(l.label)} (${esc(String(l.yesNo || ""))}) @ ${cents(l.entry)}`).join("<br>") : esc(t.game);
+      const caps = (t.cappers || []).length ? esc(t.cappers.slice(0, 2).join(", ")) + (t.cappers.length > 2 ? ` +${t.cappers.length - 2}` : "") : "";
+      return `<tr><td>${t.double ? '<span class="tag dbl">🎯</span>' : ""}${poly ? '<span class="tag p">Polymarket-only</span>' : ""}<b>${esc(t.label)}</b><div class="legs">${sub}</div><div class="muted">${caps}${caps ? " · " : ""}starts ${ptTime(t.startTs)}</div></td>
+        <td>${sideBadge(t)}</td><td>${t.contracts != null ? Number(t.contracts).toFixed(2) : "—"}</td><td>${cents(t.avgPx)}</td><td>${money(t.cost)}</td>
+        <td>${money(t.value)}<div class="muted">${cents(t.mark)}${t.markSrc && t.markSrc !== "Kalshi" ? " · " + esc(t.markSrc) : ""}</div></td><td>${money(t.payout)}</td>
+        <td class="${cls(t.gl)}"><b>${signed(t.gl)}</b><div>${t.glPct != null ? (t.glPct > 0 ? "+" : "") + t.glPct + "%" : ""}</div></td></tr>`;
+    }).join("");
+    const sum = rows.reduce((acc, t) => { acc.c += t.cost || 0; acc.v += t.value || 0; acc.p += t.payout || 0; return acc; }, { c: 0, v: 0, p: 0 });
+    const gl = sum.v - sum.c;
+    return `<div class="card"><div class="card-kicker">${sideTag(key)}</div><div class="card-title">Portfolio · ${rows.length} positions</div>${head}
+      <div class="table-wrap"><table class="t"><tr><th>Market</th><th>Side</th><th>Contracts</th><th>Avg price</th><th>Cost</th><th>Market value</th><th>Payout if win</th><th>Gain / loss</th></tr>${body}
+      <tr><td><b>Total</b></td><td></td><td></td><td></td><td><b>${money(sum.c)}</b></td><td><b>${money(sum.v)}</b></td><td><b>${money(sum.p)}</b></td><td class="${cls(gl)}"><b>${signed(gl)}</b><div>${sum.c ? (gl > 0 ? "+" : "") + (gl / sum.c * 100).toFixed(1) + "%" : ""}</div></td></tr></table></div></div>`;
+  }
   function tradeTable(list, settled) {
     if (!list.length) return `<p class="note">${settled ? "No settled trades yet. Results post once the games finish and the markets settle." : "No open trades right now. New pre-game picks are entered on the next 30-minute tick after the scanner publishes them."}</p>`;
     return `<div class="table-wrap"><table class="t"><tr><th>Side</th><th>Pick</th><th>Capper(s)</th><th>Entry</th><th>Stake</th><th>${settled ? "Result" : "Starts"}</th></tr>${list.map((t) => {
@@ -82,16 +104,17 @@
 
   const trades = D.trades || [];
   const open = trades.filter((t) => t.status === "open"), done = trades.filter((t) => t.status === "settled");
-  const lead = Math.abs((K.equity || 0) - (P.equity || 0)) < 0.005 ? "Tied" : (K.equity > P.equity ? "Kalshi" : "Polymarket");
+  const kt = (K.portfolio || {}).total ?? K.equity ?? 0, ptot = (P.portfolio || {}).total ?? P.equity ?? 0;
+  const lead = Math.abs(kt - ptot) < 0.005 ? "Tied" : (kt > ptot ? "Kalshi" : "Polymarket");
   const R = D.rules || {};
   document.getElementById("root").innerHTML = `<div class="wrap">
     <header class="hero"><div class="hero-row"><div class="hero-copy"><div class="hero-kicker">Paper money only · runs on GitHub every 30 min</div><h1>Scanner Paper Race</h1>
       <p class="hero-sub">Kalshi Scanner picks vs Polymarket Scanner picks, $100 each. Stakes scale with each balance ($2–$5 at $100), soonest games first, plus every qualifying 2-pick combo.</p></div>
       <div class="hero-live"><div class="hero-live-label">Updated</div><div class="hero-refresh" style="font-size:15px;color:#fff;font-weight:800">${esc(D.updatedAt || "—")}</div><div class="hero-refresh">Started ${esc(D.startedAt || "—")}</div></div></div></header>
-    <div class="stats">${statCard("side-k", "Kalshi side", money(K.equity), `${rec(K.all)} · ROI ${roi(K.all)}`, cls(K.change))}${statCard("side-p", "Polymarket side", money(P.equity), `${rec(P.all)} · ROI ${roi(P.all)}`, cls(P.change))}${statCard("", "Leader", lead, "Head-to-head $100 race")}${statCard("", "Gap", money(Math.abs((K.equity || 0) - (P.equity || 0))), `${open.length} open · ${done.length} settled`)}</div>
+    <div class="stats">${statCard("side-k", "Kalshi side", money((K.portfolio || {}).total ?? K.equity), `Cash ${money((K.portfolio || {}).cash)} · ${rec(K.all)} · ROI ${roi(K.all)}`, cls(((K.portfolio || {}).total ?? K.equity) - 100))}${statCard("side-p", "Polymarket side", money((P.portfolio || {}).total ?? P.equity), `Cash ${money((P.portfolio || {}).cash)} · ${rec(P.all)} · ROI ${roi(P.all)}`, cls(((P.portfolio || {}).total ?? P.equity) - 100))}${statCard("", "Leader", lead, "Head-to-head $100 race")}${statCard("", "Gap", money(Math.abs(kt - ptot)), `${open.length} open · ${done.length} settled`)}</div>
     <nav class="tabs" role="tablist">${["Race", "Open", "Settled", "Learned", "Rules"].map((t, i) => `<button type="button" data-tab="${t}" aria-selected="${i === 0}">${t}${t === "Open" ? " (" + open.length + ")" : t === "Settled" ? " (" + done.length + ")" : ""}</button>`).join("")}</nav>
     <section data-panel="Race"><div class="card"><div class="card-kicker">Equity</div><div class="card-title">Kalshi vs Polymarket</div>${chart(D.equity)}</div><div class="grid2">${sideCard("kalshi", K)}${sideCard("poly", P)}</div></section>
-    <section data-panel="Open" hidden><div class="card"><div class="card-title">Open trades</div>${tradeTable(open, false)}</div></section>
+    <section data-panel="Open" hidden>${portfolio("poly", P, open)}${portfolio("kalshi", K, open)}</section>
     <section data-panel="Settled" hidden><div class="card"><div class="card-title">Settled trades</div>${tradeTable(done, true)}</div></section>
     <section data-panel="Learned" hidden><div class="grid2">${learnedCard("kalshi", K)}${learnedCard("poly", P)}</div></section>
     <section data-panel="Rules" hidden><div class="grid2">${bankCard("kalshi", K)}${bankCard("poly", P)}</div><div class="card"><div class="card-title">How the race works</div><ul class="note" style="padding-left:18px;line-height:1.7">
