@@ -1,0 +1,102 @@
+(function () {
+  "use strict";
+  const D = window.__DATA || {};
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const money = (v) => (v == null ? "—" : (v < 0 ? "-$" : "$") + Math.abs(v).toFixed(2));
+  const signed = (v) => (v == null ? "—" : (v > 0 ? "+" : v < 0 ? "-" : "") + "$" + Math.abs(v).toFixed(2));
+  const cents = (p) => (p == null ? "—" : Math.round(p * 100) + "¢");
+  const cls = (v) => (v > 0 ? "up" : v < 0 ? "down" : "");
+  const rec = (r) => (r && r.n ? `${r.w}–${r.l}${r.p ? "–" + r.p : ""}` : "0–0");
+  const roi = (r) => (r && r.roi != null ? (r.roi > 0 ? "+" : "") + r.roi + "%" : "—");
+  const ptTime = (ts) => (ts ? new Date(ts * 1000).toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " PT" : "");
+  const S = D.sides || {}, K = S.kalshi || {}, P = S.poly || {};
+  const sideTag = (s) => (s === "kalshi" ? '<span class="tag k">Kalshi side</span>' : '<span class="tag p">Polymarket side</span>');
+
+  function statCard(cl, label, val, sub, vc) { return `<div class="stat ${cl}"><div class="lbl">${label}</div><div class="val ${vc || ""}">${val}</div><div class="sub">${sub}</div></div>`; }
+
+  function chart(series) {
+    const a = (series || []).filter((p) => p && p.kalshi != null);
+    if (a.length < 2) return '<p class="note">The equity chart fills in after a couple of 30-minute ticks.</p>';
+    const w = 1050, h = 240, L = 58, R = 16, T = 16, B = 28;
+    let min = Math.min(...a.map((p) => Math.min(p.kalshi, p.poly))), max = Math.max(...a.map((p) => Math.max(p.kalshi, p.poly)));
+    if (max - min < 2) { min -= 1; max += 1; }
+    const span = max - min; min -= span * 0.08; max += span * 0.08;
+    const t0 = a[0].ts, t1 = a[a.length - 1].ts;
+    const x = (t) => L + ((t - t0) / Math.max(t1 - t0, 1)) * (w - L - R), y = (v) => T + (1 - (v - min) / (max - min)) * (h - T - B);
+    const path = (k) => a.map((p, i) => (i ? "L" : "M") + x(p.ts).toFixed(1) + " " + y(p[k]).toFixed(1)).join(" ");
+    let grid = "";
+    for (let i = 0; i <= 4; i++) { const v = min + (max - min) * (i / 4), yy = y(v); grid += `<line x1="${L}" x2="${w - R}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="#E9E3FB"/><text x="${L - 8}" y="${(yy + 4).toFixed(1)}" text-anchor="end" fill="#8B7FA8" font-size="11">${money(v)}</text>`; }
+    const base = `<line x1="${L}" x2="${w - R}" y1="${y(100).toFixed(1)}" y2="${y(100).toFixed(1)}" stroke="#C4B5FD" stroke-dasharray="4 4"/>`;
+    return `<svg class="chart-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${grid}${base}<path d="${path("kalshi")}" fill="none" stroke="#7C3AED" stroke-width="2.4"/><path d="${path("poly")}" fill="none" stroke="#2563EB" stroke-width="2.4"/></svg>
+      <div class="legend"><span><i style="background:#7C3AED"></i>Kalshi side ${money(K.equity)}</span><span><i style="background:#2563EB"></i>Polymarket side ${money(P.equity)}</span><span class="muted">Dashed line = $100 start. Open bets count at cost.</span></div>`;
+  }
+
+  function splitTable(obj, title) {
+    const rows = Object.entries(obj || {});
+    if (!rows.length) return `<p class="note">${title}: nothing settled yet.</p>`;
+    return `<table class="t"><tr><th>${title}</th><th>W–L</th><th>Staked</th><th>P&amp;L</th><th>ROI</th></tr>${rows.map(([k, r]) => `<tr><td>${esc(k)}</td><td>${rec(r)}</td><td>${money(r.staked)}</td><td class="${cls(r.pnl)}">${signed(r.pnl)}</td><td>${roi(r)}</td></tr>`).join("")}</table>`;
+  }
+
+  function sideCard(key, s) {
+    const n = s.notes || {}, sk = n.skipped || {};
+    const skipTxt = Object.keys(sk).length ? Object.entries(sk).map(([k, v]) => `${v} ${esc(k)}`).join(" · ") : "none";
+    const mode = s.mode === "full" ? "Reading the full (decrypted) picks with cappers and Double grade" : s.mode === "public" ? "Public mode: plain slate only, no capper names or Double grade" : "Feed error";
+    return `<div class="card"><div class="card-kicker">${sideTag(key)}</div><div class="card-title">${esc(s.name)}</div>
+      <div class="kv"><div><span>Balance (equity)</span><b class="${cls(s.change)}">${money(s.equity)}</b></div><div><span>W–L · ROI</span><b>${rec(s.all)} · ${roi(s.all)}</b></div><div><span>Cash · open</span><b>${money(s.cash)} · ${s.open}</b></div></div>
+      <div class="kv"><div><span>Singles</span><b>${rec(s.singles)} · ${roi(s.singles)}</b></div><div><span>Combos</span><b>${rec(s.combos)} · ${roi(s.combos)}</b></div><div><span>P&amp;L</span><b class="${cls(s.all && s.all.pnl)}">${signed(s.all && s.all.pnl)}</b></div></div>
+      <p class="note">${mode}. Scanner updated ${esc(s.feedUpdated || "—")}${s.feedError ? " · " + esc(s.feedError) : ""}.<br>
+      Last tick: ${n.picksInFeed || 0} picks in the scanner, ${n.preGame || 0} pre-game, ${n.doubleInFeed || 0} Double-grade. Entered ${n.enteredNow || 0} new. Skipped: ${skipTxt}.<br>
+      Hourly combo: ${esc(n.combo || "—")}${s.lastCombo ? " (last " + esc(s.lastCombo) + ")" : ""}.</p>
+      <h3 class="muted" style="margin-top:12px">Double-grade vs non-Double (singles)</h3>${splitTable(s.byDouble, "Grade")}
+      <h3 class="muted" style="margin-top:12px">Combos by grade</h3>${splitTable(s.byDoubleCombos, "Combo grade")}</div>`;
+  }
+
+  function tradeTable(list, settled) {
+    if (!list.length) return `<p class="note">${settled ? "No settled trades yet. Results post once the games finish and the markets settle." : "No open trades right now. New pre-game picks are entered on the next 30-minute tick after the scanner publishes them."}</p>`;
+    return `<div class="table-wrap"><table class="t"><tr><th>Side</th><th>Pick</th><th>Capper(s)</th><th>Entry</th><th>Stake</th><th>${settled ? "Result" : "Starts"}</th></tr>${list.map((t) => {
+      const legs = t.kind === "combo" ? `<div class="legs">${(t.legs || []).map((l) => `${l.result ? (l.result === "win" ? "✓" : l.result === "loss" ? "✗" : "•") : "○"} ${esc(l.label)} @ ${cents(l.entry)}${l.double ? " 🎯" : ""} · ${esc(l.game)}`).join("<br>")}</div>` : `<div class="legs">${esc(t.game)}${t.yesNo ? " · BUY " + esc(String(t.yesNo).toUpperCase()) : ""}</div>`;
+      const caps = (t.cappers || []).length ? esc(t.cappers.slice(0, 3).join(", ")) + (t.cappers.length > 3 ? ` +${t.cappers.length - 3}` : "") : (t.capperCount ? `${t.capperCount} capper(s)` : "—");
+      const res = settled ? `<span class="tag ${t.result}">${esc(t.result)}</span> <b class="${cls(t.pnl)}">${signed(t.pnl)}</b><div class="muted">${ptTime(t.settledAt)}</div>` : `<span class="muted">${ptTime(t.startTs)}</span>`;
+      return `<tr><td>${sideTag(t.side)}</td><td>${t.kind === "combo" ? '<span class="tag combo">2-pick combo</span>' : ""}${t.double ? '<span class="tag dbl">🎯 Double-grade</span>' : ""}<b>${esc(t.label)}</b>${legs}</td><td>${caps}${t.usd ? `<div class="muted">$${Number(t.usd).toLocaleString()} backing</div>` : ""}</td><td>${cents(t.entry)}${t.scannerPx != null ? `<div class="muted">scanner ${cents(t.scannerPx)}</div>` : ""}</td><td>${money(t.cost)}</td><td>${res}</td></tr>`;
+    }).join("")}</table></div>`;
+  }
+
+  function learnedCard(key, s) {
+    const L = s.learned || [];
+    const act = L.filter((x) => x.active), wait = L.filter((x) => !x.active);
+    const name = (f) => esc(f.replace(/^capper:/, "Capper: ").replace(/^sport:/, "Sport: ").replace(/^band:/, "Price ").replace(/^double:yes/, "Double-grade").replace(/^double:no/, "Non-Double").replace(/^double:unknown/, "Ungraded"));
+    const row = (x) => `<tr><td>${name(x.feature)}</td><td>${x.w}–${x.l}</td><td>${x.meanRoi > 0 ? "+" : ""}${Math.round(x.meanRoi * 100)}%</td><td><b class="${x.weight > 1 ? "up" : x.weight < 1 ? "down" : ""}">${x.weight.toFixed(2)}×</b></td></tr>`;
+    return `<div class="card"><div class="card-kicker">${sideTag(key)}</div><div class="card-title">What it learned</div>
+      <p class="note">Every settled single and every combo leg is graded by capper, sport, price band and Double vs non-Double. Once a group has ${(D.rules || {}).learnMinN || 10}+ graded results, its weight moves slowly (capped at 0.70×–1.30×) and tilts which picks go into the hourly combo.</p>
+      ${act.length ? `<table class="t"><tr><th>Pattern</th><th>W–L</th><th>Avg return</th><th>Combo weight</th></tr>${act.map(row).join("")}</table>` : '<p class="note"><b>Still collecting:</b> no pattern has enough results yet, so combo picks use the scanner ranking (Double-grade first).</p>'}
+      ${wait.length ? `<details style="margin-top:10px"><summary class="muted">Building samples (${wait.length})</summary><table class="t">${wait.slice(0, 25).map(row).join("")}</table></details>` : ""}</div>`;
+  }
+
+  const trades = D.trades || [];
+  const open = trades.filter((t) => t.status === "open"), done = trades.filter((t) => t.status === "settled");
+  const lead = Math.abs((K.equity || 0) - (P.equity || 0)) < 0.005 ? "Tied" : (K.equity > P.equity ? "Kalshi" : "Polymarket");
+  const R = D.rules || {};
+  document.getElementById("root").innerHTML = `<div class="wrap">
+    <header class="hero"><div class="hero-row"><div class="hero-copy"><div class="hero-kicker">Paper money only · runs on GitHub every 30 min</div><h1>Scanner Paper Race</h1>
+      <p class="hero-sub">Kalshi Scanner picks vs Polymarket Scanner picks, $100 each. Flat $2–$5 per pick, $5 on Double-grade, plus one 2-pick combo per side each hour.</p></div>
+      <div class="hero-live"><div class="hero-live-label">Updated</div><div class="hero-refresh" style="font-size:15px;color:#fff;font-weight:800">${esc(D.updatedAt || "—")}</div><div class="hero-refresh">Started ${esc(D.startedAt || "—")}</div></div></div></header>
+    <div class="stats">${statCard("side-k", "Kalshi side", money(K.equity), `${rec(K.all)} · ROI ${roi(K.all)}`, cls(K.change))}${statCard("side-p", "Polymarket side", money(P.equity), `${rec(P.all)} · ROI ${roi(P.all)}`, cls(P.change))}${statCard("", "Leader", lead, "Head-to-head $100 race")}${statCard("", "Gap", money(Math.abs((K.equity || 0) - (P.equity || 0))), `${open.length} open · ${done.length} settled`)}</div>
+    <nav class="tabs" role="tablist">${["Race", "Open", "Settled", "Learned", "Rules"].map((t, i) => `<button type="button" data-tab="${t}" aria-selected="${i === 0}">${t}${t === "Open" ? " (" + open.length + ")" : t === "Settled" ? " (" + done.length + ")" : ""}</button>`).join("")}</nav>
+    <section data-panel="Race"><div class="card"><div class="card-kicker">Equity</div><div class="card-title">Kalshi vs Polymarket</div>${chart(D.equity)}</div><div class="grid2">${sideCard("kalshi", K)}${sideCard("poly", P)}</div></section>
+    <section data-panel="Open" hidden><div class="card"><div class="card-title">Open trades</div>${tradeTable(open, false)}</div></section>
+    <section data-panel="Settled" hidden><div class="card"><div class="card-title">Settled trades</div>${tradeTable(done, true)}</div></section>
+    <section data-panel="Learned" hidden><div class="grid2">${learnedCard("kalshi", K)}${learnedCard("poly", P)}</div></section>
+    <section data-panel="Rules" hidden><div class="card"><div class="card-title">How the race works</div><ul class="note" style="padding-left:18px;line-height:1.7">
+      <li><b>Paper money only.</b> No real orders, no account logins. Prices and results come from Kalshi's and Polymarket's public market data.</li>
+      <li><b>Kalshi side</b> copies every new pre-game pick on the Kalshi Scanner; <b>Polymarket side</b> copies every new pre-game pick on the Polymarket Scanner (most map to a Kalshi contract, so both are priced on Kalshi; Polymarket-only picks use Polymarket's price).</li>
+      <li>Each pick is bought once at the live ask, with Kalshi's taker fee included. One ticket per game and market type (the strongest side).</li>
+      <li><b>Stakes:</b> $${R.stakeDouble} on Double-grade picks, $${R.stakeStrong} when 2+ cappers or a 3x-usual-size bet back it, otherwise $${R.stakeBase}. Never more than ${Math.round((R.maxPct || 0.1) * 100)}% of the side's balance on one ticket, and open bets never tie up more than ${Math.round((R.maxOpenPct || 0.6) * 100)}% of it. No doubling up after losses.</li>
+      <li><b>Hourly combo:</b> each side builds one 2-pick combo from two different games, Double-grade and top-ranked picks first, legs priced 35–90¢. Paper-priced as leg × leg. $5 if both legs are Double-grade, otherwise $3.</li>
+      <li><b>Learning:</b> graded by capper, sport, price band and Double vs non-Double. Weights move only after ${R.learnMinN || 10}+ results and stay within 0.70×–1.30×.</li>
+      <li>Picks that settle more than a week out (season futures) are skipped so money isn't locked up.</li></ul></div></section>
+  </div>`;
+  document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+    document.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.getAttribute("data-panel") !== b.getAttribute("data-tab"); });
+  }));
+})();

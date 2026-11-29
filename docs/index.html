@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#4C1D95" />
+<title>Scanner Paper Race</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%81%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="base.css?v=1" />
+<link rel="stylesheet" href="race.css?v=1" />
+</head>
+<body>
+<div id="root"><div id="boot">Unlocking…</div></div>
+<script>
+var LS_KEY = "kalshi-scanner-gate"; // same passcode + gate as the Kalshi Scanner, so an unlocked device opens automatically
+function hexToBytes(hex) {
+  var out = new Uint8Array(hex.length / 2);
+  for (var i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+  return out;
+}
+function bytesToHex(buf) {
+  var u = new Uint8Array(buf), s = "";
+  for (var i = 0; i < u.length; i++) s += (u[i] + 256).toString(16).slice(-2);
+  return s;
+}
+function b64ToBytes(b64) {
+  var bin = atob(b64), u = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+function bytesToB64(buf) {
+  var u = new Uint8Array(buf), s = "";
+  for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]);
+  return btoa(s);
+}
+function concatBytes(a, b, c) {
+  var out = new Uint8Array(a.length + (b ? b.length : 0) + (c ? c.length : 0));
+  out.set(a, 0);
+  if (b) out.set(b, a.length);
+  if (c) out.set(c, a.length + (b ? b.length : 0));
+  return out;
+}
+async function hashPasscode(code, saltHex) {
+  var salt = hexToBytes(saltHex);
+  var pw = new TextEncoder().encode(code);
+  var z = new Uint8Array([0]);
+  var buf = await crypto.subtle.digest("SHA-256", concatBytes(salt, z, pw));
+  return bytesToHex(buf);
+}
+async function deriveKey(code, saltHex, iters) {
+  var enc = new TextEncoder();
+  var base = await crypto.subtle.importKey("raw", enc.encode(code), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: hexToBytes(saltHex), iterations: iters, hash: "SHA-256" },
+    base,
+    { name: "AES-GCM", length: 256 },
+    true,
+    ["decrypt"]
+  );
+}
+async function importKeyRaw(b64) {
+  return crypto.subtle.importKey("raw", b64ToBytes(b64), { name: "AES-GCM" }, true, ["decrypt"]);
+}
+async function exportKeyRaw(key) {
+  return bytesToB64(await crypto.subtle.exportKey("raw", key));
+}
+async function decryptEnc(obj, key) {
+  var iv = b64ToBytes(obj.iv);
+  var ct = b64ToBytes(obj.ct);
+  var tag = b64ToBytes(obj.tag);
+  var packed = concatBytes(ct, tag);
+  var plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, packed);
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+function showLock(onUnlock) {
+  var root = document.getElementById("root");
+  root.innerHTML = '<div id="lock"><form class="card" autocomplete="off"><h1>Scanner Paper Race</h1><p>Enter your scanner passcode to open the race.</p><input id="code" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="Passcode" aria-label="Passcode"><button type="submit" id="go">Unlock</button><div class="err" id="err" role="status"></div></form></div>';
+  var form = root.querySelector("form"), input = document.getElementById("code"), err = document.getElementById("err"), btn = document.getElementById("go");
+  setTimeout(function () { input.focus(); }, 50);
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var code = input.value || ""; input.value = "";
+    if (!code) { err.textContent = "Enter the passcode."; return; }
+    btn.disabled = true; err.textContent = "";
+    onUnlock(code).then(function () { btn.disabled = false; }).catch(function (e) {
+      btn.disabled = false; err.textContent = (e && e.message) ? e.message : "That passcode is incorrect."; input.focus();
+    });
+  });
+}
+function loadScript(src) {
+  return new Promise(function (resolve, reject) { var s = document.createElement("script"); s.src = src; s.onload = resolve; s.onerror = reject; document.body.appendChild(s); });
+}
+function fetchData() {
+  var url = "https://api.github.com/repos/nfm0984-png/scanner-paper-race/contents/docs/data.json?ref=main&t=" + Date.now();
+  return fetch(url, { cache: "no-store", headers: { Accept: "application/vnd.github.raw+json" } })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .catch(function () { return fetch("data.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }); });
+}
+async function start() {
+  var raw = await fetchData();
+  if (!(raw && raw.enc === 1)) { window.__DATA = raw; return loadScript("app.js?v=" + Date.now()); }
+  var gate = await (await fetch("gate.json?t=" + Date.now(), { cache: "no-store" })).json();
+  async function open(key) {
+    window.__DATA = await decryptEnc(raw, key);
+    window.__RELOAD = async function () { raw = await fetchData(); return raw.enc === 1 ? decryptEnc(raw, key) : raw; };
+    await loadScript("app.js?v=" + Date.now());
+  }
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(LS_KEY) || "null"); } catch (e) { saved = null; }
+  if (saved && saved.h === gate.hash && saved.k) {
+    try { await open(await importKeyRaw(saved.k)); return; } catch (e) { /* fall through to lock */ }
+  }
+  showLock(async function (code) {
+    var hex = await hashPasscode(code, gate.salt);
+    if (hex !== gate.hash) throw new Error("That passcode is incorrect.");
+    var key = await deriveKey(code, gate.salt, gate.iters || 100000);
+    try { localStorage.setItem(LS_KEY, JSON.stringify({ h: hex, k: await exportKeyRaw(key) })); } catch (e) {}
+    document.getElementById("root").innerHTML = '<div id="boot">Loading the race…</div>';
+    await open(key);
+  });
+}
+start().catch(function () { document.getElementById("root").innerHTML = '<div id="boot">Could not load the race. Pull to reload.</div>'; });
+</script>
+</body>
+</html>
