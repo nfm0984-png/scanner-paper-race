@@ -1,6 +1,6 @@
 {
- "generatedAt": "Sun Nov 29 \u00b7 5:27 AM PT",
- "ts": 1795958837,
+ "generatedAt": "Sun Nov 29 \u00b7 6:31 AM PT",
+ "ts": 1795962695,
  "race": 1,
  "raceStarted": "Sun Nov 29 \u00b7 3:23 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -74,7 +74,7 @@
    "name": "Polymarket Scanner",
    "mode": "full",
    "equity": 100.0,
-   "cash": 76.0,
+   "cash": 69.0,
    "change": 0.0,
    "record": {
     "n": 0,
@@ -106,7 +106,7 @@
     "pnl": 0,
     "roi": null
    },
-   "open": 11,
+   "open": 14,
    "today": {
     "n": 0,
     "w": 0,
@@ -154,16 +154,16 @@
     },
     "poly": {
      "settled": {
-      "n": 1,
-      "w": 0,
-      "l": 1,
+      "n": 4,
+      "w": 2,
+      "l": 2,
       "p": 0,
       "co": 0,
-      "staked": 3.0,
-      "pnl": -3.0,
-      "roi": -100.0
+      "staked": 13.0,
+      "pnl": 1.45,
+      "roi": 11.2
      },
-     "open": 34
+     "open": 31
     }
    }
   }
