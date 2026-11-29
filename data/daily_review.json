@@ -1,6 +1,6 @@
 {
- "generatedAt": "Sun Nov 29 \u00b7 12:35 PM PT",
- "ts": 1795984538,
+ "generatedAt": "Sun Nov 29 \u00b7 1:32 PM PT",
+ "ts": 1795987958,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -74,7 +74,7 @@
    "name": "Polymarket Scanner",
    "mode": "full",
    "equity": 100.0,
-   "cash": 57.0,
+   "cash": 49.0,
    "change": 0.0,
    "record": {
     "n": 0,
@@ -106,7 +106,7 @@
     "pnl": 0,
     "roi": null
    },
-   "open": 18,
+   "open": 22,
    "today": {
     "n": 0,
     "w": 0,
@@ -132,48 +132,57 @@
    "byBand": {},
    "learnedNonCapper": [
     {
-     "feature": "sport:Soccer",
-     "n": 33,
-     "w": 22,
-     "l": 11,
-     "meanRoi": 0.253,
-     "weight": 1.079,
+     "feature": "band:40\u201354\u00a2",
+     "n": 25,
+     "w": 19,
+     "l": 6,
+     "meanRoi": 0.54,
+     "weight": 1.15,
      "active": true
     },
     {
      "feature": "double:yes",
-     "n": 19,
-     "w": 14,
+     "n": 29,
+     "w": 24,
      "l": 5,
-     "meanRoi": 0.292,
-     "weight": 1.071,
+     "meanRoi": 0.464,
+     "weight": 1.137,
      "active": true
     },
     {
-     "feature": "band:40\u201354\u00a2",
-     "n": 15,
-     "w": 10,
-     "l": 5,
-     "meanRoi": 0.298,
-     "weight": 1.064,
+     "feature": "sport:NFL",
+     "n": 16,
+     "w": 15,
+     "l": 1,
+     "meanRoi": 0.599,
+     "weight": 1.133,
      "active": true
     },
     {
-     "feature": "band:55\u201369\u00a2",
-     "n": 11,
-     "w": 5,
-     "l": 6,
-     "meanRoi": -0.274,
-     "weight": 0.951,
+     "feature": "sport:Soccer",
+     "n": 35,
+     "w": 24,
+     "l": 11,
+     "meanRoi": 0.313,
+     "weight": 1.099,
      "active": true
     },
     {
      "feature": "double:no",
-     "n": 16,
-     "w": 9,
-     "l": 7,
-     "meanRoi": 0.152,
-     "weight": 1.034,
+     "n": 24,
+     "w": 16,
+     "l": 8,
+     "meanRoi": 0.279,
+     "weight": 1.076,
+     "active": true
+    },
+    {
+     "feature": "band:55\u201369\u00a2",
+     "n": 12,
+     "w": 6,
+     "l": 6,
+     "meanRoi": -0.183,
+     "weight": 0.966,
      "active": true
     }
    ],
@@ -200,16 +209,16 @@
     },
     "poly": {
      "settled": {
-      "n": 12,
-      "w": 6,
-      "l": 6,
+      "n": 21,
+      "w": 14,
+      "l": 7,
       "p": 0,
       "co": 0,
-      "staked": 38.0,
-      "pnl": 4.06,
-      "roi": 10.7
+      "staked": 65.0,
+      "pnl": 15.63,
+      "roi": 24.0
      },
-     "open": 23
+     "open": 14
     }
    }
   },
@@ -231,16 +240,16 @@
     },
     "poly": {
      "settled": {
-      "n": 10,
-      "w": 2,
+      "n": 14,
+      "w": 6,
       "l": 8,
       "p": 0,
       "co": 4,
-      "staked": 23.08,
-      "pnl": -6.51,
-      "roi": -28.2
+      "staked": 35.06,
+      "pnl": 19.66,
+      "roi": 56.1
      },
-     "open": 18
+     "open": 14
     }
    }
   }
