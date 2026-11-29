@@ -12,6 +12,14 @@
   const S = D.sides || {}, K = S.kalshi || {}, P = S.poly || {};
   const sideTag = (s) => (s === "kalshi" ? '<span class="tag k">Kalshi side</span>' : '<span class="tag p">Polymarket side</span>');
 
+  const pc = (v) => (v == null ? "—" : Math.round(v * 1000) / 10 + "%");
+  function bankCard(key, s) {
+    const b = s.bankroll || {}, u = b.units || {}, sp = s.scorecardPrior || [0, 0];
+    return `<div class="card"><div class="card-kicker">${sideTag(key)}</div><div class="card-title">Bankroll now</div>
+      <div class="kv"><div><span>Balance · peak</span><b>${money(b.equity)} · ${money(b.peak)}</b></div><div><span>Cash · reserve</span><b>${money(b.cash)} · ${money(b.reserve)}</b></div><div><span>Brake</span><b class="${b.brake ? "down" : "up"}">${b.brake ? "ON (½ stakes)" : "Off"}</b></div></div>
+      <div class="kv"><div><span>Double-grade unit</span><b>${money(u.double)}</b></div><div><span>Strong · base unit</span><b>${money(u.strong)} · ${money(u.base)}</b></div><div><span>Combo unit</span><b>${money(u.comboDouble)} · ${money(u.combo)}</b></div></div>
+      <p class="note">Max ticket ${money(b.maxTicket)}. Drawdown from peak ${b.drawdownPct || 0}%. Scanner scorecard edge: ${sp[1] ? (sp[0] > 0 ? "+" : "") + (sp[0] * 100).toFixed(1) + "¢ over " + sp[1] + " graded picks" : "no graded picks yet"}.</p></div>`;
+  }
   function statCard(cl, label, val, sub, vc) { return `<div class="stat ${cl}"><div class="lbl">${label}</div><div class="val ${vc || ""}">${val}</div><div class="sub">${sub}</div></div>`; }
 
   function chart(series) {
@@ -46,7 +54,7 @@
       <div class="kv"><div><span>Singles</span><b>${rec(s.singles)} · ${roi(s.singles)}</b></div><div><span>Combos</span><b>${rec(s.combos)} · ${roi(s.combos)}</b></div><div><span>P&amp;L</span><b class="${cls(s.all && s.all.pnl)}">${signed(s.all && s.all.pnl)}</b></div></div>
       <p class="note">${mode}. Scanner updated ${esc(s.feedUpdated || "—")}${s.feedError ? " · " + esc(s.feedError) : ""}.<br>
       Last tick: ${n.picksInFeed || 0} picks in the scanner, ${n.preGame || 0} pre-game, ${n.doubleInFeed || 0} Double-grade. Entered ${n.enteredNow || 0} new. Skipped: ${skipTxt}.<br>
-      Hourly combo: ${esc(n.combo || "—")}${s.lastCombo ? " (last " + esc(s.lastCombo) + ")" : ""}.</p>
+      Combos: ${esc(n.combo || "—")} (${n.comboLegsEligible || 0} legs qualified, ${n.comboPairs || 0} new pairs).</p>
       <h3 class="muted" style="margin-top:12px">Double-grade vs non-Double (singles)</h3>${splitTable(s.byDouble, "Grade")}
       <h3 class="muted" style="margin-top:12px">Combos by grade</h3>${splitTable(s.byDoubleCombos, "Combo grade")}</div>`;
   }
@@ -78,7 +86,7 @@
   const R = D.rules || {};
   document.getElementById("root").innerHTML = `<div class="wrap">
     <header class="hero"><div class="hero-row"><div class="hero-copy"><div class="hero-kicker">Paper money only · runs on GitHub every 30 min</div><h1>Scanner Paper Race</h1>
-      <p class="hero-sub">Kalshi Scanner picks vs Polymarket Scanner picks, $100 each. Flat $2–$5 per pick, $5 on Double-grade, plus one 2-pick combo per side each hour.</p></div>
+      <p class="hero-sub">Kalshi Scanner picks vs Polymarket Scanner picks, $100 each. Stakes scale with each balance ($2–$5 at $100), soonest games first, plus every qualifying 2-pick combo.</p></div>
       <div class="hero-live"><div class="hero-live-label">Updated</div><div class="hero-refresh" style="font-size:15px;color:#fff;font-weight:800">${esc(D.updatedAt || "—")}</div><div class="hero-refresh">Started ${esc(D.startedAt || "—")}</div></div></div></header>
     <div class="stats">${statCard("side-k", "Kalshi side", money(K.equity), `${rec(K.all)} · ROI ${roi(K.all)}`, cls(K.change))}${statCard("side-p", "Polymarket side", money(P.equity), `${rec(P.all)} · ROI ${roi(P.all)}`, cls(P.change))}${statCard("", "Leader", lead, "Head-to-head $100 race")}${statCard("", "Gap", money(Math.abs((K.equity || 0) - (P.equity || 0))), `${open.length} open · ${done.length} settled`)}</div>
     <nav class="tabs" role="tablist">${["Race", "Open", "Settled", "Learned", "Rules"].map((t, i) => `<button type="button" data-tab="${t}" aria-selected="${i === 0}">${t}${t === "Open" ? " (" + open.length + ")" : t === "Settled" ? " (" + done.length + ")" : ""}</button>`).join("")}</nav>
@@ -86,14 +94,17 @@
     <section data-panel="Open" hidden><div class="card"><div class="card-title">Open trades</div>${tradeTable(open, false)}</div></section>
     <section data-panel="Settled" hidden><div class="card"><div class="card-title">Settled trades</div>${tradeTable(done, true)}</div></section>
     <section data-panel="Learned" hidden><div class="grid2">${learnedCard("kalshi", K)}${learnedCard("poly", P)}</div></section>
-    <section data-panel="Rules" hidden><div class="card"><div class="card-title">How the race works</div><ul class="note" style="padding-left:18px;line-height:1.7">
+    <section data-panel="Rules" hidden><div class="grid2">${bankCard("kalshi", K)}${bankCard("poly", P)}</div><div class="card"><div class="card-title">How the race works</div><ul class="note" style="padding-left:18px;line-height:1.7">
       <li><b>Paper money only.</b> No real orders, no account logins. Prices and results come from Kalshi's and Polymarket's public market data.</li>
-      <li><b>Kalshi side</b> copies every new pre-game pick on the Kalshi Scanner; <b>Polymarket side</b> copies every new pre-game pick on the Polymarket Scanner (most map to a Kalshi contract, so both are priced on Kalshi; Polymarket-only picks use Polymarket's price).</li>
-      <li>Each pick is bought once at the live ask, with Kalshi's taker fee included. One ticket per game and market type (the strongest side).</li>
-      <li><b>Stakes:</b> $${R.stakeDouble} on Double-grade picks, $${R.stakeStrong} when 2+ cappers or a 3x-usual-size bet back it, otherwise $${R.stakeBase}. Never more than ${Math.round((R.maxPct || 0.1) * 100)}% of the side's balance on one ticket. No limit on how many picks it holds; if cash can't cover a stake, that pick is skipped as "no cash". No doubling up after losses.</li>
-      <li><b>Hourly combo:</b> each side builds one 2-pick combo from two different games, Double-grade and top-ranked picks first, legs priced 35–90¢. Paper-priced as leg × leg. $5 if both legs are Double-grade, otherwise $3.</li>
-      <li><b>Learning:</b> graded by capper, sport, price band and Double vs non-Double. Weights move only after ${R.learnMinN || 10}+ results and stay within 0.70×–1.30×.</li>
-      <li>Picks that settle more than a week out (season futures) are skipped so money isn't locked up.</li></ul></div></section>
+      <li><b>Kalshi side</b> copies the Kalshi Scanner; <b>Polymarket side</b> copies the Polymarket Scanner. Each pre-game pick is bought once at the live ask (Kalshi fee included), one ticket per game and market type.</li>
+      <li><b>Soonest games first.</b> Every run lines up all new singles and combos by game start time and funds the earliest first; inside the same hour, higher grade first (Double-grade, then 2+ cappers / 3x-size, then the rest), then bigger estimated edge.</li>
+      <li><b>Stakes scale with the balance:</b> ${pc(R.pctDouble)} of the side's balance on Double-grade, ${pc(R.pctStrong)} with 2+ cappers or a 3x-usual bet, ${pc(R.pctBase)} otherwise (that's $5 / $3 / $2 at $100). Combos: ${pc(R.pctComboDouble)} if both legs are Double-grade, else ${pc(R.pctCombo)}.</li>
+      <li><b>Edge sizing:</b> each pick gets a damped edge estimate from the race's own results, the capper's sport record, a 3x-usual bet, line movement since the cappers bought, and the scanner's graded scorecard history. A positive edge can raise the stake by quarter-Kelly up to ${R.kellyMaxMult}x the tier; a negative one halves it.</li>
+      <li><b>Never more than ${pc(R.maxPct)} on one ticket.</b> ${pc(R.reservePct)} of the balance stays in cash for Double-grade picks only. If cash can't cover a stake, that pick is skipped as "no cash". No martingale, no chasing losses.</li>
+      <li><b>Drawdown brake:</b> if a side falls ${pc(R.brakeDD)} below its peak, stakes are halved until it's back within ${pc(R.brakeOffDD)} of the peak.</li>
+      <li><b>Combos (unlimited, 2 legs only):</b> every pair of two different games where both legs are Double-grade or top-ranked (top ${pc(R.comboTopFrac)} with 2+ cappers or a 3x bet) with a non-negative pick-specific edge, priced ${Math.round((R.comboLegBand || [0.35])[0] * 100)}–${Math.round((R.comboLegBand || [0, 0.9])[1] * 100)}¢. No repeated pairs, and one leg sits in at most ${R.comboLegMaxUses} combos.</li>
+      <li><b>Learning:</b> every bet is logged; every settled single and combo leg is graded by capper, sport, price band and Double vs non-Double. Patterns move only after ${R.learnMinN}+ results, within 0.70x–1.30x.</li>
+      <li>Picks that settle more than ${R.maxSettleDays} days out are skipped.</li></ul></div></section>
   </div>`;
   document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
     document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));

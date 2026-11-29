@@ -32,13 +32,25 @@ GATE_PATH = os.path.join(DOCS, "gate.json")
 PT = ZoneInfo("America/Los_Angeles")
 
 START_BAL = 100.0
-STAKE_DOUBLE = 5.0
-STAKE_STRONG = 3.0
-STAKE_BASE = 2.0
+# ---- bankroll management (all as a fraction of the side's current equity) ----
+PCT_DOUBLE = 0.05         # $5 at a $100 balance
+PCT_STRONG = 0.03         # $3: 2+ cappers or a 3x-usual-size bet
+PCT_BASE = 0.02           # $2: everything else
+PCT_COMBO_DOUBLE = 0.03   # 2-pick combo, both legs Double-grade
+PCT_COMBO = 0.02          # other 2-pick combos
+KELLY_FRACTION = 0.25     # quarter-Kelly tilt when the data shows an edge
+KELLY_MAX_MULT = 1.5      # a tier can grow at most 1.5x from the edge model
 MAX_PCT = 0.10            # never more than 10% of the side's balance on one ticket
+MIN_STAKE = 1.00
+RESERVE_PCT = 0.15        # cash kept back for Double-grade picks
+BRAKE_DD = 0.25           # drawdown brake: on when equity is 25% below its peak...
+BRAKE_OFF_DD = 0.15       # ...and off again once back within 15% of the peak
+BRAKE_MULT = 0.5          # stakes are halved while the brake is on
+START_WINDOW_S = 3600     # "same start window" for funding order
 MIN_PX, MAX_PX = 0.03, 0.97
 COMBO_LEG_MIN, COMBO_LEG_MAX = 0.35, 0.90
-COMBO_EVERY_S = 55 * 60   # one 2-pick combo per side per hour
+COMBO_LEG_MAX_USES = 2    # one leg can sit in at most 2 combos
+COMBO_TOP_FRAC = 0.30     # "top-ranked" = top 30% of the scanner's pre-game picks
 MIN_TICK_GAP_S = 20 * 60  # backup crons skip if a tick ran recently
 MAX_SETTLE_DAYS = 7       # skip markets that won't settle within a week
 LEARN_MIN_N = 10          # minimum graded sample before a feature's weight moves
@@ -219,6 +231,18 @@ def _top_tag(backers):
     return "high" if "high" in tags else None
 
 
+def _cap_record(backers):
+    """Best sport record among the backers (ROI %, sample)."""
+    best = (None, 0)
+    for b in backers or []:
+        sp = b.get("sport") or {}
+        n = int(sp.get("n") or 0)
+        roi = fnum(sp.get("roi"))
+        if n >= 5 and roi is not None and (best[0] is None or roi > best[0]):
+            best = (roi, n)
+    return best
+
+
 def kalshi_candidates(payload, bd, lc, now):
     sf = (lambda lg: lc.sport_family(lg)) if lc and hasattr(lc, "sport_family") else (lambda lg: lg or "")
     cmap = {(c.get("nickname") or "").lower(): c for c in (payload.get("cappers") or []) if c.get("nickname")}
@@ -256,6 +280,7 @@ def kalshi_candidates(payload, bd, lc, now):
             r["cappers"] = [b.get("name") for b in r["backers"] if b.get("name")]
             r["usd"] = round(sum(fnum(b.get("cost"), 0) for b in r["backers"]))
             r["high"] = _top_tag(r["backers"]) == "high"
+            r["capRoi"], r["capN"] = _cap_record(r["backers"])
             r["id"] = "%s|%s" % (r["ticker"], r["yesNo"])
             r.pop("backers", None)
             out.append(r)
@@ -312,6 +337,7 @@ def whale_candidates(payload, bd, now):
                 r["cappers"] = [b.get("name") for b in r["backers"] if b.get("name")]
                 r["usd"] = round(sum(fnum(b.get("cost") or b.get("usd"), 0) for b in r["backers"]))
                 r["high"] = _top_tag(r["backers"]) == "high"
+                r["capRoi"], r["capN"] = _cap_record(r["backers"])
                 r["id"] = ("%s|%s" % (r["ticker"], r["yesNo"])) if r["ticker"] and r["yesNo"] else ("poly:%s:%s" % (r["cid"], r["polySide"]))
                 r.pop("backers", None)
                 out.append(r)
@@ -498,7 +524,7 @@ def poly_settle_value(m, side):
 def new_state():
     return {
         "version": 1, "startedAt": now_ts(), "lastTick": 0,
-        "sides": {k: {"cash": START_BAL, "lastCombo": 0} for k in SIDES},
+        "sides": {k: {"cash": START_BAL, "peak": START_BAL, "brake": False} for k in SIDES},
         "trades": [], "equity": [], "seen": {k: [] for k in SIDES}, "ticks": 0,
     }
 
@@ -511,103 +537,289 @@ def equity(state, side):
     return round(state["sides"][side]["cash"] + sum(t["cost"] for t in side_open(state, side)), 2)
 
 
-def stake_for(c, eq):
-    if c.get("double"):
-        s = STAKE_DOUBLE
-    elif c.get("high") or int(c.get("capperCount") or 0) >= 2:
-        s = STAKE_STRONG
-    else:
-        s = STAKE_BASE
-    return round(min(s, MAX_PCT * eq), 2)
-
-
 def rank_key(c):
     return (1 if c.get("double") else 0, tuple(c.get("score") or []), c.get("usd") or 0)
 
 
-def enter_singles(state, side, cands, mk, pmk, now, notes):
+def tier_of(c):
+    if c.get("double"):
+        return "double"
+    if c.get("high") or int(c.get("capperCount") or 0) >= 2:
+        return "strong"
+    return "base"
+
+
+TIER_PCT = {"double": PCT_DOUBLE, "strong": PCT_STRONG, "base": PCT_BASE}
+GRADE_LEVEL = {"double": 2, "strong": 1, "base": 0}
+
+
+def bankroll(state, side):
+    """Equity, peak, drawdown brake (with hysteresis) and the current unit sizes."""
+    sd = state["sides"][side]
+    eq = equity(state, side)
+    sd["peak"] = round(max(float(sd.get("peak") or START_BAL), eq), 2)
+    dd = 1 - eq / sd["peak"] if sd["peak"] else 0
+    if not sd.get("brake") and dd >= BRAKE_DD:
+        sd["brake"] = True
+    elif sd.get("brake") and dd <= BRAKE_OFF_DD:
+        sd["brake"] = False
+    mult = BRAKE_MULT if sd.get("brake") else 1.0
+    return {"equity": eq, "peak": sd["peak"], "drawdownPct": round(dd * 100, 1), "brake": bool(sd.get("brake")),
+            "mult": mult, "reserve": round(RESERVE_PCT * eq, 2), "cash": sd["cash"],
+            "units": {k: round(min(v * mult, MAX_PCT) * eq, 2) for k, v in
+                      (("double", PCT_DOUBLE), ("strong", PCT_STRONG), ("base", PCT_BASE),
+                       ("comboDouble", PCT_COMBO_DOUBLE), ("combo", PCT_COMBO))},
+            "maxTicket": round(MAX_PCT * eq, 2)}
+
+
+def scorecard_prior(state, side):
+    """Probability edge the scanner's own graded picks have shown (win rate minus price), shrunk hard."""
+    rows = list(((state.get("scorecards") or {}).get(side) or {}).values())
+    rows = [r for r in rows if r.get("price") and r.get("result") in ("W", "L") and not r.get("combo")]
+    if not rows:
+        return 0.0, 0
+    e = sum((1.0 if r["result"] == "W" else 0.0) - float(r["price"]) for r in rows) / len(rows)
+    shrink = len(rows) / (len(rows) + 150.0)  # one bad/good day barely moves it
+    return max(-0.03, min(0.03, e * shrink)), len(rows)
+
+
+def edge_of(c, px, agg, prior):
+    """Estimated probability edge (p_est - price) from every data source we have, each heavily damped.
+    Returns (dp, parts) where parts explains the estimate."""
+    parts = {}
+    # 1. what the race itself has learned (needs LEARN_MIN_N graded results per pattern)
+    row = dict(c)
+    row["band"] = band_of(px)
+    rois = []
+    for f in feats(row):
+        a = agg.get(f)
+        if a and a["n"] >= LEARN_MIN_N:
+            rois.append(a["meanRoi"] * a["n"] / (a["n"] + LEARN_SHRINK))
+    if rois:
+        parts["race"] = max(-0.04, min(0.04, px * sum(rois) / len(rois)))
+    # 2. capper record in this sport (ROI %, sample-damped)
+    cr, cn = c.get("capRoi"), int(c.get("capN") or 0)
+    if cr is not None and cn >= 5:
+        parts["capper"] = max(-0.02, min(0.03, 0.1 * (cr / 100.0) * px * cn / (cn + 20.0)))
+    # 3. bet-size conviction (3x usual or more)
+    if c.get("high"):
+        parts["size"] = 0.01
+    # 4. line movement since the cappers bought (paying up erodes value)
+    ent = fnum(c.get("entry"))
+    if ent:
+        slip = px - ent
+        parts["line"] = max(-0.04, min(0.02, -0.3 * slip if slip > 0 else -0.25 * slip))
+    # 5. the scanner's own graded scorecard history
+    if prior[1]:
+        parts["scorecard"] = prior[0]
+    dp = max(-0.06, min(0.06, sum(parts.values())))
+    return round(dp, 4), {k: round(v, 4) for k, v in parts.items()}
+
+
+def size_stake(base_pct, px, dp, br):
+    """Tier % of equity, tilted by quarter-Kelly when the data shows an edge; halved under the brake."""
+    pct = base_pct
+    if dp > 0 and px < 1:
+        kelly = KELLY_FRACTION * dp / (1 - px)
+        pct = min(max(base_pct, kelly), base_pct * KELLY_MAX_MULT)
+    elif dp < 0:
+        pct = base_pct * 0.5
+    pct = min(pct * br["mult"], MAX_PCT)
+    return round(pct * br["equity"], 2), round(pct, 4)
+
+
+def live_price(c, mk, pmk, now, max_days):
+    if c.get("ticker"):
+        m = mk.get(c["ticker"]) or {}
+        if not m or not kalshi_open(m):
+            return None, "market closed/unavailable"
+        exp = kalshi_expiry_ts(m)
+        if exp and exp > now + max_days * 86400:
+            return None, "settles more than a week out"
+        return kalshi_ask(m, c["yesNo"]), "Kalshi"
+    m = pmk.get(c.get("cid")) or {}
+    if not m or m.get("closed"):
+        return None, "market closed/unavailable"
+    return poly_price(m, c.get("polySide")), "Polymarket"
+
+
+def fund_side(state, side, cands, mk, pmk, agg, weights, prior, now, notes, log_rows):
+    """Build every qualifying single and 2-pick combo, then fund them soonest game first,
+    higher grade first within the same start window, while cash and the reserve allow."""
+    sd = state["sides"][side]
+    br = bankroll(state, side)
     held_ids = {t["pickId"] for t in state["trades"] if t["side"] == side and t["kind"] == "single"}
-    seen = set(state["seen"].get(side) or [])
     open_groups = {(t.get("gameId"), t.get("bt")) for t in side_open(state, side) if t["kind"] == "single"}
-    entered = []
     skipped = {}
 
     def skip(why):
         skipped[why] = skipped.get(why, 0) + 1
 
-    # one ticket per game + market type: keep the strongest side only
-    best = {}
+    pre = [c for c in cands if not c.get("live") and (c.get("startTs") or 0) > now]
     for c in cands:
+        if c not in pre and c["id"] not in held_ids:
+            skip("already started")
+    ranked = sorted(pre, key=rank_key, reverse=True)
+    top_n = max(1, int(math.ceil(len(ranked) * COMBO_TOP_FRAC)))
+    priced = []
+    for i, c in enumerate(ranked):
+        px, venue = live_price(c, mk, pmk, now, MAX_SETTLE_DAYS)
+        if px is None or px < MIN_PX or px > MAX_PX:
+            continue
+        cc = dict(c)
+        cc.update({"livePx": px, "venue": venue, "rankPos": i, "tier": tier_of(c)})
+        cc["dp"], cc["edgeParts"] = edge_of(cc, px, agg, prior)
+        priced.append(cc)
+    priced_ids = {c["id"] for c in priced}
+    for c in pre:
+        if c["id"] not in priced_ids and c["id"] not in held_ids:
+            skip("no usable price / closed / settles > 1 week")
+
+    items = []
+    # singles: one ticket per game + market type (strongest side)
+    best = {}
+    for c in priced:
         if c["id"] in held_ids:
             continue
-        if c.get("live") or (c.get("startTs") and c["startTs"] <= now):
-            skip("already started")
-            continue
         g = (c["gameId"], c["bt"])
-        if g not in best or rank_key(c) > rank_key(best[g]):
-            best[g] = c
-    for c in sorted(best.values(), key=rank_key, reverse=True):
-        if (c["gameId"], c["bt"]) in open_groups:
+        if g in open_groups:
             skip("already holding this game")
             continue
-        if c["ticker"]:
-            m = mk.get(c["ticker"]) or {}
-            if not m or not kalshi_open(m):
-                skip("market closed/unavailable")
-                continue
-            exp = kalshi_expiry_ts(m)
-            if exp and exp > now + MAX_SETTLE_DAYS * 86400:
-                skip("settles more than a week out")
-                continue
-            px = kalshi_ask(m, c["yesNo"])
-            venue = "Kalshi"
-        else:
-            m = pmk.get(c.get("cid")) or {}
-            px = poly_price(m, c.get("polySide")) if m and not m.get("closed") else None
-            venue = "Polymarket"
-        if px is None or px < MIN_PX or px > MAX_PX:
-            skip("no usable price")
+        if g not in best or (rank_key(c), c["dp"]) > (rank_key(best[g]), best[g]["dp"]):
+            best[g] = c
+    for c in best.values():
+        items.append({"kind": "single", "start": c.get("startTs") or 0, "grade": GRADE_LEVEL[c["tier"]],
+                      "dp": c["dp"], "pct": TIER_PCT[c["tier"]], "px": c["livePx"], "double": bool(c.get("double")), "c": c})
+    # combos: every qualifying 2-game pair
+    legs = []
+    for c in priced:
+        if not (COMBO_LEG_MIN <= c["livePx"] <= COMBO_LEG_MAX) or (c.get("startTs") or 0) > now + 2 * 86400:
             continue
-        eq = equity(state, side)
-        stake = stake_for(c, eq)
-        if stake < 1 or stake > state["sides"][side]["cash"]:
+        if c.get("why") in ("stale", "opp_stronger", "fun_size"):
+            continue
+        top = c["rankPos"] < top_n and (c.get("high") or int(c.get("capperCount") or 0) >= 2)
+        if not (c.get("double") or top):
+            continue
+        own_edge = c["dp"] - c["edgeParts"].get("scorecard", 0)  # pick-specific edge, not the side-wide prior
+        if own_edge < 0 or leg_weight(c, weights) < 1.0:
+            continue  # needs real edge: no negative estimate, no losing learned pattern
+        legs.append(c)
+    uses = {}
+    prior_pairs = set()
+    for t in state["trades"]:
+        if t["side"] == side and t["kind"] == "combo":
+            ids = [l["pickId"] for l in t["legs"]]
+            prior_pairs.add(tuple(sorted(ids)))
+            for i in ids:
+                uses[i] = uses.get(i, 0) + 1
+    pairs = []
+    for i in range(len(legs)):
+        for j in range(i + 1, len(legs)):
+            a, b = legs[i], legs[j]
+            if a["gameId"] == b["gameId"] or (a.get("game") and a.get("game") == b.get("game")):
+                continue
+            if tuple(sorted([a["id"], b["id"]])) in prior_pairs:
+                continue
+            pairs.append((a, b))
+    for a, b in pairs:
+        both = bool(a.get("double") and b.get("double"))
+        cpx = a["livePx"] * b["livePx"]
+        p_est = (a["livePx"] + a["dp"]) * (b["livePx"] + b["dp"])
+        items.append({"kind": "combo", "start": min(a.get("startTs") or 0, b.get("startTs") or 0),
+                      "grade": 2 if both else (1 if (a.get("double") or b.get("double")) else 0),
+                      "dp": round(p_est - cpx, 4), "pct": PCT_COMBO_DOUBLE if both else PCT_COMBO, "px": cpx,
+                      "double": both, "legs": (a, b)})
+    # funding order: soonest start window, then grade, then estimated edge
+    items.sort(key=lambda it: (it["start"] // START_WINDOW_S, -it["grade"], -it["dp"]))
+    entered, combos = [], []
+    for it in items:
+        if it["kind"] == "single":
+            c = it["c"]
+            if (c["gameId"], c["bt"]) in open_groups:
+                continue
+        else:
+            a, b = it["legs"]
+            if uses.get(a["id"], 0) >= COMBO_LEG_MAX_USES or uses.get(b["id"], 0) >= COMBO_LEG_MAX_USES:
+                continue
+        br = bankroll(state, side)
+        stake, pct = size_stake(it["pct"], it["px"], it["dp"], br)
+        if stake < MIN_STAKE:
+            skip("stake under $1")
+            continue
+        need_reserve = 0.0 if it["double"] else br["reserve"]
+        if sd["cash"] - stake < -1e-9:
             skip("no cash")
             continue
-        if venue == "Kalshi":
-            # Flat stake all-in: fractional contracts sized so price + Kalshi taker fee = stake.
-            contracts = round(stake / (px + 0.07 * px * (1 - px)), 4)
-            fee = round(stake - contracts * px, 2)
-            cost = round(stake, 2)
-        else:
-            contracts = round(stake / px, 4)
-            fee = 0.0
-            cost = round(stake, 2)
-        if cost > state["sides"][side]["cash"]:
-            skip("no cash")
+        if sd["cash"] - stake < need_reserve - 1e-9:
+            skip("reserve kept for Double-grade")
             continue
-        state["sides"][side]["cash"] = round(state["sides"][side]["cash"] - cost, 2)
-        t = {
-            "id": "%s-%d-%d" % (side, now, len(state["trades"])), "side": side, "kind": "single", "status": "open",
-            "pickId": c["id"], "ticker": c.get("ticker"), "yesNo": c.get("yesNo"), "cid": c.get("cid"),
-            "polySide": c.get("polySide"), "venue": venue, "label": c.get("label"), "game": c.get("game"),
-            "gameId": c.get("gameId"), "bt": c.get("bt"), "sport": c.get("sport"), "startTs": c.get("startTs"),
-            "cappers": c.get("cappers") or [], "capperCount": c.get("capperCount") or len(c.get("cappers") or []),
-            "usd": c.get("usd"), "double": c.get("double"), "why": c.get("why"),
-            "scannerPx": fnum(c.get("price")), "entry": round(px, 4), "band": band_of(px),
-            "contracts": contracts, "fee": fee, "stake": cost,
-            "cost": cost, "openedAt": now, "result": None, "pnl": None, "settledAt": None,
-        }
-        state["trades"].append(t)
-        open_groups.add((c["gameId"], c["bt"]))
-        seen.add(c["id"])
-        entered.append(t)
-    state["seen"][side] = sorted(seen)[-3000:]
-    notes[side]["enteredNow"] = len(entered)
-    notes[side]["skipped"] = skipped
-    return entered
+        sd["cash"] = round(sd["cash"] - stake, 2)
+        sizing = {"unitPct": pct, "equity": br["equity"], "brake": br["brake"], "dp": it["dp"]}
+        if it["kind"] == "single":
+            t = make_single(state, side, it["c"], stake, now, sizing)
+            open_groups.add((c["gameId"], c["bt"]))
+            entered.append(t)
+        else:
+            t = make_combo(state, side, it["legs"], stake, now, sizing, weights)
+            for lg in it["legs"]:
+                uses[lg["id"]] = uses.get(lg["id"], 0) + 1
+            combos.append(t)
+        log_rows.append({"ts": now, "side": side, "kind": "bet", "betKind": t["kind"], "tradeId": t["id"],
+                         "label": t["label"], "sport": t.get("sport"), "band": t.get("band"), "double": t.get("double"),
+                         "cappers": t.get("cappers") or [], "entry": t["entry"], "stake": stake, "sizing": sizing,
+                         "edgeParts": t.get("edgeParts")})
+    br = bankroll(state, side)
+    notes[side].update({"enteredNow": len(entered), "combosNow": len(combos), "comboLegsEligible": len(legs),
+                        "comboPairs": len(pairs), "skipped": skipped,
+                        "combo": ("%d new combo(s)" % len(combos)) if combos else (
+                            "no qualifying 2-game pair this tick" if not pairs else "pairs found but not funded (cash/reserve/leg limit)")})
+    return entered, combos
 
 
-# --------------------------------------------------------------------------- learning
+def make_single(state, side, c, stake, now, sizing):
+    px = c["livePx"]
+    if c["venue"] == "Kalshi":
+        # Flat stake all-in: fractional contracts sized so price + Kalshi taker fee = stake.
+        contracts = round(stake / (px + 0.07 * px * (1 - px)), 4)
+        fee = round(stake - contracts * px, 2)
+    else:
+        contracts, fee = round(stake / px, 4), 0.0
+    t = {
+        "id": "%s-%d-%d" % (side, now, len(state["trades"])), "side": side, "kind": "single", "status": "open",
+        "pickId": c["id"], "ticker": c.get("ticker"), "yesNo": c.get("yesNo"), "cid": c.get("cid"),
+        "polySide": c.get("polySide"), "venue": c["venue"], "label": c.get("label"), "game": c.get("game"),
+        "gameId": c.get("gameId"), "bt": c.get("bt"), "sport": c.get("sport"), "startTs": c.get("startTs"),
+        "cappers": c.get("cappers") or [], "capperCount": c.get("capperCount") or len(c.get("cappers") or []),
+        "usd": c.get("usd"), "double": c.get("double"), "why": c.get("why"), "tier": c.get("tier"),
+        "scannerPx": fnum(c.get("price")), "capperEntry": fnum(c.get("entry")), "entry": round(px, 4), "band": band_of(px),
+        "contracts": contracts, "fee": fee, "stake": round(stake, 2), "cost": round(stake, 2), "openedAt": now,
+        "result": None, "pnl": None, "settledAt": None, "edge": c.get("dp"), "edgeParts": c.get("edgeParts"), "sizing": sizing,
+    }
+    state["trades"].append(t)
+    return t
+
+
+def make_combo(state, side, pair, stake, now, sizing, weights):
+    legs = []
+    for c in pair:
+        legs.append({"pickId": c["id"], "ticker": c.get("ticker"), "yesNo": c.get("yesNo"), "cid": c.get("cid"),
+                     "polySide": c.get("polySide"), "label": c.get("label"), "game": c.get("game"), "gameId": c.get("gameId"),
+                     "sport": c.get("sport"), "startTs": c.get("startTs"), "cappers": c.get("cappers") or [],
+                     "capperCount": c.get("capperCount"), "double": c.get("double"), "entry": round(c["livePx"], 4),
+                     "band": band_of(c["livePx"]), "learnedWeight": round(leg_weight(c, weights), 3), "edge": c.get("dp"),
+                     "result": None, "value": None})
+    cpx = round(pair[0]["livePx"] * pair[1]["livePx"], 4)
+    t = {"id": "%s-combo-%d-%d" % (side, now, len(state["trades"])), "side": side, "kind": "combo", "status": "open", "legs": legs,
+         "label": " + ".join(l["label"] for l in legs), "game": " / ".join(l["game"] for l in legs),
+         "sport": "/".join(sorted({l.get("sport") or "?" for l in legs})),
+         "cappers": sorted({x for l in legs for x in l["cappers"]}), "double": bool(pair[0].get("double") and pair[1].get("double")),
+         "entry": cpx, "band": band_of(cpx), "contracts": round(stake / cpx, 4), "fee": 0.0, "stake": stake, "cost": stake,
+         "openedAt": now, "startTs": min(l["startTs"] or 0 for l in legs), "result": None, "pnl": None, "settledAt": None,
+         "venue": "paper combo (leg × leg)", "sizing": sizing}
+    state["trades"].append(t)
+    return t
+
+
 def feats(row):
     out = ["sport:" + (row.get("sport") or "Other"), "band:" + (row.get("band") or band_of(row.get("entry"))),
            "double:" + ("yes" if row.get("double") else ("unknown" if row.get("double") is None else "no"))]
@@ -659,78 +871,6 @@ def leg_weight(c, weights):
     if cap_ws:
         w *= max(cap_ws)
     return w
-
-
-def build_combo(state, side, cands, mk, pmk, weights, now, notes):
-    sd = state["sides"][side]
-    if now - (sd.get("lastCombo") or 0) < COMBO_EVERY_S:
-        notes[side]["combo"] = "next combo after %s" % pt_str((sd.get("lastCombo") or 0) + COMBO_EVERY_S)
-        return None
-    pool = []
-    ranked = sorted([c for c in cands if not c.get("live") and (c.get("startTs") or 0) > now], key=rank_key, reverse=True)
-    n = max(1, len(ranked))
-    for i, c in enumerate(ranked):
-        if c.get("ticker"):
-            m = mk.get(c["ticker"]) or {}
-            if not m or not kalshi_open(m):
-                continue
-            exp = kalshi_expiry_ts(m)
-            if exp and exp > now + 2 * 86400:
-                continue
-            px = kalshi_ask(m, c["yesNo"])
-        else:
-            m = pmk.get(c.get("cid")) or {}
-            px = poly_price(m, c.get("polySide")) if m and not m.get("closed") else None
-        if px is None or px < COMBO_LEG_MIN or px > COMBO_LEG_MAX:
-            continue
-        cc = dict(c)
-        cc["livePx"] = px
-        base = 1.0 + (2.0 if c.get("double") else 0.0) + (1.0 - i / n)  # Double-grade first, then scanner rank
-        cc["lw"] = round(leg_weight(cc, weights), 3)
-        cc["pickScore"] = round(base * cc["lw"], 4)
-        pool.append(cc)
-    pool.sort(key=lambda x: x["pickScore"], reverse=True)
-    prior = {tuple(sorted(l["pickId"] for l in t["legs"])) for t in state["trades"] if t["side"] == side and t["kind"] == "combo"}
-    combo = None
-    for a in pool:
-        for b in pool:
-            if b is a or b["gameId"] == a["gameId"] or (b.get("game") and b.get("game") == a.get("game")):
-                continue
-            if tuple(sorted([a["id"], b["id"]])) in prior:
-                continue
-            combo = (a, b)
-            break
-        if combo:
-            break
-    if not combo:
-        notes[side]["combo"] = "no 2-game combo available (needs two pre-game picks on different games priced 35–90¢)"
-        return None
-    a, b = combo
-    eq = equity(state, side)
-    stake = STAKE_DOUBLE if (a.get("double") and b.get("double")) else STAKE_STRONG
-    stake = round(min(stake, MAX_PCT * eq), 2)
-    if stake < 1 or stake > sd["cash"]:
-        notes[side]["combo"] = "skipped: balance too low"
-        return None
-    cpx = round(a["livePx"] * b["livePx"], 4)
-    sd["cash"] = round(sd["cash"] - stake, 2)
-    sd["lastCombo"] = now
-    legs = []
-    for c in (a, b):
-        legs.append({"pickId": c["id"], "ticker": c.get("ticker"), "yesNo": c.get("yesNo"), "cid": c.get("cid"),
-                     "polySide": c.get("polySide"), "label": c.get("label"), "game": c.get("game"), "gameId": c.get("gameId"),
-                     "sport": c.get("sport"), "startTs": c.get("startTs"), "cappers": c.get("cappers") or [],
-                     "capperCount": c.get("capperCount"), "double": c.get("double"), "entry": round(c["livePx"], 4),
-                     "band": band_of(c["livePx"]), "learnedWeight": c["lw"], "result": None, "value": None})
-    t = {"id": "%s-combo-%d" % (side, now), "side": side, "kind": "combo", "status": "open", "legs": legs,
-         "label": " + ".join(l["label"] for l in legs), "game": " / ".join(l["game"] for l in legs),
-         "cappers": sorted({x for l in legs for x in l["cappers"]}), "double": bool(a.get("double") and b.get("double")),
-         "entry": cpx, "band": band_of(cpx), "contracts": round(stake / cpx, 4), "fee": 0.0, "stake": stake, "cost": stake,
-         "openedAt": now, "startTs": min(l["startTs"] or 0 for l in legs), "result": None, "pnl": None, "settledAt": None,
-         "venue": "paper combo (leg × leg)"}
-    state["trades"].append(t)
-    notes[side]["combo"] = "entered"
-    return t
 
 
 def settle(state, log_rows, mk, pmk, now):
@@ -792,6 +932,26 @@ def settle(state, log_rows, mk, pmk, now):
 
 
 # --------------------------------------------------------------------------- reporting
+def update_scorecards(state):
+    """Keep every graded pick from each scanner's public scorecard.json, so the sample grows day by day."""
+    store = state.setdefault("scorecards", {})
+    for side, cfg in SIDES.items():
+        try:
+            d = http_json(raw_url(cfg["repo"], "scorecard.json"))
+        except Exception:
+            continue
+        book = store.setdefault(side, {})
+        for p in d.get("picks") or []:
+            if p.get("result") not in ("W", "L"):
+                continue
+            key = "%s|%s|%s|%s" % (d.get("date"), p.get("ticker") or "", p.get("label") or "", p.get("side") or p.get("yesNo") or "")
+            book[key] = {"date": d.get("date"), "price": fnum(p.get("kprice")) or fnum(p.get("price")), "result": p["result"],
+                         "combo": bool(p.get("combo"))}
+        if len(book) > 4000:
+            for k in sorted(book, key=lambda k: book[k].get("date") or "")[:len(book) - 4000]:
+                book.pop(k, None)
+
+
 def record(rows):
     w = sum(1 for t in rows if t["result"] == "win")
     l = sum(1 for t in rows if t["result"] == "loss")
@@ -834,7 +994,7 @@ def side_summary(state, side, log_rows, agg, weights, info, notes):
         "byBand": split_by(singles, lambda t: t.get("band") or "?"),
         "learned": learned[:40], "activeWeights": len(weights), "mode": info.get("mode"),
         "feedUpdated": info.get("feedUpdated"), "feedError": info.get("error"), "notes": notes.get(side, {}),
-        "lastCombo": pt_str(state["sides"][side].get("lastCombo")),
+        "bankroll": bankroll(state, side), "scorecardPrior": scorecard_prior(state, side),
     }
 
 
@@ -917,14 +1077,15 @@ def main():
     pmk = poly_markets(cids)
 
     settled = settle(state, log_rows, mk, pmk, now)
-    entered, combos, learn = [], [], {}
+    update_scorecards(state)
+    entered, combos, learn, priors = [], [], {}, {}
     for side in SIDES:
-        entered += enter_singles(state, side, cands[side], mk, pmk, now, notes)
         weights, agg = learn_weights(log_rows, side)
         learn[side] = (weights, agg)
-        c = build_combo(state, side, cands[side], mk, pmk, weights, now, notes)
-        if c:
-            combos.append(c)
+        priors[side] = scorecard_prior(state, side)
+        e, c = fund_side(state, side, cands[side], mk, pmk, agg, weights, priors[side], now, notes, log_rows)
+        entered += e
+        combos += c
     state["lastTick"] = now
     state["ticks"] = int(state.get("ticks") or 0) + 1
     state["equity"].append({"ts": now, "kalshi": equity(state, "kalshi"), "poly": equity(state, "poly")})
@@ -936,7 +1097,11 @@ def main():
         "updatedAt": pt_str(now), "ts": now, "startedAt": pt_str(state["startedAt"]), "startBalance": START_BAL,
         "paperOnly": True, "sides": summaries,
         "trades": [trade_view(t) for t in trades[:400]], "equity": state["equity"][-1500:],
-        "rules": {"stakeDouble": STAKE_DOUBLE, "stakeStrong": STAKE_STRONG, "stakeBase": STAKE_BASE, "maxPct": MAX_PCT, "learnMinN": LEARN_MIN_N, "comboLegBand": [COMBO_LEG_MIN, COMBO_LEG_MAX]},
+        "rules": {"pctDouble": PCT_DOUBLE, "pctStrong": PCT_STRONG, "pctBase": PCT_BASE, "pctComboDouble": PCT_COMBO_DOUBLE,
+                  "pctCombo": PCT_COMBO, "kellyFraction": KELLY_FRACTION, "kellyMaxMult": KELLY_MAX_MULT, "maxPct": MAX_PCT,
+                  "reservePct": RESERVE_PCT, "brakeDD": BRAKE_DD, "brakeOffDD": BRAKE_OFF_DD, "brakeMult": BRAKE_MULT,
+                  "learnMinN": LEARN_MIN_N, "comboLegBand": [COMBO_LEG_MIN, COMBO_LEG_MAX], "comboLegMaxUses": COMBO_LEG_MAX_USES,
+                  "comboTopFrac": COMBO_TOP_FRAC, "maxSettleDays": MAX_SETTLE_DAYS},
         "thisTick": {"entered": len(entered), "combos": len(combos), "settled": len(settled)},
     }
     review = daily_review(state, summaries, now)
@@ -952,6 +1117,9 @@ def main():
             side, s["mode"], s["feedUpdated"], notes[side].get("picksInFeed", 0), notes[side].get("preGame", 0),
             notes[side].get("doubleInFeed", 0), notes[side].get("enteredNow"), json.dumps(notes[side].get("skipped")),
             notes[side].get("combo"), s["equity"]))
+        print("  %s bankroll cash=%.2f open=%.2f units=%s brake=%s combos_now=%s legs=%s pairs=%s" % (
+            side, s["cash"], s["openCost"], json.dumps(s["bankroll"]["units"]), s["bankroll"]["brake"],
+            notes[side].get("combosNow"), notes[side].get("comboLegsEligible"), notes[side].get("comboPairs")))
     print("settled=%d entered=%d combos=%d" % (len(settled), len(entered), len(combos)))
     return 0
 

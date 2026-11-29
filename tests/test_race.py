@@ -11,11 +11,27 @@ class T(unittest.TestCase):
         self.assertIsNone(race.kalshi_settle_value({"status": "active", "result": ""}, "Yes"))
         self.assertEqual(race.kalshi_settle_value({"status": "finalized", "result": "", "settlement_value_dollars": "0.5"}, "No"), 0.5)
 
+    def _br(self, eq, brake=False):
+        return {"equity": eq, "mult": race.BRAKE_MULT if brake else 1.0}
+
     def test_stake_rules(self):
-        self.assertEqual(race.stake_for({"double": True}, 100), 5.0)
-        self.assertEqual(race.stake_for({"double": False, "capperCount": 2}, 100), 3.0)
-        self.assertEqual(race.stake_for({"double": False, "capperCount": 1}, 100), 2.0)
-        self.assertEqual(race.stake_for({"double": True}, 30), 3.0)  # 10% cap
+        self.assertEqual(race.size_stake(race.PCT_DOUBLE, 0.6, 0, self._br(100))[0], 5.0)
+        self.assertEqual(race.size_stake(race.PCT_STRONG, 0.6, 0, self._br(100))[0], 3.0)
+        self.assertEqual(race.size_stake(race.PCT_BASE, 0.6, 0, self._br(100))[0], 2.0)
+        self.assertEqual(race.size_stake(race.PCT_BASE, 0.6, 0, self._br(200))[0], 4.0)  # scales with balance
+        self.assertEqual(race.size_stake(race.PCT_DOUBLE, 0.6, 0, self._br(100, True))[0], 2.5)  # brake
+        big = race.size_stake(race.PCT_DOUBLE, 0.5, 0.06, self._br(100))[0]
+        self.assertLessEqual(big, 7.5)  # Kelly tilt capped at 1.5x tier
+        self.assertLessEqual(race.size_stake(0.5, 0.5, 0.06, self._br(100))[0], 10.0)  # 10% cap
+
+    def test_brake_hysteresis(self):
+        st = race.new_state()
+        st["sides"]["kalshi"]["cash"] = 74.0
+        self.assertTrue(race.bankroll(st, "kalshi")["brake"])
+        st["sides"]["kalshi"]["cash"] = 80.0
+        self.assertTrue(race.bankroll(st, "kalshi")["brake"])
+        st["sides"]["kalshi"]["cash"] = 86.0
+        self.assertFalse(race.bankroll(st, "kalshi")["brake"])
 
     def test_learning_needs_sample(self):
         rows = [{"side": "kalshi", "kind": "single", "sport": "NFL", "band": "55–69¢", "double": True,
