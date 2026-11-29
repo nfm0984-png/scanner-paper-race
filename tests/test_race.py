@@ -59,13 +59,17 @@ class T(unittest.TestCase):
                 "entry": 0.25, "band": "<40¢", "double": True, "cappers": [], "label": "a + b",
                 "legs": [{"ticker": "A", "yesNo": "Yes", "entry": 0.5, "startTs": 0}, {"ticker": "B", "yesNo": "Yes", "entry": 0.5, "startTs": 0}]}
 
-    def test_cashout_stop(self):
-        st = race.new_state(); st["trades"].append(self._combo()); log = []
-        mk = {"A": {"status": "active", "yes_bid_dollars": "0.15"}, "B": {"status": "active", "yes_bid_dollars": "0.50"}}
-        out = race.cash_outs(st, log, mk, {}, 10)
-        self.assertEqual(len(out), 1)
-        self.assertTrue(out[0]["cashoutReason"].startswith("stop"))
-        self.assertGreater(st["sides"]["poly"]["cash"], 100)
+    def test_no_stop_or_trail_sells(self):
+        # Race 2: combos ride out even when a live leg collapses (incl. a 0c bid) or falls from a high
+        for bid in ("0.15", "0", "0.00"):
+            st = race.new_state(); st["trades"].append(self._combo()); log = []
+            mk = {"A": {"status": "active", "yes_bid_dollars": bid}, "B": {"status": "active", "yes_bid_dollars": "0.50"}}
+            self.assertEqual(race.cash_outs(st, log, mk, {}, 10), [])
+        st = race.new_state(); c = self._combo(); c["peakValue"] = 9.0; st["trades"].append(c); log = []
+        mk = {"A": {"status": "active", "yes_bid_dollars": "0.40"}, "B": {"status": "active", "yes_bid_dollars": "0.50"}}
+        self.assertEqual(race.cash_outs(st, log, mk, {}, 10), [])
+        self.assertFalse(race.CO_STOP_ON or race.CO_TRAIL_ON)
+        self.assertTrue(race.CO_LOCK_ON)
 
     def test_cashout_holds_normally(self):
         st = race.new_state(); st["trades"].append(self._combo()); log = []

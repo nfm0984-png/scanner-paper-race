@@ -20,10 +20,10 @@ Dashboard: https://nfm0984-png.github.io/scanner-paper-race/
   favorite + value underdog, top-ranked pairs. Best pair of each type first, then the best of the rest (max 6 new per
   run, max 2 per type). W-L/ROI tracked per type; after 10+ settled combos of a type its stake and priority shift
   0.70x-1.30x toward winners.
-- Funded soonest start first, priced leg x leg at live Kalshi asks. Default is **hold to settlement**, with cash-outs
-  at the live bid (fee included), checked every 30 minutes: stop (a leg live, worth <= 35% of cost), trail (was >= 1.3x
-  cost, fell to <= 55% of that high while live), lock (one leg won, worth >= 1.5x cost, live leg fell 8c+ from its
-  high to <= 60c). Each cash-out logs its reason, P&L, and what holding would have done.
+- Funded soonest start first, priced leg x leg at live Kalshi asks. **Combos ride to settlement** (since Race 2).
+  The only early sale is lock profit: one leg won, combo worth >= 1.5x cost, and the in-progress last leg fell 8c+
+  from its high to <= 60c; it sells at the live bid (fee included). Stop-loss and trailing sells are off.
+  Checked every 30 minutes; each lock logs its reason, P&L, and what holding would have done.
 - Bankroll: 3% of balance on Double-Double combos, 2% otherwise, quarter-Kelly tilt up to 1.5x when the data shows an
   edge, max 10% per ticket, 15% cash reserve for Double-Double combos, stakes halved after a 25% drawdown from peak
   until back within 15%. No martingale.

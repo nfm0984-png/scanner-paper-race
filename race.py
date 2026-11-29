@@ -56,13 +56,16 @@ MAX_NEW_COMBOS_PER_RUN = 6  # only the best few pairs each run (6 so several com
 MAX_SAME_TYPE_PER_RUN = 2   # at most 2 combos of one type per run
 STALE_LINE = 0.06           # same 6c stale-line gate as the scanners
 # ---- cash-out (default is ride to settlement; runs are every 30 min) ----
-CO_STOP_FRAC = 0.35         # a leg is live and the combo is worth <= 35% of cost -> sell what's left
-CO_TRAIL_PEAK = 1.30        # once the combo has been worth >= 1.3x cost...
+CO_STOP_ON = False          # off since Race 2 (Noel, Nov 29): no stop-loss sells, combos ride out
+CO_TRAIL_ON = False         # off since Race 2 (Noel, Nov 29): no trailing sells; only LOCK can sell early
+CO_LOCK_ON = True
+CO_STOP_FRAC = 0.35         # (used only if CO_STOP_ON) a leg is live and the combo is worth <= 35% of cost
+CO_TRAIL_PEAK = 1.30        # (used only if CO_TRAIL_ON) once the combo has been worth >= 1.3x cost...
 CO_TRAIL_KEEP = 0.55        # ...sell if it falls to <= 55% of that high while a leg is live
 CO_LOCK_VALUE = 1.50        # one leg won, combo worth >= 1.5x cost...
 CO_LOCK_DROP = 0.08         # ...and the live leg has fallen >= 8c from its high...
 CO_LOCK_MAXPX = 0.60        # ...to <= 60c (real risk of losing) -> lock the profit
-CURRENT_RACE = 1          # bump to archive the current book and restart both sides at $100
+CURRENT_RACE = 2          # bump to archive the current book and restart both sides at $100
 MIN_TICK_GAP_S = 20 * 60  # backup crons skip if a tick ran recently
 MAX_SETTLE_DAYS = 7       # skip markets that won't settle within a week
 LEARN_MIN_N = 10          # minimum graded sample before a feature's weight moves
@@ -873,6 +876,8 @@ def combo_type_weights(log_rows, side):
     for r in log_rows:
         if r.get("side") != side or r.get("kind") != "combo" or not r.get("comboCat"):
             continue
+        if r.get("result") == "cashout" and str(r.get("reason") or "").startswith(("stop", "trail")):
+            continue  # sold under Race 1's stop/trail rules, which are off now: not a fair grade of the combo type
         a = agg.setdefault(r["comboCat"], {"n": 0, "w": 0, "l": 0, "staked": 0.0, "pnl": 0.0, "cashouts": 0})
         a["n"] += 1
         a["w"] += 1 if (r.get("pnl") or 0) > 0 else 0
@@ -1069,7 +1074,8 @@ def settle(state, log_rows, mk, pmk, now):
 
 
 def cash_outs(state, log_rows, mk, pmk, now):
-    """Default is ride to settlement. Sell an open combo early (at the live bid, Kalshi fee included) only when:
+    """Default is ride to settlement. Since Race 2 only LOCK is on (CO_STOP_ON / CO_TRAIL_ON are False).
+    Sell an open combo early (at the live bid, Kalshi fee included) only when an enabled rule fires:
       * STOP: a leg is live and the combo is worth <= 35% of cost (turning against us, save what's left), or
       * TRAIL: it was worth >= 1.3x cost and has fallen to <= 55% of that high while a leg is live, or
       * LOCK: one leg already won, the combo is worth >= 1.5x cost, and the live leg dropped >= 8c from its high
@@ -1096,11 +1102,11 @@ def cash_outs(state, log_rows, mk, pmk, now):
         value = t["contracts"] * px
         t["peakValue"] = round(max(float(t.get("peakValue") or t["cost"]), value), 2)
         reason = None
-        if live_any and value <= CO_STOP_FRAC * t["cost"]:
+        if CO_STOP_ON and live_any and value <= CO_STOP_FRAC * t["cost"]:
             reason = "stop: live and worth %.0f%% of cost" % (value / t["cost"] * 100)
-        elif live_any and t["peakValue"] >= CO_TRAIL_PEAK * t["cost"] and value <= CO_TRAIL_KEEP * t["peakValue"]:
+        elif CO_TRAIL_ON and live_any and t["peakValue"] >= CO_TRAIL_PEAK * t["cost"] and value <= CO_TRAIL_KEEP * t["peakValue"]:
             reason = "trail: fell from $%.2f high to $%.2f" % (t["peakValue"], value)
-        elif won_legs == 1 and live_any and value >= CO_LOCK_VALUE * t["cost"]:
+        elif CO_LOCK_ON and won_legs == 1 and live_any and value >= CO_LOCK_VALUE * t["cost"]:
             rest = [l for l, m in zip(t["legs"], marks) if m[1] != "settled"][0]
             if rest.get("lastPx") is not None and rest["peakPx"] - rest["lastPx"] >= CO_LOCK_DROP and rest["lastPx"] <= CO_LOCK_MAXPX:
                 reason = "lock: one leg won, last leg fell %d¢ to %d¢" % (round((rest["peakPx"] - rest["lastPx"]) * 100), round(rest["lastPx"] * 100))
@@ -1327,8 +1333,16 @@ def archive_view(arch):
         tr = [t for t in arch["trades"] if t["side"] == side]
         done = [t for t in tr if t["status"] == "settled"]
         op = [t for t in tr if t["status"] == "open"]
+        types = {}
+        for t in done:
+            if t["kind"] == "combo":
+                types.setdefault(COMBO_CAT_LABEL.get(t.get("comboCat"), t.get("comboCat") or "combo"), []).append(t)
         out["sides"][side] = {"name": SIDES[side]["name"], "bets": len(tr), "settled": record(done), "open": len(op),
-                              "openCost": round(sum(t["cost"] for t in op), 2), "cashAtReset": arch["sides"][side].get("cash")}
+                              "openCost": round(sum(t["cost"] for t in op), 2), "cashAtReset": arch["sides"][side].get("cash"),
+                              "equityAtReset": round((arch["sides"][side].get("cash") or 0) + sum(t["cost"] for t in op), 2),
+                              "openValue": round(sum(t.get("value", t["cost"]) for t in op), 2),
+                              "cashouts": record([t for t in done if t.get("result") == "cashout"]),
+                              "comboTypes": {k: record(v) for k, v in types.items()}}
     out["trades"] = [trade_view(t) for t in sorted(arch["trades"], key=lambda t: (t["status"] != "open", -(t.get("settledAt") or t["openedAt"])))]
     return out
 
@@ -1426,7 +1440,8 @@ def main():
                   "learnMinN": LEARN_MIN_N, "comboLegBand": [COMBO_LEG_MIN, COMBO_LEG_MAX], "comboLegMaxUses": COMBO_LEG_MAX_USES,
                   "comboTopFrac": COMBO_TOP_FRAC, "maxSettleDays": MAX_SETTLE_DAYS, "singles": SINGLES_ENABLED,
                   "maxNewCombos": MAX_NEW_COMBOS_PER_RUN, "maxSameType": MAX_SAME_TYPE_PER_RUN,
-                  "co": {"stopFrac": CO_STOP_FRAC, "trailPeak": CO_TRAIL_PEAK, "trailKeep": CO_TRAIL_KEEP,
+                  "co": {"stopOn": CO_STOP_ON, "trailOn": CO_TRAIL_ON, "lockOn": CO_LOCK_ON,
+                         "stopFrac": CO_STOP_FRAC, "trailPeak": CO_TRAIL_PEAK, "trailKeep": CO_TRAIL_KEEP,
                          "lockValue": CO_LOCK_VALUE, "lockDrop": CO_LOCK_DROP, "lockMaxPx": CO_LOCK_MAXPX},
                   "comboCats": COMBO_CAT_LABEL},
         "thisTick": {"entered": len(entered), "combos": len(combos), "settled": len(settled), "cashouts": len(cashed)},
