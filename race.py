@@ -36,7 +36,6 @@ STAKE_DOUBLE = 5.0
 STAKE_STRONG = 3.0
 STAKE_BASE = 2.0
 MAX_PCT = 0.10            # never more than 10% of the side's balance on one ticket
-MAX_OPEN_PCT = 0.60       # keep at least 40% of equity in cash so one slate can't take it all
 MIN_PX, MAX_PX = 0.03, 0.97
 COMBO_LEG_MIN, COMBO_LEG_MAX = 0.35, 0.90
 COMBO_EVERY_S = 55 * 60   # one 2-pick combo per side per hour
@@ -571,12 +570,8 @@ def enter_singles(state, side, cands, mk, pmk, now, notes):
             continue
         eq = equity(state, side)
         stake = stake_for(c, eq)
-        open_cost = sum(t["cost"] for t in side_open(state, side))
-        if stake < 1:
-            skip("balance too low")
-            continue
-        if open_cost + stake > MAX_OPEN_PCT * eq:
-            skip("60% open-exposure cap")
+        if stake < 1 or stake > state["sides"][side]["cash"]:
+            skip("no cash")
             continue
         if venue == "Kalshi":
             # Flat stake all-in: fractional contracts sized so price + Kalshi taker fee = stake.
@@ -588,7 +583,7 @@ def enter_singles(state, side, cands, mk, pmk, now, notes):
             fee = 0.0
             cost = round(stake, 2)
         if cost > state["sides"][side]["cash"]:
-            skip("not enough cash")
+            skip("no cash")
             continue
         state["sides"][side]["cash"] = round(state["sides"][side]["cash"] - cost, 2)
         t = {
@@ -941,8 +936,7 @@ def main():
         "updatedAt": pt_str(now), "ts": now, "startedAt": pt_str(state["startedAt"]), "startBalance": START_BAL,
         "paperOnly": True, "sides": summaries,
         "trades": [trade_view(t) for t in trades[:400]], "equity": state["equity"][-1500:],
-        "rules": {"stakeDouble": STAKE_DOUBLE, "stakeStrong": STAKE_STRONG, "stakeBase": STAKE_BASE, "maxPct": MAX_PCT,
-                  "maxOpenPct": MAX_OPEN_PCT, "learnMinN": LEARN_MIN_N, "comboLegBand": [COMBO_LEG_MIN, COMBO_LEG_MAX]},
+        "rules": {"stakeDouble": STAKE_DOUBLE, "stakeStrong": STAKE_STRONG, "stakeBase": STAKE_BASE, "maxPct": MAX_PCT, "learnMinN": LEARN_MIN_N, "comboLegBand": [COMBO_LEG_MIN, COMBO_LEG_MAX]},
         "thisTick": {"entered": len(entered), "combos": len(combos), "settled": len(settled)},
     }
     review = daily_review(state, summaries, now)

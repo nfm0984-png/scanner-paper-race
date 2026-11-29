@@ -14,7 +14,7 @@ Dashboard: https://nfm0984-png.github.io/scanner-paper-race/
   Without the secret it falls back to each scanner's plain `public_slate.json` (no capper names or grades).
 - Buys at the live public Kalshi ask (fee included) or Polymarket price, and settles from public market results.
 - Stakes: $5 Double-grade, $3 with 2+ cappers or a 3x-usual bet, else $2. Max 10% of balance per ticket,
-  max 60% of balance open at once. No martingale.
+  no limit on open trades (picks are skipped as "no cash" if cash runs out). No martingale.
 - One 2-pick combo per side per hour from two different games, Double-grade/top-ranked first.
 - Learning log grades every single and combo leg by capper, sport, price band, and Double vs non-Double.
   Weights move only after 10+ results and stay within 0.70x–1.30x; they tilt combo leg selection.
