@@ -1,6 +1,6 @@
 {
- "generatedAt": "Sun Nov 29 \u00b7 2:31 PM PT",
- "ts": 1795991461,
+ "generatedAt": "Sun Nov 29 \u00b7 3:29 PM PT",
+ "ts": 1795994972,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -74,7 +74,7 @@
    "name": "Polymarket Scanner",
    "mode": "full",
    "equity": 105.54,
-   "cash": 54.43,
+   "cash": 52.32,
    "change": 5.54,
    "record": {
     "n": 1,
@@ -106,7 +106,7 @@
     "pnl": 5.54,
     "roi": 277.0
    },
-   "open": 22,
+   "open": 23,
    "today": {
     "n": 1,
     "w": 1,
@@ -133,20 +133,20 @@
    "learnedNonCapper": [
     {
      "feature": "band:40\u201354\u00a2",
-     "n": 30,
-     "w": 24,
-     "l": 6,
-     "meanRoi": 0.611,
-     "weight": 1.183,
+     "n": 37,
+     "w": 29,
+     "l": 8,
+     "meanRoi": 0.577,
+     "weight": 1.187,
      "active": true
     },
     {
      "feature": "double:yes",
-     "n": 33,
-     "w": 28,
+     "n": 37,
+     "w": 32,
      "l": 5,
-     "meanRoi": 0.509,
-     "weight": 1.158,
+     "meanRoi": 0.558,
+     "weight": 1.181,
      "active": true
     },
     {
@@ -169,24 +169,24 @@
     },
     {
      "feature": "double:no",
-     "n": 33,
-     "w": 25,
-     "l": 8,
-     "meanRoi": 0.399,
-     "weight": 1.124,
+     "n": 38,
+     "w": 28,
+     "l": 10,
+     "meanRoi": 0.352,
+     "weight": 1.115,
      "active": true
     },
     {
      "feature": "band:55\u201369\u00a2",
-     "n": 18,
-     "w": 12,
+     "n": 20,
+     "w": 14,
      "l": 6,
-     "meanRoi": 0.113,
-     "weight": 1.027,
+     "meanRoi": 0.154,
+     "weight": 1.039,
      "active": true
     }
    ],
-   "activeCapperWeights": 2,
+   "activeCapperWeights": 3,
    "settledLast24h": [
     {
      "label": "UD Almer\u00eda to win + Santos FC to win",
@@ -219,16 +219,16 @@
     },
     "poly": {
      "settled": {
-      "n": 23,
-      "w": 16,
+      "n": 24,
+      "w": 17,
       "l": 7,
       "p": 0,
       "co": 0,
-      "staked": 69.0,
-      "pnl": 19.08,
-      "roi": 27.7
+      "staked": 71.0,
+      "pnl": 20.08,
+      "roi": 28.3
      },
-     "open": 12
+     "open": 11
     }
    }
   },
@@ -250,16 +250,16 @@
     },
     "poly": {
      "settled": {
-      "n": 17,
-      "w": 9,
-      "l": 8,
+      "n": 20,
+      "w": 11,
+      "l": 9,
       "p": 0,
       "co": 4,
-      "staked": 41.23,
-      "pnl": 33.86,
-      "roi": 82.1
+      "staked": 46.26,
+      "pnl": 41.92,
+      "roi": 90.6
      },
-     "open": 11
+     "open": 8
     }
    }
   }
