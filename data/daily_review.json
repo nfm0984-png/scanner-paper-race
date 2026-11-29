@@ -1,6 +1,6 @@
 {
- "generatedAt": "Sun Nov 29 \u00b7 6:31 AM PT",
- "ts": 1795962695,
+ "generatedAt": "Sun Nov 29 \u00b7 6:52 AM PT",
+ "ts": 1795963952,
  "race": 1,
  "raceStarted": "Sun Nov 29 \u00b7 3:23 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -73,18 +73,18 @@
   "poly": {
    "name": "Polymarket Scanner",
    "mode": "full",
-   "equity": 100.0,
-   "cash": 69.0,
-   "change": 0.0,
+   "equity": 99.76,
+   "cash": 67.76,
+   "change": -0.24,
    "record": {
-    "n": 0,
+    "n": 1,
     "w": 0,
-    "l": 0,
+    "l": 1,
     "p": 0,
-    "co": 0,
-    "staked": 0,
-    "pnl": 0,
-    "roi": null
+    "co": 1,
+    "staked": 1.0,
+    "pnl": -0.24,
+    "roi": -24.0
    },
    "singles": {
     "n": 0,
@@ -97,42 +97,52 @@
     "roi": null
    },
    "combos": {
-    "n": 0,
+    "n": 1,
     "w": 0,
-    "l": 0,
+    "l": 1,
     "p": 0,
-    "co": 0,
-    "staked": 0,
-    "pnl": 0,
-    "roi": null
+    "co": 1,
+    "staked": 1.0,
+    "pnl": -0.24,
+    "roi": -24.0
    },
    "open": 14,
    "today": {
-    "n": 0,
+    "n": 1,
     "w": 0,
-    "l": 0,
+    "l": 1,
     "p": 0,
-    "co": 0,
-    "staked": 0,
-    "pnl": 0,
-    "roi": null
+    "co": 1,
+    "staked": 1.0,
+    "pnl": -0.24,
+    "roi": -24.0
    },
    "last24h": {
-    "n": 0,
+    "n": 1,
     "w": 0,
-    "l": 0,
+    "l": 1,
     "p": 0,
-    "co": 0,
-    "staked": 0,
-    "pnl": 0,
-    "roi": null
+    "co": 1,
+    "staked": 1.0,
+    "pnl": -0.24,
+    "roi": -24.0
    },
    "byDouble": {},
    "bySport": {},
    "byBand": {},
    "learnedNonCapper": [],
    "activeCapperWeights": 0,
-   "settledLast24h": []
+   "settledLast24h": [
+    {
+     "label": "AFC Bournemouth to win + Grizzlies",
+     "kind": "combo",
+     "sport": "NBA/Soccer",
+     "entry": 0.156,
+     "result": "cashout",
+     "pnl": -0.24,
+     "double": false
+    }
+   ]
   }
  },
  "archives": [
@@ -168,6 +178,6 @@
    }
   }
  ],
- "leader": "Tied",
- "gap": 0.0
+ "leader": "Kalshi Scanner",
+ "gap": 0.24
 }
