@@ -1,6 +1,6 @@
 {
- "generatedAt": "Sun Nov 29 \u00b7 10:53 AM PT",
- "ts": 1795978406,
+ "generatedAt": "Sun Nov 29 \u00b7 11:40 AM PT",
+ "ts": 1795981259,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -74,7 +74,7 @@
    "name": "Polymarket Scanner",
    "mode": "full",
    "equity": 100.0,
-   "cash": 87.0,
+   "cash": 70.0,
    "change": 0.0,
    "record": {
     "n": 0,
@@ -106,7 +106,7 @@
     "pnl": 0,
     "roi": null
    },
-   "open": 6,
+   "open": 12,
    "today": {
     "n": 0,
     "w": 0,
@@ -132,39 +132,39 @@
    "byBand": {},
    "learnedNonCapper": [
     {
-     "feature": "sport:Soccer",
-     "n": 26,
-     "w": 18,
-     "l": 8,
-     "meanRoi": 0.351,
-     "weight": 1.099,
-     "active": true
-    },
-    {
      "feature": "band:40\u201354\u00a2",
-     "n": 10,
-     "w": 8,
+     "n": 12,
+     "w": 10,
      "l": 2,
-     "meanRoi": 0.574,
-     "weight": 1.096,
+     "meanRoi": 0.623,
+     "weight": 1.117,
      "active": true
     },
     {
-     "feature": "double:yes",
-     "n": 17,
-     "w": 12,
-     "l": 5,
-     "meanRoi": 0.299,
-     "weight": 1.069,
+     "feature": "sport:Soccer",
+     "n": 30,
+     "w": 22,
+     "l": 8,
+     "meanRoi": 0.378,
+     "weight": 1.113,
      "active": true
     },
     {
      "feature": "double:no",
-     "n": 11,
-     "w": 7,
+     "n": 13,
+     "w": 9,
      "l": 4,
-     "meanRoi": 0.335,
-     "weight": 1.059,
+     "meanRoi": 0.417,
+     "weight": 1.082,
+     "active": true
+    },
+    {
+     "feature": "double:yes",
+     "n": 19,
+     "w": 14,
+     "l": 5,
+     "meanRoi": 0.292,
+     "weight": 1.071,
      "active": true
     },
     {
@@ -177,7 +177,7 @@
      "active": true
     }
    ],
-   "activeCapperWeights": 1,
+   "activeCapperWeights": 2,
    "settledLast24h": []
   }
  },
@@ -231,16 +231,16 @@
     },
     "poly": {
      "settled": {
-      "n": 7,
-      "w": 1,
+      "n": 8,
+      "w": 2,
       "l": 6,
       "p": 0,
       "co": 4,
-      "staked": 18.08,
-      "pnl": -4.6,
-      "roi": -25.4
+      "staked": 20.08,
+      "pnl": -3.51,
+      "roi": -17.5
      },
-     "open": 21
+     "open": 20
     }
    }
   }
