@@ -54,6 +54,39 @@ class T(unittest.TestCase):
         self.assertEqual(st["trades"][0]["result"], "loss")
         self.assertEqual(st["trades"][0]["pnl"], -3)
 
+    def _combo(self, cost=3.0, contracts=12.0):
+        return {"id": "c1", "side": "poly", "kind": "combo", "status": "open", "cost": cost, "contracts": contracts,
+                "entry": 0.25, "band": "<40¢", "double": True, "cappers": [], "label": "a + b",
+                "legs": [{"ticker": "A", "yesNo": "Yes", "entry": 0.5, "startTs": 0}, {"ticker": "B", "yesNo": "Yes", "entry": 0.5, "startTs": 0}]}
+
+    def test_cashout_stop(self):
+        st = race.new_state(); st["trades"].append(self._combo()); log = []
+        mk = {"A": {"status": "active", "yes_bid_dollars": "0.15"}, "B": {"status": "active", "yes_bid_dollars": "0.50"}}
+        out = race.cash_outs(st, log, mk, {}, 10)
+        self.assertEqual(len(out), 1)
+        self.assertTrue(out[0]["cashoutReason"].startswith("stop"))
+        self.assertGreater(st["sides"]["poly"]["cash"], 100)
+
+    def test_cashout_holds_normally(self):
+        st = race.new_state(); st["trades"].append(self._combo()); log = []
+        mk = {"A": {"status": "active", "yes_bid_dollars": "0.45"}, "B": {"status": "active", "yes_bid_dollars": "0.50"}}
+        self.assertEqual(race.cash_outs(st, log, mk, {}, 10), [])
+
+    def test_cashout_lock(self):
+        st = race.new_state(); c = self._combo(); c["legs"][1]["peakPx"] = 0.70; st["trades"].append(c); log = []
+        mk = {"A": {"status": "finalized", "result": "yes", "settlement_value_dollars": "1"}, "B": {"status": "active", "yes_bid_dollars": "0.55"}}
+        out = race.cash_outs(st, log, mk, {}, 10)
+        self.assertEqual(len(out), 1)
+        self.assertTrue(out[0]["cashoutReason"].startswith("lock"))
+        self.assertGreater(out[0]["pnl"], 0)
+
+    def test_combo_categories(self):
+        a = {"double": False, "top": True, "cappers": ["x"], "capperCount": 2, "livePx": 0.80, "dp": 0.01, "capRoi": 20, "capN": 30}
+        b = {"double": False, "top": True, "cappers": ["x", "y"], "capperCount": 2, "livePx": 0.45, "dp": 0.02, "capRoi": 15, "capN": 25}
+        cats = race.combo_categories(a, b)
+        for c in ("same-capper", "consensus", "sport-specialist", "fav-dog"):
+            self.assertIn(c, cats)
+
     def test_encrypt_roundtrip(self):
         import hashlib, secrets
         salt = secrets.token_bytes(16)

@@ -52,8 +52,16 @@ COMBO_LEG_MIN, COMBO_LEG_MAX = 0.35, 0.90
 COMBO_LEG_MAX_USES = 2    # one leg can sit in at most 2 combos
 COMBO_TOP_FRAC = 0.30     # "top-ranked" = top 30% of the scanner's pre-game picks
 SINGLES_ENABLED = False   # combo-only since Race 1 (open singles from Race 0 just settle)
-MAX_NEW_COMBOS_PER_RUN = 5  # only the best few pairs each run
-MAX_SAME_TYPE_PER_RUN = 2   # vary combo types (e.g. moneyline+spread, total+moneyline, sports mix)
+MAX_NEW_COMBOS_PER_RUN = 6  # only the best few pairs each run (6 so several combo types fit)
+MAX_SAME_TYPE_PER_RUN = 2   # at most 2 combos of one type per run
+STALE_LINE = 0.06           # same 6c stale-line gate as the scanners
+# ---- cash-out (default is ride to settlement; runs are every 30 min) ----
+CO_STOP_FRAC = 0.35         # a leg is live and the combo is worth <= 35% of cost -> sell what's left
+CO_TRAIL_PEAK = 1.30        # once the combo has been worth >= 1.3x cost...
+CO_TRAIL_KEEP = 0.55        # ...sell if it falls to <= 55% of that high while a leg is live
+CO_LOCK_VALUE = 1.50        # one leg won, combo worth >= 1.5x cost...
+CO_LOCK_DROP = 0.08         # ...and the live leg has fallen >= 8c from its high...
+CO_LOCK_MAXPX = 0.60        # ...to <= 60c (real risk of losing) -> lock the profit
 CURRENT_RACE = 1          # bump to archive the current book and restart both sides at $100
 MIN_TICK_GAP_S = 20 * 60  # backup crons skip if a tick ran recently
 MAX_SETTLE_DAYS = 7       # skip markets that won't settle within a week
@@ -694,19 +702,17 @@ def fund_side(state, side, cands, mk, pmk, agg, weights, prior, now, notes, log_
     for c in (best.values() if SINGLES_ENABLED else []):
         items.append({"kind": "single", "start": c.get("startTs") or 0, "grade": GRADE_LEVEL[c["tier"]],
                       "dp": c["dp"], "pct": TIER_PCT[c["tier"]], "px": c["livePx"], "double": bool(c.get("double")), "c": c})
-    # combos: every qualifying 2-game pair
+    # combos: every 2-game pair that fits at least one combo TYPE, all legs passing the same quality floors
     legs = []
     for c in priced:
         if not (COMBO_LEG_MIN <= c["livePx"] <= COMBO_LEG_MAX) or (c.get("startTs") or 0) > now + 2 * 86400:
             continue
         if c.get("why") in ("stale", "opp_stronger", "fun_size"):
             continue
-        top = c["rankPos"] < top_n and (c.get("high") or int(c.get("capperCount") or 0) >= 2)
-        if not (c.get("double") or top):
-            continue
         own_edge = c["dp"] - c["edgeParts"].get("scorecard", 0)  # pick-specific edge, not the side-wide prior
         if own_edge < 0 or leg_weight(c, weights) < 1.0:
             continue  # needs real edge: no negative estimate, no losing learned pattern
+        c["top"] = c["rankPos"] < top_n and (c.get("high") or int(c.get("capperCount") or 0) >= 2)
         legs.append(c)
     uses = {}
     prior_pairs = set()
@@ -716,6 +722,7 @@ def fund_side(state, side, cands, mk, pmk, agg, weights, prior, now, notes, log_
             prior_pairs.add(tuple(sorted(ids)))
             for i in ids:
                 uses[i] = uses.get(i, 0) + 1
+    type_w = combo_type_weights(log_rows, side)
     pairs = []
     for i in range(len(legs)):
         for j in range(i + 1, len(legs)):
@@ -724,32 +731,56 @@ def fund_side(state, side, cands, mk, pmk, agg, weights, prior, now, notes, log_
                 continue
             if tuple(sorted([a["id"], b["id"]])) in prior_pairs:
                 continue
-            pairs.append((a, b))
-    for a, b in pairs:
+            cats = combo_categories(a, b)
+            if cats:
+                pairs.append((a, b, cats))
+    cat_items = []
+    for a, b, cats in pairs:
         both = bool(a.get("double") and b.get("double"))
         cpx = a["livePx"] * b["livePx"]
         p_est = (a["livePx"] + a["dp"]) * (b["livePx"] + b["dp"])
-        items.append({"kind": "combo", "start": min(a.get("startTs") or 0, b.get("startTs") or 0),
-                      "grade": 2 if both else (1 if (a.get("double") or b.get("double")) else 0),
-                      "dp": round(p_est - cpx, 4), "pct": PCT_COMBO_DOUBLE if both else PCT_COMBO, "px": cpx,
-                      "double": both, "legs": (a, b)})
-    # pick only the BEST combos: grade first (Double-Double, then one Double, then top-ranked), then edge,
-    # skipping pairs with a negative combined edge, keeping each leg in <= 2 combos and varying combo types
-    combo_items = sorted([it for it in items if it["kind"] == "combo" and it["dp"] >= 0], key=lambda it: (-it["grade"], -it["dp"]))
+        dp = round(p_est - cpx, 4)
+        own = lambda c: c["dp"] - c["edgeParts"].get("scorecard", 0)
+        if (a["livePx"] + own(a)) * (b["livePx"] + own(b)) - cpx < 0:
+            continue  # pick-specific combined edge must be >= 0 (the side-wide scorecard prior only affects size)
+        cat = cats[0]
+        w = type_w.get(cat, {}).get("weight", 1.0)
+        cat_items.append({"kind": "combo", "start": min(a.get("startTs") or 0, b.get("startTs") or 0),
+                          "grade": 2 if both else (1 if (a.get("double") or b.get("double")) else 0),
+                          "dp": dp, "pct": (PCT_COMBO_DOUBLE if both else PCT_COMBO) * w, "px": cpx,
+                          "double": both, "legs": (a, b), "cat": cat, "cats": cats, "typeWeight": w,
+                          "rank": (w * (1 + (2 if both else (1 if (a.get("double") or b.get("double")) else 0))), dp)})
+    # pick the BEST combos with variety: best pair of each type first (types ordered by learned weight),
+    # then the best of the rest; each leg in <= 2 combos, at most MAX_SAME_TYPE_PER_RUN of one type
+    cat_items.sort(key=lambda it: it["rank"], reverse=True)
     chosen, use_tmp, type_n = [], dict(uses), {}
-    for it in combo_items:
+
+    def take(it):
         a, b = it["legs"]
-        if use_tmp.get(a["id"], 0) >= COMBO_LEG_MAX_USES or use_tmp.get(b["id"], 0) >= COMBO_LEG_MAX_USES:
-            continue
-        sig = combo_type(a, b)
-        if type_n.get(sig, 0) >= MAX_SAME_TYPE_PER_RUN:
-            continue
+        if it in chosen or use_tmp.get(a["id"], 0) >= COMBO_LEG_MAX_USES or use_tmp.get(b["id"], 0) >= COMBO_LEG_MAX_USES:
+            return False
+        if type_n.get(it["cat"], 0) >= MAX_SAME_TYPE_PER_RUN:
+            return False
         chosen.append(it)
-        type_n[sig] = type_n.get(sig, 0) + 1
+        type_n[it["cat"]] = type_n.get(it["cat"], 0) + 1
         for lg in (a, b):
             use_tmp[lg["id"]] = use_tmp.get(lg["id"], 0) + 1
+        return True
+
+    for cat in sorted(COMBO_CATS, key=lambda c: -type_w.get(c, {}).get("weight", 1.0)):
+        for it in cat_items:
+            if cat in it["cats"] and it not in chosen:
+                prev = it["cat"]
+                it["cat"] = cat  # file it under the type it was picked for
+                if take(it):
+                    break
+                it["cat"] = prev
         if len(chosen) >= MAX_NEW_COMBOS_PER_RUN:
             break
+    for it in cat_items:
+        if len(chosen) >= MAX_NEW_COMBOS_PER_RUN:
+            break
+        take(it)
     items = [it for it in items if it["kind"] == "single"] + chosen
     # funding order: soonest start window, then grade, then estimated edge
     items.sort(key=lambda it: (it["start"] // START_WINDOW_S, -it["grade"], -it["dp"]))
@@ -783,19 +814,83 @@ def fund_side(state, side, cands, mk, pmk, agg, weights, prior, now, notes, log_
             entered.append(t)
         else:
             t = make_combo(state, side, it["legs"], stake, now, sizing, weights)
+            t["comboCat"], t["comboCats"], t["typeWeight"] = it["cat"], it["cats"], it["typeWeight"]
             for lg in it["legs"]:
                 uses[lg["id"]] = uses.get(lg["id"], 0) + 1
             combos.append(t)
         log_rows.append({"ts": now, "race": state.get("race", 0), "side": side, "kind": "bet", "betKind": t["kind"], "tradeId": t["id"],
                          "label": t["label"], "sport": t.get("sport"), "band": t.get("band"), "double": t.get("double"),
                          "cappers": t.get("cappers") or [], "entry": t["entry"], "stake": stake, "sizing": sizing,
-                         "edgeParts": t.get("edgeParts")})
+                         "edgeParts": t.get("edgeParts"), "comboCat": t.get("comboCat")})
     br = bankroll(state, side)
-    notes[side].update({"enteredNow": len(entered), "combosNow": len(combos), "comboLegsEligible": len(legs),
+    notes[side].update({"enteredNow": len(entered), "combosNow": len(combos), "comboLegsEligible": len(legs), "typesNow": sorted({t.get("comboCat") for t in combos}),
                         "comboPairs": len(pairs), "skipped": skipped,
                         "combo": ("%d new combo(s)" % len(combos)) if combos else (
                             "no qualifying 2-game pair this tick" if not pairs else "pairs found but not funded (cash/reserve/leg limit)")})
     return entered, combos
+
+
+COMBO_CATS = ["double-double", "same-capper", "consensus", "sport-specialist", "line-moving", "fav-dog", "top-ranked"]
+COMBO_CAT_LABEL = {"double-double": "Double + Double", "same-capper": "Same capper's best two", "consensus": "Capper consensus",
+                   "sport-specialist": "Sport specialists", "line-moving": "Line moving our way", "fav-dog": "Favorite + value dog",
+                   "top-ranked": "Top-ranked pair"}
+
+
+def _specialist(c):
+    return c.get("capRoi") is not None and float(c["capRoi"]) >= 15 and int(c.get("capN") or 0) >= 20
+
+
+def _line_ours(c):
+    ent = fnum(c.get("entry"))
+    return bool(ent) and 0.01 <= c["livePx"] - ent <= STALE_LINE
+
+
+def combo_categories(a, b):
+    """Every type this pair fits, strongest first. Empty = not a combo we build."""
+    cats = []
+    if a.get("double") and b.get("double"):
+        cats.append("double-double")
+    shared = set(a.get("cappers") or []) & set(b.get("cappers") or [])
+    if shared and (a.get("top") or a.get("double")) and (b.get("top") or b.get("double")):
+        cats.append("same-capper")
+    if int(a.get("capperCount") or 0) >= 2 and int(b.get("capperCount") or 0) >= 2:
+        cats.append("consensus")
+    if _specialist(a) and _specialist(b):
+        cats.append("sport-specialist")
+    if _line_ours(a) and _line_ours(b) and (a.get("top") or a.get("double") or b.get("top") or b.get("double")):
+        cats.append("line-moving")
+    hi, lo = (a, b) if a["livePx"] >= b["livePx"] else (b, a)
+    if 0.65 <= hi["livePx"] <= 0.90 and 0.35 <= lo["livePx"] <= 0.50 and lo["dp"] > 0 and (hi.get("double") or hi.get("top")):
+        cats.append("fav-dog")
+    if (a.get("top") or a.get("double")) and (b.get("top") or b.get("double")) and not cats:
+        cats.append("top-ranked")
+    return cats
+
+
+def combo_type_weights(log_rows, side):
+    """W-L / ROI per combo type from settled combos (incl. cash-outs); weight moves after LEARN_MIN_N."""
+    agg = {}
+    for r in log_rows:
+        if r.get("side") != side or r.get("kind") != "combo" or not r.get("comboCat"):
+            continue
+        a = agg.setdefault(r["comboCat"], {"n": 0, "w": 0, "l": 0, "staked": 0.0, "pnl": 0.0, "cashouts": 0})
+        a["n"] += 1
+        a["w"] += 1 if (r.get("pnl") or 0) > 0 else 0
+        a["l"] += 0 if (r.get("pnl") or 0) > 0 else 1
+        a["cashouts"] += 1 if r.get("result") == "cashout" else 0
+        a["staked"] += r.get("stake") or 0
+        a["pnl"] += r.get("pnl") or 0
+    for cat, a in agg.items():
+        roi = a["pnl"] / a["staked"] if a["staked"] else 0
+        a["roi"] = round(roi * 100, 1)
+        a["staked"], a["pnl"] = round(a["staked"], 2), round(a["pnl"], 2)
+        if a["n"] >= LEARN_MIN_N:
+            damp = a["n"] / (a["n"] + LEARN_SHRINK)
+            a["weight"] = round(max(LEARN_MIN_W, min(LEARN_MAX_W, 1 + 0.5 * roi * damp)), 3)
+        else:
+            a["weight"] = 1.0
+        a["label"] = COMBO_CAT_LABEL.get(cat, cat)
+    return agg
 
 
 def combo_type(a, b):
@@ -906,7 +1001,8 @@ def leg_weight(c, weights):
 def settle(state, log_rows, mk, pmk, now):
     settled = []
     for t in state["trades"]:
-        if t["status"] != "open":
+        co_pending = t["kind"] == "combo" and t.get("result") == "cashout" and not t.get("heldWouldBe")
+        if t["status"] != "open" and not co_pending:
             continue
         if t["kind"] == "single":
             if t.get("ticker"):
@@ -945,6 +1041,16 @@ def settle(state, log_rows, mk, pmk, now):
                                          "unitRoi": round(v / leg["entry"] - 1, 4)})
                 vals.append(leg.get("value"))
             lost = any(v is not None and v <= 0.01 for v in vals)
+            if co_pending:
+                # already cashed out: just record what holding would have done (grades the cash-out rule)
+                if lost or all(v is not None for v in vals):
+                    prod = 0.0 if lost else vals[0] * vals[1]
+                    t["heldWouldBe"] = "win" if prod >= 0.99 else ("loss" if prod <= 0.01 else "push")
+                    t["heldPnl"] = round(t["contracts"] * prod - t["cost"], 2)
+                    log_rows.append({"ts": now, "side": t["side"], "kind": "cashout-hindsight", "tradeId": t["id"],
+                                     "comboCat": t.get("comboCat"), "reason": t.get("cashoutReason"), "cashoutPnl": t["pnl"],
+                                     "heldWouldBe": t["heldWouldBe"], "heldPnl": t["heldPnl"]})
+                continue
             if lost or all(v is not None for v in vals):
                 prod = 0.0 if lost else vals[0] * vals[1]
                 payout = round(t["contracts"] * prod, 2)
@@ -956,9 +1062,61 @@ def settle(state, log_rows, mk, pmk, now):
                 log_rows.append({"ts": now, "side": t["side"], "kind": "combo", "tradeId": t["id"], "label": t["label"],
                                  "sport": "/".join(sorted({l.get("sport") or "?" for l in t["legs"]})), "band": t["band"],
                                  "double": t["double"], "cappers": t["cappers"], "entry": t["entry"], "stake": t["cost"],
-                                 "won": t["result"] == "win", "result": t["result"], "pnl": t["pnl"]})
+                                 "won": t["result"] == "win", "result": t["result"], "pnl": t["pnl"],
+                                 "comboCat": t.get("comboCat")})
                 settled.append(t)
     return settled
+
+
+def cash_outs(state, log_rows, mk, pmk, now):
+    """Default is ride to settlement. Sell an open combo early (at the live bid, Kalshi fee included) only when:
+      * STOP: a leg is live and the combo is worth <= 35% of cost (turning against us, save what's left), or
+      * TRAIL: it was worth >= 1.3x cost and has fallen to <= 55% of that high while a leg is live, or
+      * LOCK: one leg already won, the combo is worth >= 1.5x cost, and the live leg dropped >= 8c from its high
+        to <= 60c (real risk of giving it all back).
+    Runs every 30 minutes, so this reacts at most twice an hour."""
+    out = []
+    for t in state["trades"]:
+        if t["status"] != "open" or t["kind"] != "combo":
+            continue
+        marks, live_any, won_legs = [], False, 0
+        for leg in t["legs"]:
+            v, src = leg_mark(leg, mk, pmk)
+            if src == "settled":
+                won_legs += 1 if v >= 0.99 else 0
+            elif (leg.get("startTs") or 0) <= now:
+                live_any = True
+            if v is not None and src != "settled":
+                leg["peakPx"] = round(max(float(leg.get("peakPx") or leg["entry"]), v), 4)
+                leg["lastPx"] = v
+            marks.append((v, src))
+        if any(m[0] is None for m in marks) or any(m[1] == "settled" and m[0] <= 0.01 for m in marks):
+            continue  # no live price, or already lost (settle() handles it)
+        px = marks[0][0] * marks[1][0]
+        value = t["contracts"] * px
+        t["peakValue"] = round(max(float(t.get("peakValue") or t["cost"]), value), 2)
+        reason = None
+        if live_any and value <= CO_STOP_FRAC * t["cost"]:
+            reason = "stop: live and worth %.0f%% of cost" % (value / t["cost"] * 100)
+        elif live_any and t["peakValue"] >= CO_TRAIL_PEAK * t["cost"] and value <= CO_TRAIL_KEEP * t["peakValue"]:
+            reason = "trail: fell from $%.2f high to $%.2f" % (t["peakValue"], value)
+        elif won_legs == 1 and live_any and value >= CO_LOCK_VALUE * t["cost"]:
+            rest = [l for l, m in zip(t["legs"], marks) if m[1] != "settled"][0]
+            if rest.get("lastPx") is not None and rest["peakPx"] - rest["lastPx"] >= CO_LOCK_DROP and rest["lastPx"] <= CO_LOCK_MAXPX:
+                reason = "lock: one leg won, last leg fell %d¢ to %d¢" % (round((rest["peakPx"] - rest["lastPx"]) * 100), round(rest["lastPx"] * 100))
+        if not reason:
+            continue
+        fee = round(0.07 * t["contracts"] * px * (1 - px), 2)
+        proceeds = round(max(0.0, value - fee), 2)
+        t.update({"status": "settled", "result": "cashout", "settledAt": now, "pnl": round(proceeds - t["cost"], 2),
+                  "cashoutReason": reason, "cashoutPx": round(px, 4), "cashoutFee": fee, "proceeds": proceeds})
+        state["sides"][t["side"]]["cash"] = round(state["sides"][t["side"]]["cash"] + proceeds, 2)
+        log_rows.append({"ts": now, "race": state.get("race", 0), "side": t["side"], "kind": "combo", "tradeId": t["id"],
+                         "label": t["label"], "sport": t.get("sport"), "band": t["band"], "double": t["double"],
+                         "cappers": t["cappers"], "entry": t["entry"], "stake": t["cost"], "won": t["pnl"] > 0,
+                         "result": "cashout", "pnl": t["pnl"], "reason": reason, "comboCat": t.get("comboCat")})
+        out.append(t)
+    return out
 
 
 # --------------------------------------------------------------------------- reporting
@@ -983,12 +1141,13 @@ def update_scorecards(state):
 
 
 def record(rows):
-    w = sum(1 for t in rows if t["result"] == "win")
-    l = sum(1 for t in rows if t["result"] == "loss")
+    w = sum(1 for t in rows if t["result"] == "win" or (t["result"] == "cashout" and (t["pnl"] or 0) > 0))
+    l = sum(1 for t in rows if t["result"] == "loss" or (t["result"] == "cashout" and (t["pnl"] or 0) <= 0))
     p = sum(1 for t in rows if t["result"] == "push")
     staked = sum(t["cost"] for t in rows)
     pnl = round(sum(t["pnl"] or 0 for t in rows), 2)
-    return {"n": len(rows), "w": w, "l": l, "p": p, "staked": round(staked, 2), "pnl": pnl,
+    return {"n": len(rows), "w": w, "l": l, "p": p, "co": sum(1 for t in rows if t["result"] == "cashout"),
+            "staked": round(staked, 2), "pnl": pnl,
             "roi": round(pnl / staked * 100, 1) if staked else None}
 
 
@@ -1025,6 +1184,8 @@ def side_summary(state, side, log_rows, agg, weights, info, notes):
         "learned": learned[:40], "activeWeights": len(weights), "mode": info.get("mode"),
         "feedUpdated": info.get("feedUpdated"), "feedError": info.get("error"), "notes": notes.get(side, {}),
         "bankroll": bankroll(state, side), "scorecardPrior": scorecard_prior(state, side),
+        "comboTypes": combo_type_weights(log_rows, side),
+        "cashouts": record([t for t in done if t.get("result") == "cashout"]),
         "portfolio": {"cash": state["sides"][side]["cash"], "positionsValue": positions_value(state, side),
                       "total": round(state["sides"][side]["cash"] + positions_value(state, side), 2),
                       "cost": round(sum(t["cost"] for t in side_open(state, side)), 2),
@@ -1117,7 +1278,8 @@ def trade_view(t):
     v = {k: t.get(k) for k in ("id", "side", "kind", "status", "label", "game", "sport", "venue", "ticker", "yesNo",
                                 "cappers", "capperCount", "usd", "double", "why", "entry", "scannerPx", "band",
                                 "contracts", "fee", "stake", "cost", "result", "pnl", "startTs", "openedAt", "settledAt",
-                                "payout", "avgPx", "mark", "markSrc", "value", "gl", "glPct", "comboType", "race")}
+                                "payout", "avgPx", "mark", "markSrc", "value", "gl", "glPct", "comboType", "race", "comboCat", "comboCats", "typeWeight",
+                                "cashoutReason", "cashoutPx", "proceeds", "heldWouldBe", "heldPnl", "peakValue")}
     if t["kind"] == "combo":
         v["legs"] = [{k: l.get(k) for k in ("label", "game", "ticker", "yesNo", "entry", "double", "cappers", "result",
                                              "learnedWeight", "startTs", "venue", "bt", "sport")} for l in t["legs"]]
@@ -1221,6 +1383,10 @@ def main():
     for r in log_rows:
         r.setdefault("race", state.get("race", 0))
     log_rows.extend(settle_archives(state, mk, pmk, now))
+    for t in state["trades"]:
+        if t["kind"] == "combo" and not t.get("comboCat"):
+            t["comboCat"] = "double-double" if t.get("double") else "top-ranked"  # combos placed before types existed
+    cashed = cash_outs(state, log_rows, mk, pmk, now)
     # every bet is in the learning log (backfills bets placed before bet-logging existed)
     logged = {r.get("tradeId") for r in log_rows if r.get("kind") == "bet"}
     for t in state["trades"]:
@@ -1259,8 +1425,11 @@ def main():
                   "reservePct": RESERVE_PCT, "brakeDD": BRAKE_DD, "brakeOffDD": BRAKE_OFF_DD, "brakeMult": BRAKE_MULT,
                   "learnMinN": LEARN_MIN_N, "comboLegBand": [COMBO_LEG_MIN, COMBO_LEG_MAX], "comboLegMaxUses": COMBO_LEG_MAX_USES,
                   "comboTopFrac": COMBO_TOP_FRAC, "maxSettleDays": MAX_SETTLE_DAYS, "singles": SINGLES_ENABLED,
-                  "maxNewCombos": MAX_NEW_COMBOS_PER_RUN, "maxSameType": MAX_SAME_TYPE_PER_RUN},
-        "thisTick": {"entered": len(entered), "combos": len(combos), "settled": len(settled)},
+                  "maxNewCombos": MAX_NEW_COMBOS_PER_RUN, "maxSameType": MAX_SAME_TYPE_PER_RUN,
+                  "co": {"stopFrac": CO_STOP_FRAC, "trailPeak": CO_TRAIL_PEAK, "trailKeep": CO_TRAIL_KEEP,
+                         "lockValue": CO_LOCK_VALUE, "lockDrop": CO_LOCK_DROP, "lockMaxPx": CO_LOCK_MAXPX},
+                  "comboCats": COMBO_CAT_LABEL},
+        "thisTick": {"entered": len(entered), "combos": len(combos), "settled": len(settled), "cashouts": len(cashed)},
         "race": state.get("race", 0), "archives": [archive_view(a) for a in reversed(state.get("archive") or [])],
         "combosNow": [trade_view(t) for t in combos],
     }
@@ -1280,7 +1449,7 @@ def main():
         print("  %s bankroll cash=%.2f open=%.2f units=%s brake=%s combos_now=%s legs=%s pairs=%s" % (
             side, s["cash"], s["openCost"], json.dumps(s["bankroll"]["units"]), s["bankroll"]["brake"],
             notes[side].get("combosNow"), notes[side].get("comboLegsEligible"), notes[side].get("comboPairs")))
-    print("settled=%d entered=%d combos=%d" % (len(settled), len(entered), len(combos)))
+    print("settled=%d entered=%d combos=%d cashouts=%d" % (len(settled), len(entered), len(combos), len(cashed)))
     return 0
 
 
