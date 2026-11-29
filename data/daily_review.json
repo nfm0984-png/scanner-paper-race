@@ -1,6 +1,6 @@
 {
- "generatedAt": "Sun Nov 29 \u00b7 1:32 PM PT",
- "ts": 1795987958,
+ "generatedAt": "Sun Nov 29 \u00b7 2:31 PM PT",
+ "ts": 1795991461,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -73,18 +73,18 @@
   "poly": {
    "name": "Polymarket Scanner",
    "mode": "full",
-   "equity": 100.0,
-   "cash": 49.0,
-   "change": 0.0,
+   "equity": 105.54,
+   "cash": 54.43,
+   "change": 5.54,
    "record": {
-    "n": 0,
-    "w": 0,
+    "n": 1,
+    "w": 1,
     "l": 0,
     "p": 0,
     "co": 0,
-    "staked": 0,
-    "pnl": 0,
-    "roi": null
+    "staked": 2.0,
+    "pnl": 5.54,
+    "roi": 277.0
    },
    "singles": {
     "n": 0,
@@ -97,35 +97,35 @@
     "roi": null
    },
    "combos": {
-    "n": 0,
-    "w": 0,
+    "n": 1,
+    "w": 1,
     "l": 0,
     "p": 0,
     "co": 0,
-    "staked": 0,
-    "pnl": 0,
-    "roi": null
+    "staked": 2.0,
+    "pnl": 5.54,
+    "roi": 277.0
    },
    "open": 22,
    "today": {
-    "n": 0,
-    "w": 0,
+    "n": 1,
+    "w": 1,
     "l": 0,
     "p": 0,
     "co": 0,
-    "staked": 0,
-    "pnl": 0,
-    "roi": null
+    "staked": 2.0,
+    "pnl": 5.54,
+    "roi": 277.0
    },
    "last24h": {
-    "n": 0,
-    "w": 0,
+    "n": 1,
+    "w": 1,
     "l": 0,
     "p": 0,
     "co": 0,
-    "staked": 0,
-    "pnl": 0,
-    "roi": null
+    "staked": 2.0,
+    "pnl": 5.54,
+    "roi": 277.0
    },
    "byDouble": {},
    "bySport": {},
@@ -133,20 +133,29 @@
    "learnedNonCapper": [
     {
      "feature": "band:40\u201354\u00a2",
-     "n": 25,
-     "w": 19,
+     "n": 30,
+     "w": 24,
      "l": 6,
-     "meanRoi": 0.54,
-     "weight": 1.15,
+     "meanRoi": 0.611,
+     "weight": 1.183,
      "active": true
     },
     {
      "feature": "double:yes",
-     "n": 29,
-     "w": 24,
+     "n": 33,
+     "w": 28,
      "l": 5,
-     "meanRoi": 0.464,
-     "weight": 1.137,
+     "meanRoi": 0.509,
+     "weight": 1.158,
+     "active": true
+    },
+    {
+     "feature": "sport:Soccer",
+     "n": 48,
+     "w": 37,
+     "l": 11,
+     "meanRoi": 0.432,
+     "weight": 1.152,
      "active": true
     },
     {
@@ -159,35 +168,36 @@
      "active": true
     },
     {
-     "feature": "sport:Soccer",
-     "n": 35,
-     "w": 24,
-     "l": 11,
-     "meanRoi": 0.313,
-     "weight": 1.099,
-     "active": true
-    },
-    {
      "feature": "double:no",
-     "n": 24,
-     "w": 16,
+     "n": 33,
+     "w": 25,
      "l": 8,
-     "meanRoi": 0.279,
-     "weight": 1.076,
+     "meanRoi": 0.399,
+     "weight": 1.124,
      "active": true
     },
     {
      "feature": "band:55\u201369\u00a2",
-     "n": 12,
-     "w": 6,
+     "n": 18,
+     "w": 12,
      "l": 6,
-     "meanRoi": -0.183,
-     "weight": 0.966,
+     "meanRoi": 0.113,
+     "weight": 1.027,
      "active": true
     }
    ],
    "activeCapperWeights": 2,
-   "settledLast24h": []
+   "settledLast24h": [
+    {
+     "label": "UD Almer\u00eda to win + Santos FC to win",
+     "kind": "combo",
+     "sport": "Soccer",
+     "entry": 0.2653,
+     "result": "win",
+     "pnl": 5.54,
+     "double": false
+    }
+   ]
   }
  },
  "archives": [
@@ -209,16 +219,16 @@
     },
     "poly": {
      "settled": {
-      "n": 21,
-      "w": 14,
+      "n": 23,
+      "w": 16,
       "l": 7,
       "p": 0,
       "co": 0,
-      "staked": 65.0,
-      "pnl": 15.63,
-      "roi": 24.0
+      "staked": 69.0,
+      "pnl": 19.08,
+      "roi": 27.7
      },
-     "open": 14
+     "open": 12
     }
    }
   },
@@ -240,20 +250,20 @@
     },
     "poly": {
      "settled": {
-      "n": 14,
-      "w": 6,
+      "n": 17,
+      "w": 9,
       "l": 8,
       "p": 0,
       "co": 4,
-      "staked": 35.06,
-      "pnl": 19.66,
-      "roi": 56.1
+      "staked": 41.23,
+      "pnl": 33.86,
+      "roi": 82.1
      },
-     "open": 14
+     "open": 11
     }
    }
   }
  ],
- "leader": "Tied",
- "gap": 0.0
+ "leader": "Polymarket Scanner",
+ "gap": 5.54
 }
