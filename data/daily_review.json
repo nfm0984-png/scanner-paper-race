@@ -1,6 +1,6 @@
 {
- "generatedAt": "Sun Nov 29 \u00b7 11:37 PM PT",
- "ts": 1796024223,
+ "generatedAt": "Mon Nov 30 \u00b7 12:04 AM PT",
+ "ts": 1796025895,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -73,18 +73,18 @@
   "poly": {
    "name": "Polymarket Scanner",
    "mode": "full",
-   "equity": 112.92,
+   "equity": 110.92,
    "cash": 96.8,
-   "change": 12.92,
+   "change": 10.92,
    "record": {
-    "n": 20,
+    "n": 21,
     "w": 9,
-    "l": 11,
+    "l": 12,
     "p": 0,
     "co": 3,
-    "staked": 47.22,
-    "pnl": 12.92,
-    "roi": 27.4
+    "staked": 49.22,
+    "pnl": 10.92,
+    "roi": 22.2
    },
    "singles": {
     "n": 0,
@@ -97,35 +97,35 @@
     "roi": null
    },
    "combos": {
-    "n": 20,
+    "n": 21,
     "w": 9,
-    "l": 11,
+    "l": 12,
     "p": 0,
     "co": 3,
-    "staked": 47.22,
-    "pnl": 12.92,
-    "roi": 27.4
+    "staked": 49.22,
+    "pnl": 10.92,
+    "roi": 22.2
    },
-   "open": 8,
+   "open": 7,
    "today": {
-    "n": 20,
-    "w": 9,
-    "l": 11,
+    "n": 1,
+    "w": 0,
+    "l": 1,
     "p": 0,
-    "co": 3,
-    "staked": 47.22,
-    "pnl": 12.92,
-    "roi": 27.4
+    "co": 0,
+    "staked": 2.0,
+    "pnl": -2.0,
+    "roi": -100.0
    },
    "last24h": {
-    "n": 20,
+    "n": 21,
     "w": 9,
-    "l": 11,
+    "l": 12,
     "p": 0,
     "co": 3,
-    "staked": 47.22,
-    "pnl": 12.92,
-    "roi": 27.4
+    "staked": 49.22,
+    "pnl": 10.92,
+    "roi": 22.2
    },
    "byDouble": {},
    "bySport": {},
@@ -141,15 +141,6 @@
      "active": true
     },
     {
-     "feature": "band:40\u201354\u00a2",
-     "n": 66,
-     "w": 42,
-     "l": 24,
-     "meanRoi": 0.28,
-     "weight": 1.107,
-     "active": true
-    },
-    {
      "feature": "double:yes",
      "n": 59,
      "w": 42,
@@ -159,12 +150,21 @@
      "active": true
     },
     {
+     "feature": "band:40\u201354\u00a2",
+     "n": 67,
+     "w": 42,
+     "l": 25,
+     "meanRoi": 0.261,
+     "weight": 1.1,
+     "active": true
+    },
+    {
      "feature": "double:no",
-     "n": 58,
+     "n": 59,
      "w": 39,
-     "l": 19,
-     "meanRoi": 0.24,
-     "weight": 1.089,
+     "l": 20,
+     "meanRoi": 0.219,
+     "weight": 1.082,
      "active": true
     },
     {
@@ -206,15 +206,6 @@
    ],
    "activeCapperWeights": 5,
    "settledLast24h": [
-    {
-     "label": "Cleveland wins by over 4.5 points + Raptors +3.5",
-     "kind": "combo",
-     "sport": "NBA/NFL",
-     "entry": 0.2915,
-     "result": "cashout",
-     "pnl": 0.97,
-     "double": false
-    },
     {
      "label": "NO DRAW + Trail Blazers",
      "kind": "combo",
@@ -297,6 +288,15 @@
      "double": false
     },
     {
+     "label": "Pelicans +10.5 + Liquid",
+     "kind": "combo",
+     "sport": "Esports/NBA",
+     "entry": 0.234,
+     "result": "loss",
+     "pnl": -2.0,
+     "double": false
+    },
+    {
      "label": "Pelicans +10.5 + THE ONE",
      "kind": "combo",
      "sport": "Esports/NBA",
@@ -342,6 +342,70 @@
      "double": false
     }
    ]
+  },
+  "optimal": {
+   "name": "Optimal (test lane)",
+   "mode": "test-lane",
+   "equity": 100.0,
+   "cash": 96.0,
+   "change": 0.0,
+   "record": {
+    "n": 0,
+    "w": 0,
+    "l": 0,
+    "p": 0,
+    "co": 0,
+    "staked": 0,
+    "pnl": 0,
+    "roi": null
+   },
+   "singles": {
+    "n": 0,
+    "w": 0,
+    "l": 0,
+    "p": 0,
+    "co": 0,
+    "staked": 0,
+    "pnl": 0,
+    "roi": null
+   },
+   "combos": {
+    "n": 0,
+    "w": 0,
+    "l": 0,
+    "p": 0,
+    "co": 0,
+    "staked": 0,
+    "pnl": 0,
+    "roi": null
+   },
+   "open": 2,
+   "today": {
+    "n": 0,
+    "w": 0,
+    "l": 0,
+    "p": 0,
+    "co": 0,
+    "staked": 0,
+    "pnl": 0,
+    "roi": null
+   },
+   "last24h": {
+    "n": 0,
+    "w": 0,
+    "l": 0,
+    "p": 0,
+    "co": 0,
+    "staked": 0,
+    "pnl": 0,
+    "roi": null
+   },
+   "byDouble": {},
+   "bySport": {},
+   "byBand": {},
+   "learnedNonCapper": [],
+   "activeCapperWeights": 0,
+   "settledLast24h": []
   }
  },
  "archives": [
@@ -373,6 +437,19 @@
       "roi": 10.7
      },
      "open": 2
+    },
+    "optimal": {
+     "settled": {
+      "n": 0,
+      "w": 0,
+      "l": 0,
+      "p": 0,
+      "co": 0,
+      "staked": 0,
+      "pnl": 0,
+      "roi": null
+     },
+     "open": 0
     }
    }
   },
@@ -404,10 +481,23 @@
       "roi": 56.7
      },
      "open": 3
+    },
+    "optimal": {
+     "settled": {
+      "n": 0,
+      "w": 0,
+      "l": 0,
+      "p": 0,
+      "co": 0,
+      "staked": 0,
+      "pnl": 0,
+      "roi": null
+     },
+     "open": 0
     }
    }
   }
  ],
  "leader": "Polymarket Scanner",
- "gap": 12.92
+ "gap": 10.92
 }
