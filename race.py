@@ -1316,6 +1316,61 @@ def cash_outs(state, log_rows, mk, pmk, now):
     return out
 
 
+def lock_profit_signal(t, marks=None):
+    """Display/metric helper: same lock-profit rule as cash_outs, but it does not sell."""
+    if t.get("kind") != "combo" or len(t.get("legs") or []) < 2:
+        return {"signal": "Hold", "reason": "The lock-profit rule is for two-leg combos."}
+    if marks is None:
+        return {"signal": "Hold", "reason": "No live marks provided."}
+    if any(m[0] is None for m in marks) or any(m[1] == "settled" and m[0] <= 0.01 for m in marks):
+        return {"signal": "Hold", "reason": "No live price, or a leg has already lost."}
+    won = sum(1 for v, src in marks if src == "settled" and v >= 0.99)
+    live_legs = [(l, m) for l, m in zip(t["legs"], marks) if m[1] != "settled"]
+    px = marks[0][0] * marks[1][0]
+    value = t["contracts"] * px
+    multiple = value / t["cost"] if t.get("cost") else None
+    if won != 1 or len(live_legs) != 1:
+        return {"signal": "Hold", "reason": "Needs exactly one won leg and one still live.", "multiple": multiple}
+    if multiple is None or multiple < CO_LOCK_VALUE:
+        return {"signal": "Hold", "reason": "Combo is worth less than 1.5x cost.", "multiple": multiple}
+    rest = live_legs[0][0]
+    last = rest.get("lastPx") if rest.get("lastPx") is not None else live_legs[0][1][0]
+    peak = rest.get("peakPx")
+    if last is None or peak is None:
+        return {"signal": "Hold", "reason": "Missing a high or live price on the last leg.", "multiple": multiple}
+    if peak - last >= CO_LOCK_DROP and last <= CO_LOCK_MAXPX:
+        return {"signal": "Sell now", "reason": "lock: one leg won, last leg fell %d¢ to %d¢" % (
+            round((peak - last) * 100), round(last * 100)), "multiple": multiple,
+            "lastPx": last, "peakPx": peak}
+    return {"signal": "Hold", "reason": "Combo is at 1.5x+ but the last-leg drop rule is not met.", "multiple": multiple}
+
+
+def helper_metric(state, log_rows=None):
+    """How the lock-profit helper has done vs holding to settlement (paper only)."""
+    trades = list(state.get("trades") or [])
+    for arch in state.get("archive") or []:
+        trades.extend(arch.get("trades") or [])
+    sold = [t for t in trades if t.get("result") == "cashout" and str(t.get("cashoutReason") or t.get("reason") or "").startswith("lock")]
+    held = {"win": 0, "loss": 0, "push": 0, "pending": 0, "pnl": 0.0}
+    for t in sold:
+        w = t.get("heldWouldBe")
+        if w in ("win", "loss", "push"):
+            held[w] += 1
+        else:
+            held["pending"] += 1
+        if t.get("heldPnl") is not None:
+            held["pnl"] += float(t["heldPnl"])
+    sold_pnl = sum(float(t.get("pnl") or 0) for t in sold)
+    return {
+        "rule": "lock-profit: one leg won, combo >= 1.5x cost, last leg down 8c to <= 60c",
+        "sold": len(sold),
+        "soldPnl": round(sold_pnl, 2),
+        "heldWouldBe": {k: held[k] for k in ("win", "loss", "push", "pending")},
+        "heldPnl": round(held["pnl"], 2),
+        "netVsHold": round(sold_pnl - held["pnl"], 2),
+    }
+
+
 # --------------------------------------------------------------------------- reporting
 def update_scorecards(state):
     """Keep every graded pick from each scanner's public scorecard.json, so the sample grows day by day."""
@@ -1417,6 +1472,7 @@ def daily_review(state, summaries, now):
     k, p = out["sides"]["kalshi"]["equity"], out["sides"]["poly"]["equity"]
     out["leader"] = "Tied" if abs(k - p) < 0.005 else ("Kalshi Scanner" if k > p else "Polymarket Scanner")
     out["gap"] = round(abs(k - p), 2)
+    out["cashoutHelper"] = helper_metric(state)
     return out
 
 
@@ -1650,6 +1706,7 @@ def main():
                   "optimal": {"maxNewCombos": LANES["optimal"]["maxNewCombos"], "stakeMin": LANES["optimal"]["stakeMin"],
                               "stakeMax": LANES["optimal"]["stakeMax"], "demote": sorted(DEMOTE_CAPPERS)}},
         "thisTick": {"entered": len(entered), "combos": len(combos), "settled": len(settled), "cashouts": len(cashed)},
+        "cashoutHelper": helper_metric(state, log_rows),
         "race": state.get("race", 0), "archives": [archive_view(a) for a in reversed(state.get("archive") or [])],
         "combosNow": [trade_view(t) for t in combos],
     }

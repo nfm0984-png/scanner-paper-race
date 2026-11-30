@@ -100,6 +100,31 @@ class T(unittest.TestCase):
         self.assertEqual(race.decrypt(race.encrypt(obj, gate, pw), gate, pw), obj)
 
 
+    def test_lock_profit_signal_matches_cashout(self):
+        st = race.new_state(); c = self._combo(); c["legs"][1]["peakPx"] = 0.70; st["trades"].append(c); log = []
+        mk = {"A": {"status": "finalized", "result": "yes", "settlement_value_dollars": "1"}, "B": {"status": "active", "yes_bid_dollars": "0.55"}}
+        # Mirror cash_outs mark pass
+        marks = []
+        for leg in c["legs"]:
+            v, src = race.leg_mark(leg, mk, {})
+            if v is not None and src != "settled":
+                leg["peakPx"] = round(max(float(leg.get("peakPx") or leg["entry"]), v), 4)
+                leg["lastPx"] = v
+            marks.append((v, src))
+        sig = race.lock_profit_signal(c, marks)
+        self.assertEqual(sig["signal"], "Sell now")
+        out = race.cash_outs(st, log, mk, {}, 10)
+        self.assertEqual(len(out), 1)
+        self.assertTrue(out[0]["cashoutReason"].startswith("lock"))
+        m = race.helper_metric(st)
+        self.assertEqual(m["sold"], 1)
+
+    def test_helper_metric_empty(self):
+        m = race.helper_metric(race.new_state())
+        self.assertEqual(m["sold"], 0)
+        self.assertEqual(m["soldPnl"], 0)
+
+
 class TestOptimalLane(unittest.TestCase):
     def _cand(self, **kw):
         now = kw.pop("now", 1_700_000_000)

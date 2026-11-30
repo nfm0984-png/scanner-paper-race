@@ -13,6 +13,16 @@
   const sideTag = (s) => (s === "kalshi" ? '<span class="tag k">Kalshi side</span>' : s === "poly" ? '<span class="tag p">Polymarket side</span>' : s === "optimal" ? '<span class="tag o">Optimal (test)</span>' : '<span class="tag">' + esc(s) + "</span>");
 
   const pc = (v) => (v == null ? "—" : Math.round(v * 1000) / 10 + "%");
+  function helperCard() {
+    const H = D.cashoutHelper || {};
+    const hw = H.heldWouldBe || {};
+    const net = H.netVsHold;
+    return `<div class="card"><div class="card-kicker">Cash-out helper (paper)</div><div class="card-title">Lock-profit signal vs holding</div>
+      <p class="note">Same rule the Kalshi scanner helper shows: sell only when one leg has won, the combo is worth at least 1.5× cost, and the last leg has dropped 8¢ from its high to 60¢ or less. Otherwise hold. This does not change how the race sells — it reports how that signal has done vs riding it out.</p>
+      <div class="kv"><div><span>Signals sold</span><b>${H.sold || 0}</b></div><div><span>Sold P&amp;L</span><b class="${cls(H.soldPnl)}">${signed(H.soldPnl)}</b></div><div><span>If held instead</span><b class="${cls(H.heldPnl)}">${signed(H.heldPnl)}</b></div></div>
+      <div class="kv"><div><span>Hold would have</span><b>${(hw.win||0)}W–${(hw.loss||0)}L${hw.push ? "–" + hw.push + "P" : ""}${(hw.pending||0) ? " · " + hw.pending + " pending" : ""}</b></div><div><span>Net vs hold</span><b class="${cls(net)}">${signed(net)}</b></div><div><span>Rule</span><b>Lock only</b></div></div>
+    </div>`;
+  }
   function bankCard(key, s) {
     const b = s.bankroll || {}, u = b.units || {}, sp = s.scorecardPrior || [0, 0];
     return `<div class="card"><div class="card-kicker">${sideTag(key)}</div><div class="card-title">Bankroll now</div>
@@ -142,12 +152,12 @@
       <div class="hero-live"><div class="hero-live-label">Updated</div><div class="hero-refresh" style="font-size:15px;color:#fff;font-weight:800">${esc(D.updatedAt || "—")}</div><div class="hero-refresh">Race ${D.race || 0} started ${esc(D.startedAt || "—")}</div></div></div></header>
     <div class="stats">${statCard("side-k", "Kalshi side", money((K.portfolio || {}).total ?? K.equity), `Cash ${money((K.portfolio || {}).cash)} · ${rec(K.all)} · ROI ${roi(K.all)}`, cls(((K.portfolio || {}).total ?? K.equity) - 100))}${statCard("side-p", "Polymarket side", money((P.portfolio || {}).total ?? P.equity), `Cash ${money((P.portfolio || {}).cash)} · ${rec(P.all)} · ROI ${roi(P.all)}`, cls(((P.portfolio || {}).total ?? P.equity) - 100))}${statCard("side-o", "Optimal (test)", money((O.portfolio || {}).total ?? O.equity), `Cash ${money((O.portfolio || {}).cash)} · ${rec(O.all)} · ROI ${roi(O.all)}`, cls(((O.portfolio || {}).total ?? O.equity) - 100))}${statCard("", "Leader", lead, "Three-way $100 paper race")}${statCard("", "Gap", money(gap), `${open.length} open · ${done.length} settled`)}</div>
     <nav class="tabs" role="tablist">${["Race", "Open", "Settled", "Learned", "Rules", "Archive"].map((t, i) => `<button type="button" data-tab="${t}" aria-selected="${i === 0}">${t}${t === "Open" ? " (" + open.length + ")" : t === "Settled" ? " (" + done.length + ")" : ""}</button>`).join("")}</nav>
-    <section data-panel="Race"><div class="card"><div class="card-kicker">Equity</div><div class="card-title">Kalshi vs Polymarket vs Optimal</div>${chart(D.equity)}</div><div class="grid3">${sideCard("kalshi", K)}${sideCard("poly", P)}${sideCard("optimal", O)}</div>${portfolio("kalshi", K, open, "Kalshi side · live bets")}${portfolio("poly", P, open, "Polymarket side · live bets")}${portfolio("optimal", O, open, "Optimal test lane · live bets")}</section>
+    <section data-panel="Race"><div class="card"><div class="card-kicker">Equity</div><div class="card-title">Kalshi vs Polymarket vs Optimal</div>${chart(D.equity)}</div>${helperCard()}<div class="grid3">${sideCard("kalshi", K)}${sideCard("poly", P)}${sideCard("optimal", O)}</div>${portfolio("kalshi", K, open, "Kalshi side · live bets")}${portfolio("poly", P, open, "Polymarket side · live bets")}${portfolio("optimal", O, open, "Optimal test lane · live bets")}</section>
     <section data-panel="Open" hidden>${portfolio("poly", P, open)}${portfolio("kalshi", K, open)}${portfolio("optimal", O, open)}</section>
     <section data-panel="Settled" hidden><div class="card"><div class="card-title">Settled trades</div>${tradeTable(done, true)}</div></section>
     <section data-panel="Learned" hidden><div class="grid3">${learnedCard("kalshi", K)}${learnedCard("poly", P)}${learnedCard("optimal", O)}</div></section>
     <section data-panel="Archive" hidden>${archivePanel()}</section>
-    <section data-panel="Rules" hidden><div class="grid3">${bankCard("kalshi", K)}${bankCard("poly", P)}${bankCard("optimal", O)}</div><div class="card"><div class="card-title">How the race works</div><ul class="note" style="padding-left:18px;line-height:1.7">
+    <section data-panel="Rules" hidden><div class="grid3">${bankCard("kalshi", K)}${bankCard("poly", P)}${bankCard("optimal", O)}</div>${helperCard()}<div class="card"><div class="card-title">How the race works</div><ul class="note" style="padding-left:18px;line-height:1.7">
       <li><b>Paper money only.</b> No real orders, no account logins. Prices and results come from Kalshi's and Polymarket's public market data.</li>
       <li><b>Kalshi side</b> builds from the Kalshi Scanner's picks; <b>Polymarket side</b> builds from the Polymarket Scanner's picks. Prices are the live Kalshi ask (Polymarket's price for Polymarket-only markets).</li>
       <li><b>Combo-only (since Race 1).</b> No new singles. Each run ranks every 2-pick pair from two different games and keeps only the best ${R.maxNewCombos || 5}: Double-grade + Double-grade first, then one Double-grade leg, then top-ranked legs (top ${pc(R.comboTopFrac)} with 2+ cappers or a 3x-usual bet), then the biggest combined edge. Pairs with a negative combined edge are dropped.</li>
