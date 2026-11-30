@@ -22,6 +22,12 @@ CAPPER_TOP = 8
 REPOS = {
     "kalshi": "nfm0984-png/kalshi-scanner",
     "poly": "nfm0984-png/whale-scanner-kexg2auz",
+    "precision": "nfm0984-png/precision-scanner",
+}
+PRECISION_RECORD = "data/precision_record.json"
+PRECISION_LANE_TAB = {
+    "k-combo": "Kalshi combos", "k-soccer": "Kalshi soccer", "p-proven": "Proven whale $500+",
+    "p-dog": "Whale underdogs <40¢", "p-soccer": "Whale soccer", "p-one": "Single proven whale",
 }
 
 # Official daily cards started mid-late November; all-time published uses the ledgers.
@@ -401,6 +407,32 @@ def _norm_kalshi(row):
     }
 
 
+def _norm_precision(row):
+    """Precision Scanner ledger row (no capper names). Same flat $1 at the first-shown Kalshi ask."""
+    st = row.get("startTs") or 0
+    dt = datetime.fromtimestamp(int(st), PT).date().isoformat() if st else None
+    status = row.get("status") or "open"
+    res = "W" if status == "win" else ("L" if status == "loss" else ("P" if status == "void" else "pending"))
+    px = fnum(row.get("price"))
+    text = " ".join(x for x in (row.get("label"), row.get("game"), row.get("league"), row.get("ticker")) if x)
+    sport = "Soccer" if (row.get("sport") == "Soccer" or is_soccer(row.get("league"), row.get("ticker"), text)) else (
+        "Combo" if row.get("combo") else sport_of(row.get("league"), row.get("ticker"), text))
+    tabs = [PRECISION_LANE_TAB.get(row.get("lane"), row.get("lane") or "Other")]
+    if sport == "Soccer":
+        tabs.append("Soccer")
+    if row.get("combo"):
+        tabs.append("Combos")
+    return {
+        "side": "precision", "date": dt, "result": res, "price": px,
+        "pnl": flat1_pnl(res, px, drop_priced_out=False) if res in ("W", "L") else None,
+        "combo": bool(row.get("combo")), "sport": sport, "tabs": tabs, "agree": int(row.get("agree") or 1),
+        "capper": "", "band": band_of(px) if px is not None else "?", "ticker": (row.get("ticker") or "").upper(),
+        "sideBet": (row.get("side") or "").upper(), "startTs": int(st) if st else None,
+        "key": "%s|%s|%s" % (dt or "", (row.get("ticker") or "").upper(), (row.get("side") or "").upper()),
+        "verdict": row.get("verdict"),
+    }
+
+
 def _poly_skip(row):
     kal = (row.get("kalshi") or "")
     if kal.lower().startswith("polymarket only") and row.get("kprice") is None:
@@ -628,6 +660,7 @@ def build(now=None, fetch=None, sources=None):
     k_card = load("kalshi", KALSHI_SCORECARD) if not sources else (sources.get("kalshi_card") or {})
     p_hist = load("poly", POLY_HISTORY, timeout=60) if not sources else (sources.get("poly_history") or {})
     p_card = load("poly", POLY_SCORECARD) if not sources else (sources.get("poly_card") or {})
+    x_rec = load("precision", PRECISION_RECORD) if not sources else (sources.get("precision_record") or {})
 
     k_raw = [_norm_kalshi(r) for r in (k_rec.get("picks") or {}).values()]
     k_raw = [p for p in k_raw if p]
@@ -645,6 +678,19 @@ def build(now=None, fetch=None, sources=None):
 
     kalshi = side_report(k_uniq, k_raw, today, k_card, "Kalshi Scanner", 1)
     poly = side_report(p_uniq, p_raw, today, p_card, "Polymarket Scanner", 100)
+    x_raw = [_norm_precision(r) for r in (x_rec.get("picks") or {}).values()]
+    x_uniq = _dedupe([p for p in x_raw if p])
+    precision = side_report(x_uniq, x_raw, today, {}, "Precision Scanner", 1)
+    precision["byVerdict"] = _split(x_uniq, lambda p: p.get("verdict") or "?", min_n=WORK_N)
+    precision["started"] = min([p["date"] for p in x_uniq if p.get("date")] or [None]) if x_uniq else None
+    # Precision only exists since Nov 30, so the fair comparison is ROI per graded pick, not total P&L.
+    roi_board = []
+    for nm, side in (("Kalshi Scanner", kalshi), ("Polymarket Scanner", poly), ("Precision Scanner", precision)):
+        a = side.get("all") or {}
+        roi_board.append({"name": nm, "w": a.get("w"), "l": a.get("l"), "graded": (a.get("w") or 0) + (a.get("l") or 0),
+                          "pnl": a.get("pnl"), "roi": a.get("roi"), "verdict": a.get("verdict")})
+    ranked = sorted([r for r in roi_board if r["graded"] >= 10 and r["roi"] is not None], key=lambda r: -r["roi"])
+    precise_leader = ranked[0]["name"] if ranked else None
 
     # Headline comparison at flat $1 (published unique contracts)
     k_pnl, p_pnl = kalshi["all"].get("pnl"), poly["all"].get("pnl")
@@ -675,6 +721,9 @@ def build(now=None, fetch=None, sources=None):
         "gap": pub_gap,
         "kalshi": kalshi,
         "poly": poly,
+        "precision": precision,
+        "roiBoard": roi_board,
+        "mostPrecise": precise_leader,
     }
 
 
@@ -702,4 +751,7 @@ def public_review(board):
         "gap": board.get("gap"),
         "kalshi": clean(board.get("kalshi") or {}),
         "poly": clean(board.get("poly") or {}),
+        "precision": clean(board.get("precision") or {}),
+        "roiBoard": board.get("roiBoard"),
+        "mostPrecise": board.get("mostPrecise"),
     }

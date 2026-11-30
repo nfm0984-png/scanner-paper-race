@@ -94,3 +94,21 @@ class TestUnits(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PrecisionLaneTest(__import__("unittest").TestCase):
+    def test_precision_rows_grade_flat_1(self):
+        import published_board as pb
+        rec = {"picks": {
+            "a": {"ticker": "KXNHLGAME-26NOV30CARNYR-NYR", "side": "YES", "price": 0.35, "status": "win", "startTs": 1796083200, "lane": "p-dog", "sport": "NHL"},
+            "b": {"ticker": "KXSUPERLIGGAME-26NOV30BESGAL-BES", "side": "YES", "price": 0.40, "status": "loss", "startTs": 1796061600, "lane": "p-soccer", "sport": "Soccer", "league": "TUR"},
+            "c": {"ticker": "KXNFLGAME-26NOV30CARTB-CAR", "side": "YES", "price": 0.37, "status": "open", "startTs": 1796087700, "lane": "p-dog"},
+        }}
+        b = pb.build(now=1796090000, sources={"kalshi_record": {}, "kalshi_card": {}, "poly_history": {}, "poly_card": {}, "precision_record": rec})
+        a = b["precision"]["all"]
+        self.assertEqual((a["w"], a["l"], a["pending"]), (1, 1, 1))
+        self.assertAlmostEqual(a["pnl"], round(1 / 0.35 - 1 - 1, 2), places=2)
+        labels = [r["label"] for r in b["precision"]["byTab"]]
+        self.assertIn("Whale underdogs <40¢", labels)
+        self.assertIn("Soccer", labels)
+        self.assertEqual(len(b["roiBoard"]), 3)

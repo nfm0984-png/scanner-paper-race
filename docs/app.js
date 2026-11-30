@@ -225,7 +225,7 @@
   }
   function capperCol(title, rows, kind) {
     const a = rows || [];
-    if (!a.length) return `<p class="note">${esc(title)}: ${kind === "poly" ? "public Polymarket history does not include capper names. Whale-agreement is the stand-in." : "none yet."}</p>`;
+    if (!a.length) return `<p class="note">${esc(title)}: ${kind === "poly" ? "public Polymarket history does not include capper names. Whale-agreement is the stand-in." : kind === "precision" ? "the Precision ledger is public and stores no capper names; see lanes above." : "none yet."}</p>`;
     return recTable(title, a);
   }
   function workChips(rows, clsName) {
@@ -236,7 +236,7 @@
   function pubSide(key, s) {
     const all = (s && s.all) || {};
     return `<div class="pub-card">
-      <div class="board-name"><h2 style="margin:0;font-size:16px;color:${key === "kalshi" ? "#5B21B6" : "#1D4ED8"}">${esc((s && s.name) || key)}</h2>${verdictTag(all.verdict)}</div>
+      <div class="board-name"><h2 style="margin:0;font-size:16px;color:${key === "kalshi" ? "#5B21B6" : key === "precision" ? "#047857" : "#1D4ED8"}">${esc((s && s.name) || key)}</h2>${verdictTag(all.verdict)}</div>
       <div class="wl-big" style="font-size:32px">${rec(all)}</div>
       <div class="wl-sub">All published unique contracts · ${signed(all.pnl)} · ${roi(all)} at flat $1 · ${(s.counts || {}).graded || 0} graded, ${(s.counts || {}).pending || 0} pending</div>
       <div class="board-grid" style="margin-bottom:8px">
@@ -271,6 +271,18 @@
       <p class="note" style="margin:8px 0 0">Same rule as the Kalshi helper: sell only when one leg has won, the combo is worth at least 1.5× cost, and the last leg has dropped 8¢ from its high to 60¢ or less. Otherwise hold. Display only — the race still sells only on that lock rule.</p>
     </div>`;
   }
+  function preciseBoard(Pub) {
+    const rows = Pub.roiBoard || [];
+    if (!rows.length) return "";
+    const col = { "Kalshi Scanner": "#7C3AED", "Polymarket Scanner": "#2563EB", "Precision Scanner": "#10B981" };
+    const url = { "Kalshi Scanner": "https://nfm0984-png.github.io/kalshi-scanner/", "Polymarket Scanner": "https://nfm0984-png.github.io/whale-scanner-kexg2auz/", "Precision Scanner": "https://nfm0984-png.github.io/precision-scanner/" };
+    return `<div class="precise-board"><div class="pb-head"><div><div class="pb-kicker">Which scanner is most precise?</div><div class="pb-title">${Pub.mostPrecise ? esc(Pub.mostPrecise) + " leads on ROI per pick" : "Not enough graded picks yet"}</div></div><div class="pb-unit">flat $1 · every published pick</div></div>
+      <div class="pb-tiles">${rows.map((r) => `<a class="pb-tile${r.name === Pub.mostPrecise ? " lead" : ""}" href="${url[r.name] || "#"}" target="_blank" rel="noopener" style="--c:${col[r.name] || "#64748B"}">
+        <div class="pb-name">${esc(r.name.replace(" Scanner", ""))}${r.name === Pub.mostPrecise ? " 🎯" : ""}</div>
+        <div class="pb-roi ${r.roi == null ? "" : r.roi >= 0 ? "pos" : "neg"}">${r.roi == null ? "—" : (r.roi > 0 ? "+" : "") + r.roi + "%"}</div>
+        <div class="pb-sub">${r.w || 0}–${r.l || 0} · ${r.graded || 0} graded · ${r.pnl == null ? "$0.00" : signed(r.pnl)}</div></a>`).join("")}</div>
+      <p class="pb-note">ROI per graded pick at a flat $1 is the fair comparison — Precision started Nov 30 2026, so its totals are small until it has 10+ graded picks.</p></div>`;
+  }
   function scoreboardBlock() {
     const Pub = D.published || {};
     const kLead = lead === "Kalshi" || lead === "Kalshi Scanner";
@@ -286,14 +298,15 @@
       ${helperStrip()}
       <div class="scoreboard-kicker" style="margin-top:18px">What's working · every published pick, flat $1 at the first-shown Kalshi price</div>
       <p class="note" style="margin:0 2px 10px">${esc(Pub.note || "Graded automatically on each paper-race tick from the scanners' scorecard, scanner_record, and history files. Green = working (enough sample and profit). Red = not working. Thin samples stay unmarked. This does not change pick logic.")} ${Pub.leader ? ("Ledger leader at flat $1: " + esc(Pub.leader) + (Pub.gap ? " by " + signed(Pub.gap) : "") + ".") : ""}</p>
-      <div class="pub-grid">${pubSide("kalshi", Pub.kalshi || {})}${pubSide("poly", Pub.poly || {})}</div>
+      ${preciseBoard(Pub)}
+      <div class="pub-grid pub-grid-3">${pubSide("kalshi", Pub.kalshi || {})}${pubSide("poly", Pub.poly || {})}${pubSide("precision", Pub.precision || {})}</div>
     </div>`;
   }
 
   const R = D.rules || {};
   document.getElementById("root").innerHTML = `<div class="wrap">
     <header class="hero"><div class="hero-row"><div class="hero-copy"><div class="hero-kicker">Paper money only · updates on GitHub every 30 min</div><h1>Scanner Scoreboard</h1>
-      <p class="hero-sub">Kalshi Scanner vs Polymarket Scanner — a scoreboard of every pick both sites publish, plus the $100 paper race (and an Optimal test lane). The point is to see what is working and what isn't. Nothing here changes live pick logic or places a real bet.</p></div>
+      <p class="hero-sub">Kalshi Scanner vs Polymarket Scanner vs Precision Scanner — a scoreboard of every pick all three publish, plus the $100 paper race (and an Optimal test lane). The point is to see what is working and what isn't. Nothing here changes live pick logic or places a real bet.</p></div>
       <div class="hero-live"><div class="hero-live-label">Updated</div><div class="hero-refresh" style="font-size:15px;color:#fff;font-weight:800">${esc(D.updatedAt || "—")}</div><div class="hero-refresh">Race ${D.race || 0} started ${esc(D.startedAt || "—")}</div></div></div></header>
     ${scoreboardBlock()}
     <nav class="tabs" role="tablist">${["Race", "Open", "Settled", "Learned", "Rules", "Archive"].map((t, i) => `<button type="button" data-tab="${t}" aria-selected="${i === 0}">${t}${t === "Open" ? " (" + open.length + ")" : t === "Settled" ? " (" + done.length + ")" : ""}</button>`).join("")}</nav>

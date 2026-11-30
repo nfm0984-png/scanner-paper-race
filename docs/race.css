@@ -100,3 +100,21 @@ table.t tr.not-working td:first-child { box-shadow: inset 4px 0 0 #DC2626; }
   .off-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wl-big { font-size: 40px; }
 }
+
+/* Precision lane + "most precise" board (Nov 30 2026) */
+.pub-grid.pub-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:980px){.pub-grid.pub-grid-3{grid-template-columns:1fr}}
+.precise-board{background:#0B0F17;color:#E6EAF2;border-radius:18px;padding:16px;margin:0 0 14px;box-shadow:0 8px 24px rgba(2,6,23,.18)}
+.pb-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.pb-kicker{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8B95A8}
+.pb-title{font-size:17px;font-weight:800;margin-top:2px}
+.pb-unit{font-size:12px;color:#8B95A8}
+.pb-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+@media (max-width:560px){.pb-tiles{grid-template-columns:1fr}}
+.pb-tile{display:block;text-decoration:none;color:inherit;background:#121826;border:1px solid #232D42;border-left:4px solid var(--c);border-radius:12px;padding:10px 12px}
+.pb-tile.lead{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset}
+.pb-name{font-size:13px;font-weight:800;color:#CBD5E1}
+.pb-roi{font-size:26px;font-weight:850;font-variant-numeric:tabular-nums;margin-top:2px}
+.pb-roi.pos{color:#34D399}.pb-roi.neg{color:#F87171}
+.pb-sub{font-size:12px;color:#8B95A8;font-variant-numeric:tabular-nums}
+.pb-note{font-size:12px;color:#8B95A8;margin:10px 0 0}
