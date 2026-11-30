@@ -1,6 +1,6 @@
 {
- "generatedAt": "Mon Nov 30 \u00b7 2:02 AM PT",
- "ts": 1796032930,
+ "generatedAt": "Mon Nov 30 \u00b7 2:52 AM PT",
+ "ts": 1796035924,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -346,11 +346,11 @@
     },
     {
      "feature": "double:no",
-     "n": 67,
-     "w": 43,
+     "n": 68,
+     "w": 44,
      "l": 24,
-     "meanRoi": 0.208,
-     "weight": 1.08,
+     "meanRoi": 0.215,
+     "weight": 1.083,
      "active": true
     },
     {
@@ -382,11 +382,11 @@
     },
     {
      "feature": "band:55\u201369\u00a2",
-     "n": 27,
-     "w": 17,
+     "n": 28,
+     "w": 18,
      "l": 10,
-     "meanRoi": 0.045,
-     "weight": 1.013,
+     "meanRoi": 0.069,
+     "weight": 1.02,
      "active": true
     }
    ],
