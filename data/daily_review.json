@@ -1,6 +1,6 @@
 {
- "generatedAt": "Sun Nov 29 \u00b7 10:40 PM PT",
- "ts": 1796020822,
+ "generatedAt": "Sun Nov 29 \u00b7 11:37 PM PT",
+ "ts": 1796024223,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -73,18 +73,18 @@
   "poly": {
    "name": "Polymarket Scanner",
    "mode": "full",
-   "equity": 111.9,
-   "cash": 93.78,
-   "change": 11.9,
+   "equity": 112.92,
+   "cash": 96.8,
+   "change": 12.92,
    "record": {
-    "n": 19,
-    "w": 8,
+    "n": 20,
+    "w": 9,
     "l": 11,
     "p": 0,
-    "co": 2,
-    "staked": 45.22,
-    "pnl": 11.9,
-    "roi": 26.3
+    "co": 3,
+    "staked": 47.22,
+    "pnl": 12.92,
+    "roi": 27.4
    },
    "singles": {
     "n": 0,
@@ -97,35 +97,35 @@
     "roi": null
    },
    "combos": {
-    "n": 19,
-    "w": 8,
+    "n": 20,
+    "w": 9,
     "l": 11,
     "p": 0,
-    "co": 2,
-    "staked": 45.22,
-    "pnl": 11.9,
-    "roi": 26.3
+    "co": 3,
+    "staked": 47.22,
+    "pnl": 12.92,
+    "roi": 27.4
    },
-   "open": 9,
+   "open": 8,
    "today": {
-    "n": 19,
-    "w": 8,
+    "n": 20,
+    "w": 9,
     "l": 11,
     "p": 0,
-    "co": 2,
-    "staked": 45.22,
-    "pnl": 11.9,
-    "roi": 26.3
+    "co": 3,
+    "staked": 47.22,
+    "pnl": 12.92,
+    "roi": 27.4
    },
    "last24h": {
-    "n": 19,
-    "w": 8,
+    "n": 20,
+    "w": 9,
     "l": 11,
     "p": 0,
-    "co": 2,
-    "staked": 45.22,
-    "pnl": 11.9,
-    "roi": 26.3
+    "co": 3,
+    "staked": 47.22,
+    "pnl": 12.92,
+    "roi": 27.4
    },
    "byDouble": {},
    "bySport": {},
@@ -409,5 +409,5 @@
   }
  ],
  "leader": "Polymarket Scanner",
- "gap": 11.9
+ "gap": 12.92
 }
