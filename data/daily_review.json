@@ -1,6 +1,6 @@
 {
- "generatedAt": "Mon Nov 30 \u00b7 4:03 AM PT",
- "ts": 1796040229,
+ "generatedAt": "Mon Nov 30 \u00b7 4:47 AM PT",
+ "ts": 1796042837,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -166,18 +166,18 @@
   "poly": {
    "name": "Polymarket Scanner",
    "mode": "full",
-   "equity": 106.68,
-   "cash": 98.65,
-   "change": 6.68,
+   "equity": 112.84,
+   "cash": 106.84,
+   "change": 12.84,
    "record": {
-    "n": 26,
-    "w": 11,
+    "n": 27,
+    "w": 12,
     "l": 15,
     "p": 0,
     "co": 5,
-    "staked": 59.79,
-    "pnl": 6.68,
-    "roi": 11.2
+    "staked": 61.82,
+    "pnl": 12.84,
+    "roi": 20.8
    },
    "singles": {
     "n": 0,
@@ -190,45 +190,45 @@
     "roi": null
    },
    "combos": {
-    "n": 26,
-    "w": 11,
+    "n": 27,
+    "w": 12,
     "l": 15,
     "p": 0,
     "co": 5,
-    "staked": 59.79,
-    "pnl": 6.68,
-    "roi": 11.2
+    "staked": 61.82,
+    "pnl": 12.84,
+    "roi": 20.8
    },
-   "open": 4,
+   "open": 3,
    "today": {
-    "n": 6,
-    "w": 2,
+    "n": 7,
+    "w": 3,
     "l": 4,
     "p": 0,
     "co": 2,
-    "staked": 12.57,
-    "pnl": -6.24,
-    "roi": -49.6
+    "staked": 14.6,
+    "pnl": -0.08,
+    "roi": -0.5
    },
    "last24h": {
-    "n": 26,
-    "w": 11,
+    "n": 27,
+    "w": 12,
     "l": 15,
     "p": 0,
     "co": 5,
-    "staked": 59.79,
-    "pnl": 6.68,
-    "roi": 11.2
+    "staked": 61.82,
+    "pnl": 12.84,
+    "roi": 20.8
    },
    "last7rec": {
-    "n": 26,
-    "w": 11,
+    "n": 27,
+    "w": 12,
     "l": 15,
     "p": 0,
     "co": 5,
-    "staked": 59.79,
-    "pnl": 6.68,
-    "roi": 11.2
+    "staked": 61.82,
+    "pnl": 12.84,
+    "roi": 20.8
    },
    "last7": [
     {
@@ -298,20 +298,20 @@
      "date": "2026-11-29"
     },
     {
-     "n": 6,
-     "w": 2,
+     "n": 7,
+     "w": 3,
      "l": 4,
      "p": 0,
      "co": 2,
-     "staked": 12.57,
-     "pnl": -6.24,
-     "roi": -49.6,
+     "staked": 14.6,
+     "pnl": -0.08,
+     "roi": -0.5,
      "date": "2026-11-30"
     }
    ],
    "streak": {
-    "result": "L",
-    "n": 3
+    "result": "W",
+    "n": 1
    },
    "byDouble": {},
    "bySport": {},
@@ -328,11 +328,11 @@
     },
     {
      "feature": "band:40\u201354\u00a2",
-     "n": 72,
-     "w": 45,
+     "n": 73,
+     "w": 46,
      "l": 27,
-     "meanRoi": 0.261,
-     "weight": 1.102,
+     "meanRoi": 0.276,
+     "weight": 1.108,
      "active": true
     },
     {
@@ -346,11 +346,11 @@
     },
     {
      "feature": "double:no",
-     "n": 70,
-     "w": 44,
+     "n": 71,
+     "w": 45,
      "l": 26,
-     "meanRoi": 0.18,
-     "weight": 1.07,
+     "meanRoi": 0.197,
+     "weight": 1.077,
      "active": true
     },
     {
@@ -372,15 +372,6 @@
      "active": true
     },
     {
-     "feature": "sport:Esports",
-     "n": 14,
-     "w": 6,
-     "l": 8,
-     "meanRoi": -0.121,
-     "weight": 0.975,
-     "active": true
-    },
-    {
      "feature": "sport:NFL",
      "n": 36,
      "w": 22,
@@ -388,19 +379,19 @@
      "meanRoi": 0.072,
      "weight": 1.023,
      "active": true
+    },
+    {
+     "feature": "sport:Esports",
+     "n": 15,
+     "w": 7,
+     "l": 8,
+     "meanRoi": -0.021,
+     "weight": 0.996,
+     "active": true
     }
    ],
    "activeCapperWeights": 5,
    "settledLast24h": [
-    {
-     "label": "Commanders + Over 40.5",
-     "kind": "combo",
-     "sport": "NFL",
-     "entry": 0.365,
-     "result": "loss",
-     "pnl": -3.0,
-     "double": true
-    },
     {
      "label": "Over 40.5 + Raiders +6.5",
      "kind": "combo",
@@ -507,6 +498,15 @@
      "entry": 0.2688,
      "result": "loss",
      "pnl": -2.03,
+     "double": false
+    },
+    {
+     "label": "Astralis + Eternal Fire",
+     "kind": "combo",
+     "sport": "Esports",
+     "entry": 0.2478,
+     "result": "win",
+     "pnl": 6.16,
      "double": false
     },
     {
@@ -797,7 +797,7 @@
   }
  ],
  "leader": "Polymarket Scanner",
- "gap": 6.68,
+ "gap": 12.84,
  "cashoutHelper": {
   "rule": "lock-profit: one leg won, combo >= 1.5x cost, last leg down 8c to <= 60c",
   "sold": 5,
