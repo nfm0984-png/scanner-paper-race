@@ -1,6 +1,6 @@
 {
- "generatedAt": "Mon Nov 30 \u00b7 12:39 AM PT",
- "ts": 1796027973,
+ "generatedAt": "Mon Nov 30 \u00b7 1:32 AM PT",
+ "ts": 1796031162,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -166,18 +166,18 @@
   "poly": {
    "name": "Polymarket Scanner",
    "mode": "full",
-   "equity": 113.19,
+   "equity": 108.71,
    "cash": 98.65,
-   "change": 13.19,
+   "change": 8.71,
    "record": {
-    "n": 23,
+    "n": 25,
     "w": 11,
-    "l": 12,
+    "l": 14,
     "p": 0,
     "co": 5,
-    "staked": 53.28,
-    "pnl": 13.19,
-    "roi": 24.8
+    "staked": 57.76,
+    "pnl": 8.71,
+    "roi": 15.1
    },
    "singles": {
     "n": 0,
@@ -190,45 +190,45 @@
     "roi": null
    },
    "combos": {
-    "n": 23,
+    "n": 25,
     "w": 11,
-    "l": 12,
+    "l": 14,
     "p": 0,
     "co": 5,
-    "staked": 53.28,
-    "pnl": 13.19,
-    "roi": 24.8
+    "staked": 57.76,
+    "pnl": 8.71,
+    "roi": 15.1
    },
-   "open": 7,
+   "open": 5,
    "today": {
-    "n": 3,
+    "n": 5,
     "w": 2,
-    "l": 1,
+    "l": 3,
     "p": 0,
     "co": 2,
-    "staked": 6.06,
-    "pnl": 0.27,
-    "roi": 4.5
+    "staked": 10.54,
+    "pnl": -4.21,
+    "roi": -39.9
    },
    "last24h": {
-    "n": 23,
+    "n": 25,
     "w": 11,
-    "l": 12,
+    "l": 14,
     "p": 0,
     "co": 5,
-    "staked": 53.28,
-    "pnl": 13.19,
-    "roi": 24.8
+    "staked": 57.76,
+    "pnl": 8.71,
+    "roi": 15.1
    },
    "last7rec": {
-    "n": 23,
+    "n": 25,
     "w": 11,
-    "l": 12,
+    "l": 14,
     "p": 0,
     "co": 5,
-    "staked": 53.28,
-    "pnl": 13.19,
-    "roi": 24.8
+    "staked": 57.76,
+    "pnl": 8.71,
+    "roi": 15.1
    },
    "last7": [
     {
@@ -298,19 +298,19 @@
      "date": "2026-11-29"
     },
     {
-     "n": 3,
+     "n": 5,
      "w": 2,
-     "l": 1,
+     "l": 3,
      "p": 0,
      "co": 2,
-     "staked": 6.06,
-     "pnl": 0.27,
-     "roi": 4.5,
+     "staked": 10.54,
+     "pnl": -4.21,
+     "roi": -39.9,
      "date": "2026-11-30"
     }
    ],
    "streak": {
-    "result": "W",
+    "result": "L",
     "n": 2
    },
    "byDouble": {},
@@ -327,6 +327,15 @@
      "active": true
     },
     {
+     "feature": "band:40\u201354\u00a2",
+     "n": 72,
+     "w": 45,
+     "l": 27,
+     "meanRoi": 0.261,
+     "weight": 1.102,
+     "active": true
+    },
+    {
      "feature": "double:yes",
      "n": 59,
      "w": 42,
@@ -336,30 +345,12 @@
      "active": true
     },
     {
-     "feature": "band:40\u201354\u00a2",
-     "n": 71,
-     "w": 44,
-     "l": 27,
-     "meanRoi": 0.243,
-     "weight": 1.095,
-     "active": true
-    },
-    {
      "feature": "double:no",
-     "n": 63,
-     "w": 41,
-     "l": 22,
-     "meanRoi": 0.202,
-     "weight": 1.077,
-     "active": true
-    },
-    {
-     "feature": "band:70\u201379\u00a2",
-     "n": 12,
-     "w": 12,
-     "l": 0,
-     "meanRoi": 0.362,
-     "weight": 1.068,
+     "n": 67,
+     "w": 43,
+     "l": 24,
+     "meanRoi": 0.208,
+     "weight": 1.08,
      "active": true
     },
     {
@@ -369,6 +360,15 @@
      "l": 10,
      "meanRoi": 0.2,
      "weight": 1.06,
+     "active": true
+    },
+    {
+     "feature": "band:70\u201379\u00a2",
+     "n": 14,
+     "w": 12,
+     "l": 2,
+     "meanRoi": 0.168,
+     "weight": 1.035,
      "active": true
     },
     {
@@ -392,24 +392,6 @@
    ],
    "activeCapperWeights": 5,
    "settledLast24h": [
-    {
-     "label": "Como 1907 not to win + Raiders +6.5",
-     "kind": "combo",
-     "sport": "NFL/Soccer",
-     "entry": 0.2756,
-     "result": "win",
-     "pnl": 5.26,
-     "double": false
-    },
-    {
-     "label": "Warriors + 49ers",
-     "kind": "combo",
-     "sport": "NBA/NFL",
-     "entry": 0.2784,
-     "result": "win",
-     "pnl": 7.78,
-     "double": true
-    },
     {
      "label": "Trail Blazers + Warriors",
      "kind": "combo",
@@ -526,24 +508,42 @@
      "result": "cashout",
      "pnl": 0.93,
      "double": false
+    },
+    {
+     "label": "Eternal Fire + Over 216.5",
+     "kind": "combo",
+     "sport": "Esports/NBA",
+     "entry": 0.3496,
+     "result": "loss",
+     "pnl": -2.24,
+     "double": false
+    },
+    {
+     "label": "Eternal Fire + Over 214.5",
+     "kind": "combo",
+     "sport": "Esports/NBA",
+     "entry": 0.38,
+     "result": "loss",
+     "pnl": -2.24,
+     "double": false
     }
    ]
   },
   "optimal": {
    "name": "Optimal (test lane)",
    "mode": "test-lane",
-   "equity": 100.0,
+   "equity": 98.0,
    "cash": 96.0,
-   "change": 0.0,
+   "change": -2.0,
    "record": {
-    "n": 0,
+    "n": 1,
     "w": 0,
-    "l": 0,
+    "l": 1,
     "p": 0,
     "co": 0,
-    "staked": 0,
-    "pnl": 0,
-    "roi": null
+    "staked": 2.0,
+    "pnl": -2.0,
+    "roi": -100.0
    },
    "singles": {
     "n": 0,
@@ -556,45 +556,45 @@
     "roi": null
    },
    "combos": {
-    "n": 0,
+    "n": 1,
     "w": 0,
-    "l": 0,
+    "l": 1,
     "p": 0,
     "co": 0,
-    "staked": 0,
-    "pnl": 0,
-    "roi": null
+    "staked": 2.0,
+    "pnl": -2.0,
+    "roi": -100.0
    },
-   "open": 2,
+   "open": 1,
    "today": {
-    "n": 0,
+    "n": 1,
     "w": 0,
-    "l": 0,
+    "l": 1,
     "p": 0,
     "co": 0,
-    "staked": 0,
-    "pnl": 0,
-    "roi": null
+    "staked": 2.0,
+    "pnl": -2.0,
+    "roi": -100.0
    },
    "last24h": {
-    "n": 0,
+    "n": 1,
     "w": 0,
-    "l": 0,
+    "l": 1,
     "p": 0,
     "co": 0,
-    "staked": 0,
-    "pnl": 0,
-    "roi": null
+    "staked": 2.0,
+    "pnl": -2.0,
+    "roi": -100.0
    },
    "last7rec": {
-    "n": 0,
+    "n": 1,
     "w": 0,
-    "l": 0,
+    "l": 1,
     "p": 0,
     "co": 0,
-    "staked": 0,
-    "pnl": 0,
-    "roi": null
+    "staked": 2.0,
+    "pnl": -2.0,
+    "roi": -100.0
    },
    "last7": [
     {
@@ -664,27 +664,37 @@
      "date": "2026-11-29"
     },
     {
-     "n": 0,
+     "n": 1,
      "w": 0,
-     "l": 0,
+     "l": 1,
      "p": 0,
      "co": 0,
-     "staked": 0,
-     "pnl": 0,
-     "roi": null,
+     "staked": 2.0,
+     "pnl": -2.0,
+     "roi": -100.0,
      "date": "2026-11-30"
     }
    ],
    "streak": {
-    "result": null,
-    "n": 0
+    "result": "L",
+    "n": 1
    },
    "byDouble": {},
    "bySport": {},
    "byBand": {},
    "learnedNonCapper": [],
    "activeCapperWeights": 0,
-   "settledLast24h": []
+   "settledLast24h": [
+    {
+     "label": "Astralis + Eternal Fire",
+     "kind": "combo",
+     "sport": "Esports",
+     "entry": 0.2709,
+     "result": "loss",
+     "pnl": -2.0,
+     "double": false
+    }
+   ]
   }
  },
  "archives": [
@@ -778,19 +788,19 @@
   }
  ],
  "leader": "Polymarket Scanner",
- "gap": 13.19,
+ "gap": 8.71,
  "cashoutHelper": {
   "rule": "lock-profit: one leg won, combo >= 1.5x cost, last leg down 8c to <= 60c",
   "sold": 5,
   "soldPnl": 5.32,
   "heldWouldBe": {
-   "win": 0,
+   "win": 2,
    "loss": 2,
    "push": 0,
-   "pending": 3
+   "pending": 1
   },
-  "heldPnl": -4.0,
-  "netVsHold": 9.32
+  "heldPnl": 13.43,
+  "netVsHold": -8.11
  },
  "published": {
   "note": "Every unique contract the scanners published, graded at flat $1 at the first-shown Kalshi price. Does not change which picks the scanners show or how the paper race bets. Official Polymarket daily cards use the same units \u00d7 $100; the official row keeps those published dollars and also shows the $1 equivalent. Coming Up and Ranked share the same Kalshi published pool. Polymarket history is tagged with the scan list at the time (Top 20, Fun, and the older lists). Capper rows can count a shared pick more than once.",
