@@ -1,6 +1,6 @@
 {
- "generatedAt": "Sun Nov 29 \u00b7 4:34 PM PT",
- "ts": 1795998843,
+ "generatedAt": "Sun Nov 29 \u00b7 5:15 PM PT",
+ "ts": 1796001331,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -73,18 +73,18 @@
   "poly": {
    "name": "Polymarket Scanner",
    "mode": "full",
-   "equity": 100.54,
-   "cash": 52.32,
-   "change": 0.54,
+   "equity": 104.56,
+   "cash": 64.34,
+   "change": 4.56,
    "record": {
-    "n": 3,
-    "w": 1,
-    "l": 2,
+    "n": 6,
+    "w": 2,
+    "l": 4,
     "p": 0,
     "co": 0,
-    "staked": 7.0,
-    "pnl": 0.54,
-    "roi": 7.7
+    "staked": 15.0,
+    "pnl": 4.56,
+    "roi": 30.4
    },
    "singles": {
     "n": 0,
@@ -97,49 +97,40 @@
     "roi": null
    },
    "combos": {
-    "n": 3,
-    "w": 1,
-    "l": 2,
+    "n": 6,
+    "w": 2,
+    "l": 4,
     "p": 0,
     "co": 0,
-    "staked": 7.0,
-    "pnl": 0.54,
-    "roi": 7.7
+    "staked": 15.0,
+    "pnl": 4.56,
+    "roi": 30.4
    },
-   "open": 21,
+   "open": 18,
    "today": {
-    "n": 3,
-    "w": 1,
-    "l": 2,
+    "n": 6,
+    "w": 2,
+    "l": 4,
     "p": 0,
     "co": 0,
-    "staked": 7.0,
-    "pnl": 0.54,
-    "roi": 7.7
+    "staked": 15.0,
+    "pnl": 4.56,
+    "roi": 30.4
    },
    "last24h": {
-    "n": 3,
-    "w": 1,
-    "l": 2,
+    "n": 6,
+    "w": 2,
+    "l": 4,
     "p": 0,
     "co": 0,
-    "staked": 7.0,
-    "pnl": 0.54,
-    "roi": 7.7
+    "staked": 15.0,
+    "pnl": 4.56,
+    "roi": 30.4
    },
    "byDouble": {},
    "bySport": {},
    "byBand": {},
    "learnedNonCapper": [
-    {
-     "feature": "band:40\u201354\u00a2",
-     "n": 43,
-     "w": 31,
-     "l": 12,
-     "meanRoi": 0.449,
-     "weight": 1.153,
-     "active": true
-    },
     {
      "feature": "sport:Soccer",
      "n": 48,
@@ -150,21 +141,30 @@
      "active": true
     },
     {
-     "feature": "double:yes",
-     "n": 43,
+     "feature": "band:40\u201354\u00a2",
+     "n": 48,
      "w": 34,
-     "l": 9,
-     "meanRoi": 0.404,
-     "weight": 1.138,
+     "l": 14,
+     "meanRoi": 0.429,
+     "weight": 1.151,
+     "active": true
+    },
+    {
+     "feature": "double:yes",
+     "n": 47,
+     "w": 36,
+     "l": 11,
+     "meanRoi": 0.373,
+     "weight": 1.131,
      "active": true
     },
     {
      "feature": "double:no",
-     "n": 41,
-     "w": 30,
+     "n": 42,
+     "w": 31,
      "l": 11,
-     "meanRoi": 0.35,
-     "weight": 1.118,
+     "meanRoi": 0.368,
+     "weight": 1.125,
      "active": true
     },
     {
@@ -178,11 +178,11 @@
     },
     {
      "feature": "sport:NFL",
-     "n": 24,
-     "w": 18,
-     "l": 6,
-     "meanRoi": 0.269,
-     "weight": 1.073,
+     "n": 29,
+     "w": 21,
+     "l": 8,
+     "meanRoi": 0.265,
+     "weight": 1.079,
      "active": true
     },
     {
@@ -223,6 +223,33 @@
      "result": "loss",
      "pnl": -2.0,
      "double": false
+    },
+    {
+     "label": "Como 1907 not to win + 49ers",
+     "kind": "combo",
+     "sport": "NFL/Soccer",
+     "entry": 0.2496,
+     "result": "win",
+     "pnl": 9.02,
+     "double": true
+    },
+    {
+     "label": "Commanders + Over 40.5",
+     "kind": "combo",
+     "sport": "NFL",
+     "entry": 0.365,
+     "result": "loss",
+     "pnl": -3.0,
+     "double": true
+    },
+    {
+     "label": "Over 40.5 + Raiders +6.5",
+     "kind": "combo",
+     "sport": "NFL",
+     "entry": 0.265,
+     "result": "loss",
+     "pnl": -2.0,
+     "double": false
     }
    ]
   }
@@ -246,16 +273,16 @@
     },
     "poly": {
      "settled": {
-      "n": 26,
-      "w": 18,
+      "n": 27,
+      "w": 19,
       "l": 8,
       "p": 0,
       "co": 0,
-      "staked": 75.0,
-      "pnl": 20.18,
-      "roi": 26.9
+      "staked": 77.0,
+      "pnl": 22.2,
+      "roi": 28.8
      },
-     "open": 9
+     "open": 8
     }
    }
   },
@@ -292,5 +319,5 @@
   }
  ],
  "leader": "Polymarket Scanner",
- "gap": 0.54
+ "gap": 4.56
 }
