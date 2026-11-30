@@ -1,6 +1,6 @@
 {
- "generatedAt": "Sun Nov 29 \u00b7 8:16 PM PT",
- "ts": 1796012173,
+ "generatedAt": "Sun Nov 29 \u00b7 8:56 PM PT",
+ "ts": 1796014580,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -73,18 +73,18 @@
   "poly": {
    "name": "Polymarket Scanner",
    "mode": "full",
-   "equity": 107.58,
-   "cash": 83.46,
-   "change": 7.58,
+   "equity": 110.84,
+   "cash": 90.72,
+   "change": 10.84,
    "record": {
-    "n": 16,
-    "w": 6,
-    "l": 10,
+    "n": 18,
+    "w": 7,
+    "l": 11,
     "p": 0,
     "co": 1,
-    "staked": 39.22,
-    "pnl": 7.58,
-    "roi": 19.3
+    "staked": 43.22,
+    "pnl": 10.84,
+    "roi": 25.1
    },
    "singles": {
     "n": 0,
@@ -97,35 +97,35 @@
     "roi": null
    },
    "combos": {
-    "n": 16,
-    "w": 6,
-    "l": 10,
+    "n": 18,
+    "w": 7,
+    "l": 11,
     "p": 0,
     "co": 1,
-    "staked": 39.22,
-    "pnl": 7.58,
-    "roi": 19.3
+    "staked": 43.22,
+    "pnl": 10.84,
+    "roi": 25.1
    },
-   "open": 12,
+   "open": 10,
    "today": {
-    "n": 16,
-    "w": 6,
-    "l": 10,
+    "n": 18,
+    "w": 7,
+    "l": 11,
     "p": 0,
     "co": 1,
-    "staked": 39.22,
-    "pnl": 7.58,
-    "roi": 19.3
+    "staked": 43.22,
+    "pnl": 10.84,
+    "roi": 25.1
    },
    "last24h": {
-    "n": 16,
-    "w": 6,
-    "l": 10,
+    "n": 18,
+    "w": 7,
+    "l": 11,
     "p": 0,
     "co": 1,
-    "staked": 39.22,
-    "pnl": 7.58,
-    "roi": 19.3
+    "staked": 43.22,
+    "pnl": 10.84,
+    "roi": 25.1
    },
    "byDouble": {},
    "bySport": {},
@@ -141,80 +141,71 @@
      "active": true
     },
     {
-     "feature": "double:yes",
-     "n": 53,
+     "feature": "band:40\u201354\u00a2",
+     "n": 66,
      "w": 42,
-     "l": 11,
-     "meanRoi": 0.414,
-     "weight": 1.15,
+     "l": 24,
+     "meanRoi": 0.28,
+     "weight": 1.107,
      "active": true
     },
     {
-     "feature": "band:40\u201354\u00a2",
-     "n": 61,
-     "w": 41,
-     "l": 20,
-     "meanRoi": 0.354,
-     "weight": 1.133,
+     "feature": "double:yes",
+     "n": 59,
+     "w": 42,
+     "l": 17,
+     "meanRoi": 0.271,
+     "weight": 1.101,
      "active": true
     },
     {
      "feature": "double:no",
-     "n": 56,
-     "w": 37,
+     "n": 58,
+     "w": 39,
      "l": 19,
-     "meanRoi": 0.227,
-     "weight": 1.084,
-     "active": true
-    },
-    {
-     "feature": "sport:NFL",
-     "n": 29,
-     "w": 21,
-     "l": 8,
-     "meanRoi": 0.265,
-     "weight": 1.079,
+     "meanRoi": 0.24,
+     "weight": 1.089,
      "active": true
     },
     {
      "feature": "band:70\u201379\u00a2",
-     "n": 11,
-     "w": 11,
+     "n": 12,
+     "w": 12,
      "l": 0,
-     "meanRoi": 0.365,
-     "weight": 1.065,
+     "meanRoi": 0.362,
+     "weight": 1.068,
      "active": true
     },
     {
      "feature": "sport:NBA",
-     "n": 29,
-     "w": 19,
+     "n": 30,
+     "w": 20,
      "l": 10,
-     "meanRoi": 0.195,
-     "weight": 1.058,
+     "meanRoi": 0.2,
+     "weight": 1.06,
+     "active": true
+    },
+    {
+     "feature": "sport:NFL",
+     "n": 36,
+     "w": 22,
+     "l": 14,
+     "meanRoi": 0.072,
+     "weight": 1.023,
      "active": true
     },
     {
      "feature": "band:55\u201369\u00a2",
-     "n": 25,
+     "n": 27,
      "w": 17,
-     "l": 8,
-     "meanRoi": 0.129,
-     "weight": 1.036,
+     "l": 10,
+     "meanRoi": 0.045,
+     "weight": 1.013,
      "active": true
     }
    ],
-   "activeCapperWeights": 4,
+   "activeCapperWeights": 5,
    "settledLast24h": [
-    {
-     "label": "Chargers +1.5 + Heat",
-     "kind": "combo",
-     "sport": "NBA/NFL",
-     "entry": 0.2091,
-     "result": "loss",
-     "pnl": -3.0,
-     "double": true
-    },
     {
      "label": "Chargers +1.5 + Liquid",
      "kind": "combo",
@@ -250,6 +241,15 @@
      "result": "win",
      "pnl": 9.02,
      "double": true
+    },
+    {
+     "label": "Como 1907 not to win + Raiders +6.5",
+     "kind": "combo",
+     "sport": "NFL/Soccer",
+     "entry": 0.2756,
+     "result": "win",
+     "pnl": 5.26,
+     "double": false
     },
     {
      "label": "Warriors + 49ers",
@@ -363,16 +363,16 @@
     },
     "poly": {
      "settled": {
-      "n": 30,
-      "w": 20,
-      "l": 10,
+      "n": 33,
+      "w": 21,
+      "l": 12,
       "p": 0,
       "co": 0,
-      "staked": 83.0,
-      "pnl": 19.5,
-      "roi": 23.5
+      "staked": 95.0,
+      "pnl": 10.12,
+      "roi": 10.7
      },
-     "open": 5
+     "open": 2
     }
    }
   },
@@ -394,20 +394,20 @@
     },
     "poly": {
      "settled": {
-      "n": 23,
+      "n": 25,
       "w": 12,
-      "l": 11,
+      "l": 13,
       "p": 0,
       "co": 4,
-      "staked": 53.33,
-      "pnl": 39.66,
-      "roi": 74.4
+      "staked": 59.33,
+      "pnl": 33.66,
+      "roi": 56.7
      },
-     "open": 5
+     "open": 3
     }
    }
   }
  ],
  "leader": "Polymarket Scanner",
- "gap": 7.58
+ "gap": 10.84
 }
