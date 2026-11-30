@@ -1414,6 +1414,40 @@ def dbl(t):
     return "Double-grade" if t.get("double") else ("Not graded (public mode)" if t.get("double") is None else "Non-Double")
 
 
+
+def race_form(state, side, now):
+    """Today / last-7 / streak for the paper-race lane. Display only."""
+    done = [x for x in state["trades"] if x["side"] == side and x["status"] == "settled" and x.get("settledAt")]
+    today = datetime.fromtimestamp(int(now), PT).date()
+    tday = [x for x in done if datetime.fromtimestamp(x["settledAt"], PT).date() == today]
+    days = []
+    week = []
+    for i in range(6, -1, -1):
+        d = today - timedelta(days=i)
+        rows = [x for x in done if datetime.fromtimestamp(x["settledAt"], PT).date() == d]
+        r = record(rows)
+        r["date"] = d.isoformat()
+        days.append(r)
+        week.extend(rows)
+    streak_r, streak_n = None, 0
+    for x in sorted(done, key=lambda z: z["settledAt"], reverse=True):
+        res = x.get("result")
+        if res == "win" or (res == "cashout" and (x.get("pnl") or 0) > 0):
+            mark = "W"
+        elif res == "loss" or (res == "cashout" and (x.get("pnl") or 0) <= 0):
+            mark = "L"
+        else:
+            continue
+        if streak_r is None:
+            streak_r, streak_n = mark, 1
+        elif mark == streak_r:
+            streak_n += 1
+        else:
+            break
+    return {"today": record(tday), "last7": days, "last7rec": record(week),
+            "streak": {"result": streak_r, "n": streak_n} if streak_r else {"result": None, "n": 0}}
+
+
 def side_summary(state, side, log_rows, agg, weights, info, notes):
     trades = [t for t in state["trades"] if t["side"] == side]
     done = [t for t in trades if t["status"] == "settled"]
@@ -1446,7 +1480,7 @@ def side_summary(state, side, log_rows, agg, weights, info, notes):
     }
 
 
-def daily_review(state, summaries, now):
+def daily_review(state, summaries, now, published=None):
     today = datetime.fromtimestamp(now, PT).date()
     cut24 = now - 86400
     out = {"generatedAt": pt_str(now), "ts": now, "race": state.get("race", 0), "raceStarted": pt_str(state.get("startedAt")),
@@ -1462,7 +1496,8 @@ def daily_review(state, summaries, now):
         out["sides"][side] = {
             "name": s["name"], "mode": s["mode"], "equity": s["equity"], "cash": s["cash"], "change": s["change"],
             "record": s["all"], "singles": s["singles"], "combos": s["combos"], "open": s["open"],
-            "today": record(tday), "last24h": record(last24), "byDouble": s["byDouble"],
+            "today": record(tday), "last24h": record(last24), "last7rec": s.get("last7rec"),
+            "last7": s.get("last7"), "streak": s.get("streak"), "byDouble": s["byDouble"],
             "bySport": dict(list(s["bySport"].items())[:6]), "byBand": s["byBand"],
             "learnedNonCapper": [x for x in s["learned"] if x["active"] and not x["feature"].startswith("capper:")][:8],
             "activeCapperWeights": sum(1 for x in s["learned"] if x["active"] and x["feature"].startswith("capper:")),
@@ -1473,6 +1508,12 @@ def daily_review(state, summaries, now):
     out["leader"] = "Tied" if abs(k - p) < 0.005 else ("Kalshi Scanner" if k > p else "Polymarket Scanner")
     out["gap"] = round(abs(k - p), 2)
     out["cashoutHelper"] = helper_metric(state)
+    if published:
+        try:
+            import published_board as _pb
+            out["published"] = _pb.public_review(published)
+        except Exception:
+            out["published"] = {"leader": published.get("leader"), "gap": published.get("gap")}
     return out
 
 
@@ -1688,6 +1729,17 @@ def main():
     state["equity"] = state["equity"][-3000:]
 
     summaries = {side: side_summary(state, side, log_rows, learn[side][1], learn[side][0], infos[side], notes) for side in LANES}
+    for side, s in summaries.items():
+        s.update(race_form(state, side, now))
+    published = {}
+    try:
+        import published_board as _pb
+        def _fetch(repo, path, timeout=25):
+            return http_json(raw_url(repo, path), timeout=max(int(timeout or 25), 25))
+        published = _pb.build(now=now, fetch=_fetch)
+    except Exception as e:
+        print("published board skipped:", type(e).__name__, flush=True)
+        published = {}
     trades = sorted(state["trades"], key=lambda t: (t["status"] != "open", -(t.get("settledAt") or t["openedAt"])))
     dash = {
         "updatedAt": pt_str(now), "ts": now, "startedAt": pt_str(state["startedAt"]), "startBalance": START_BAL,
@@ -1707,10 +1759,11 @@ def main():
                               "stakeMax": LANES["optimal"]["stakeMax"], "demote": sorted(DEMOTE_CAPPERS)}},
         "thisTick": {"entered": len(entered), "combos": len(combos), "settled": len(settled), "cashouts": len(cashed)},
         "cashoutHelper": helper_metric(state, log_rows),
+        "published": published,
         "race": state.get("race", 0), "archives": [archive_view(a) for a in reversed(state.get("archive") or [])],
         "combosNow": [trade_view(t) for t in combos],
     }
-    review = daily_review(state, summaries, now)
+    review = daily_review(state, summaries, now, published=published)
     os.makedirs(DATA, exist_ok=True)
     save_private(STATE_PATH, state, gate, pw)
     save_private(LOG_PATH, log_rows, gate, pw)

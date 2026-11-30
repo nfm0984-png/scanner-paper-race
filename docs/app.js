@@ -145,14 +145,159 @@
   const ranked = [{n:"Kalshi", v:kt},{n:"Polymarket", v:ptot},{n:"Optimal", v:ot}].sort((a,b) => b.v - a.v);
   const lead = Math.abs(ranked[0].v - ranked[1].v) < 0.005 ? "Tied" : ranked[0].n;
   const gap = Math.abs(ranked[0].v - ranked[1].v);
+
+  const recFull = (r) => {
+    if (!r) return "—";
+    const core = `${r.w || 0}–${r.l || 0}`;
+    const pend = r.pending ? ` · ${r.pending} pending` : "";
+    return r.n || r.w || r.l ? core + pend : "0–0";
+  };
+  const verdictTag = (v) => v && v !== "thin" && v !== "mixed" ? `<span class="verdict ${esc(v)}">${v === "working" ? "Working" : v === "not-working" ? "Not working" : esc(v)}</span>` : "";
+  const spark = (days) => {
+    const a = days || [];
+    if (!a.length) return "";
+    const vals = a.map((d) => Number(d && d.pnl != null ? d.pnl : 0));
+    const max = Math.max(0.5, ...vals.map((n) => Math.abs(n)));
+    return `<div class="spark" title="Last 7 days, oldest left">${a.map((d) => {
+      const n = d && d.pnl != null ? d.pnl : 0;
+      const h = Math.max(3, Math.round((Math.abs(n) / max) * 22));
+      const c = n > 0.005 ? "up" : n < -0.005 ? "down" : "zero";
+      const lab = (d && d.date ? d.date.slice(5) : "") + " " + recFull(d) + " " + signed(d && d.pnl);
+      return `<i class="${c}" style="height:${h}px" title="${esc(lab)}"></i>`;
+    }).join("")}</div>`;
+  };
+  const streakTxt = (st) => {
+    if (!st || !st.n || !st.result) return "—";
+    return (st.result === "W" || st.result === "win" ? "W" : "L") + st.n;
+  };
+  function laneCard(key, s, isLeader) {
+    const cl = key === "kalshi" ? "k" : key === "poly" ? "p" : "o";
+    const title = esc((s && s.name) || (key === "optimal" ? "Optimal (test lane)" : key));
+    const eq = (s.portfolio || {}).total ?? s.equity;
+    const cash = (s.portfolio || {}).cash ?? s.cash;
+    const all = s.all || {};
+    const today = s.today || {};
+    const last7 = s.last7rec || {};
+    return `<article class="board-lane ${cl}${isLeader ? " leader" : ""}">
+      <div class="board-name"><h2>${title}</h2>${isLeader ? '<span class="pill-leader">LEADER</span>' : (key === "optimal" ? '<span class="pill-test">TEST LANE</span>' : "")}</div>
+      <div class="wl-big">${rec(all)}</div>
+      <div class="wl-sub">${(all.n || 0)} settled · ${s.open || 0} open</div>
+      <div class="board-grid">
+        <div><span>Net P&amp;L</span><b class="${cls(all.pnl)}">${signed(all.pnl)}</b></div>
+        <div><span>ROI</span><b class="${cls(all.roi)}">${roi(all)}</b></div>
+        <div><span>Bankroll</span><b class="${cls((eq || 0) - 100)}">${money(eq)}</b></div>
+        <div><span>Cash</span><b>${money(cash)}</b></div>
+        <div><span>Today</span><b>${recFull(today)}${today.pnl != null ? ` <span class="${cls(today.pnl)}">${signed(today.pnl)}</span>` : ""}</b></div>
+        <div><span>Last 7 days</span><b>${recFull(last7)} · ${streakTxt(s.streak)} streak</b>${spark(s.last7)}</div>
+      </div>
+    </article>`;
+  }
+  function officialCell(row, officialDollars) {
+    if (!row) return `<b>—</b><span class="muted" style="text-transform:none;letter-spacing:0;font-weight:650">No official card yet</span>`;
+    const raw = officialDollars ? row.pnl : (row.pnl1 != null ? row.pnl1 : row.pnl);
+    const eq = officialDollars && row.pnl1 != null ? ` <span class="muted">(${signed(row.pnl1)} at $1)</span>` : "";
+    return `<b>${recFull(row)}</b><span class="${cls(row.pnl1 != null ? row.pnl1 : raw)}" style="text-transform:none;letter-spacing:0;font-weight:800">${signed(raw)}${eq}</span>`;
+  }
+  function officialCard(key, side) {
+    const off = (side && side.official) || {};
+    const cl = key === "kalshi" ? "k" : "p";
+    const note = key === "poly" ? "Official card is flat $100; $1 equivalent in parentheses on all-time." : "Official card is flat $1 at the first shown price.";
+    const all = off.all || {};
+    const allExtra = key === "poly" && all.pnl != null ? ` <span class="muted">(${signed(all.pnl1)} at $1)</span>` : "";
+    return `<div class="off-card ${cl}"><h3>${esc((side && side.name) || key)}</h3>
+      <div class="off-grid">
+        <div><span>Today</span>${officialCell(off.today, key === "poly")}</div>
+        <div><span>Yesterday</span>${officialCell(off.yesterday, key === "poly")}</div>
+        <div><span>Week</span>${officialCell(off.week, key === "poly")}</div>
+        <div><span>All official cards</span><b>${off.all ? recFull(off.all) : "—"}</b><span class="${cls(all.pnl1 != null ? all.pnl1 : all.pnl)}" style="text-transform:none;letter-spacing:0;font-weight:800">${off.all ? signed(key === "poly" ? all.pnl : all.pnl1 != null ? all.pnl1 : all.pnl) : "—"}${allExtra}</span></div>
+      </div>
+      <p class="note" style="margin:8px 0 0">${esc(off.pnlNote || note)} Updated ${esc(off.updatedAt || "—")}.</p>
+    </div>`;
+  }
+  function recRow(r) {
+    const v = r.verdict || "thin";
+    return `<tr class="${v === "working" || v === "not-working" ? v : ""}"><td>${esc(r.label || "")}${verdictTag(v)}</td><td>${recFull(r)}</td><td class="${cls(r.pnl)}">${signed(r.pnl)}</td><td>${r.roi == null ? "—" : (r.roi > 0 ? "+" : "") + r.roi + "%"}</td></tr>`;
+  }
+  function recTable(title, rows) {
+    const a = rows || [];
+    if (!a.length) return `<p class="note">${esc(title)}: not enough tagged picks yet.</p>`;
+    return `<h3 class="muted" style="margin-top:10px">${esc(title)}</h3><div class="table-wrap"><table class="t"><tr><th>${esc(title)}</th><th>W–L</th><th>P&amp;L ($1)</th><th>ROI</th></tr>${a.map(recRow).join("")}</table></div>`;
+  }
+  function capperCol(title, rows, kind) {
+    const a = rows || [];
+    if (!a.length) return `<p class="note">${esc(title)}: ${kind === "poly" ? "public Polymarket history does not include capper names. Whale-agreement is the stand-in." : "none yet."}</p>`;
+    return recTable(title, a);
+  }
+  function workChips(rows, clsName) {
+    const a = rows || [];
+    if (!a.length) return `<p class="note">No ${clsName === "working" ? "working" : "not-working"} bucket has enough graded picks (8+) yet.</p>`;
+    return `<div class="work-list">${a.map((r) => `<div class="work-chip ${clsName}"><b>${esc(r.label)}</b>${recFull(r)} · ${signed(r.pnl)} · ${r.roi == null ? "—" : (r.roi > 0 ? "+" : "") + r.roi + "%"}</div>`).join("")}</div>`;
+  }
+  function pubSide(key, s) {
+    const all = (s && s.all) || {};
+    return `<div class="pub-card">
+      <div class="board-name"><h2 style="margin:0;font-size:16px;color:${key === "kalshi" ? "#5B21B6" : "#1D4ED8"}">${esc((s && s.name) || key)}</h2>${verdictTag(all.verdict)}</div>
+      <div class="wl-big" style="font-size:32px">${rec(all)}</div>
+      <div class="wl-sub">All published unique contracts · ${signed(all.pnl)} · ${roi(all)} at flat $1 · ${(s.counts || {}).graded || 0} graded, ${(s.counts || {}).pending || 0} pending</div>
+      <div class="board-grid" style="margin-bottom:8px">
+        <div><span>Today</span><b>${recFull(s.today)}${s.today && s.today.pnl != null ? " · " + signed(s.today.pnl) : ""}</b></div>
+        <div><span>Week</span><b>${recFull(s.week)} · ${signed(s.week && s.week.pnl)}</b></div>
+      </div>
+      ${spark((s && s.trend) || [])}
+      <p class="note" style="margin:8px 0 0">${(s && s.streak && s.streak.n) ? ("Current published streak " + streakTxt(s.streak) + ".") : ""} Ledger last 7 days, oldest left.</p>
+      <h3 class="muted">Working</h3>${workChips(s.working, "working")}
+      <h3 class="muted">Not working</h3>${workChips(s.notWorking, "not-working")}
+      ${recTable("Tab / list", s.byTab)}
+      ${recTable("Sport", s.bySport)}
+      ${recTable("Price band", s.byBand)}
+      ${recTable("Single vs combo", s.byKind)}
+      ${recTable("Whale agreement", s.byAgree)}
+      ${capperCol("Top carriers", (s.cappers || {}).carriers, key)}
+      ${capperCol("Worst drags", (s.cappers || {}).drags, key)}
+    </div>`;
+  }
+  function helperStrip() {
+    const H = D.cashoutHelper || {};
+    const hw = H.heldWouldBe || {};
+    const net = H.netVsHold;
+    return `<div class="helper-strip"><div class="scoreboard-kicker">Cash-out helper (paper)</div>
+      <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px"><div class="card-title" style="margin:0">Lock-profit signal vs holding</div><b class="${cls(net)}">${signed(net)} vs hold</b></div>
+      <div class="board-grid">
+        <div><span>Signals sold</span><b>${H.sold || 0}</b></div>
+        <div><span>Sold P&amp;L</span><b class="${cls(H.soldPnl)}">${signed(H.soldPnl)}</b></div>
+        <div><span>If held instead</span><b class="${cls(H.heldPnl)}">${signed(H.heldPnl)}</b></div>
+        <div><span>Hold would have</span><b>${(hw.win||0)}W–${(hw.loss||0)}L${hw.pending ? " · " + hw.pending + " pending" : ""}</b></div>
+      </div>
+      <p class="note" style="margin:8px 0 0">Same rule as the Kalshi helper: sell only when one leg has won, the combo is worth at least 1.5× cost, and the last leg has dropped 8¢ from its high to 60¢ or less. Otherwise hold. Display only — the race still sells only on that lock rule.</p>
+    </div>`;
+  }
+  function scoreboardBlock() {
+    const Pub = D.published || {};
+    const kLead = lead === "Kalshi" || lead === "Kalshi Scanner";
+    const pLead = lead === "Polymarket" || lead === "Polymarket Scanner";
+    const oLead = lead === "Optimal";
+    return `<div class="scoreboard">
+      <div class="scoreboard-kicker">Paper race · $100 lanes · Race ${D.race || 0}</div>
+      <div class="board-lanes">${laneCard("kalshi", K, kLead)}${laneCard("poly", P, pLead)}${laneCard("optimal", O, oLead)}</div>
+      <p class="note" style="margin:8px 2px 0">${lead === "Tied" ? "Race lanes are tied on bankroll." : esc(lead) + " leads the paper race by " + money(gap) + " of bankroll (cash + open positions)."} Optimal is a test lane and does not change the two scanners.</p>
+      <div class="scoreboard-kicker" style="margin-top:18px">Official daily scorecards · every unique contract the scanners published</div>
+      <div class="off-row">${officialCard("kalshi", Pub.kalshi)}${officialCard("poly", Pub.poly)}</div>
+      <p class="note" style="margin:8px 2px 0">Today / Yesterday / Week / All official cards come from each site's public scorecard.json history. Official cards begin ${esc(((Pub.kalshi || {}).official || {}).history && ((Pub.kalshi || {}).official.history[0] || {}).date || "when daily cards started")}. The “what's working” board below uses the full published ledgers at a common flat $1 so the two scanners are comparable.</p>
+      ${helperStrip()}
+      <div class="scoreboard-kicker" style="margin-top:18px">What's working · every published pick, flat $1 at the first-shown Kalshi price</div>
+      <p class="note" style="margin:0 2px 10px">${esc(Pub.note || "Graded automatically on each paper-race tick from the scanners' scorecard, scanner_record, and history files. Green = working (enough sample and profit). Red = not working. Thin samples stay unmarked. This does not change pick logic.")} ${Pub.leader ? ("Ledger leader at flat $1: " + esc(Pub.leader) + (Pub.gap ? " by " + signed(Pub.gap) : "") + ".") : ""}</p>
+      <div class="pub-grid">${pubSide("kalshi", Pub.kalshi || {})}${pubSide("poly", Pub.poly || {})}</div>
+    </div>`;
+  }
+
   const R = D.rules || {};
   document.getElementById("root").innerHTML = `<div class="wrap">
-    <header class="hero"><div class="hero-row"><div class="hero-copy"><div class="hero-kicker">Paper money only · runs on GitHub every 30 min</div><h1>Scanner Paper Race</h1>
-      <p class="hero-sub">Kalshi Scanner vs Polymarket Scanner vs an Optimal test lane, $100 each. The two scanner lanes are unchanged. Optimal takes Golden/Ranked Kalshi-priced Poly picks plus native Kalshi $1k+ books and funds its Best 3 two-leg combos at $2–$5. Combos ride to the end (only a lock-profit rule can sell early).</p></div>
+    <header class="hero"><div class="hero-row"><div class="hero-copy"><div class="hero-kicker">Paper money only · updates on GitHub every 30 min</div><h1>Scanner Scoreboard</h1>
+      <p class="hero-sub">Kalshi Scanner vs Polymarket Scanner — a scoreboard of every pick both sites publish, plus the $100 paper race (and an Optimal test lane). The point is to see what is working and what isn't. Nothing here changes live pick logic or places a real bet.</p></div>
       <div class="hero-live"><div class="hero-live-label">Updated</div><div class="hero-refresh" style="font-size:15px;color:#fff;font-weight:800">${esc(D.updatedAt || "—")}</div><div class="hero-refresh">Race ${D.race || 0} started ${esc(D.startedAt || "—")}</div></div></div></header>
-    <div class="stats">${statCard("side-k", "Kalshi side", money((K.portfolio || {}).total ?? K.equity), `Cash ${money((K.portfolio || {}).cash)} · ${rec(K.all)} · ROI ${roi(K.all)}`, cls(((K.portfolio || {}).total ?? K.equity) - 100))}${statCard("side-p", "Polymarket side", money((P.portfolio || {}).total ?? P.equity), `Cash ${money((P.portfolio || {}).cash)} · ${rec(P.all)} · ROI ${roi(P.all)}`, cls(((P.portfolio || {}).total ?? P.equity) - 100))}${statCard("side-o", "Optimal (test)", money((O.portfolio || {}).total ?? O.equity), `Cash ${money((O.portfolio || {}).cash)} · ${rec(O.all)} · ROI ${roi(O.all)}`, cls(((O.portfolio || {}).total ?? O.equity) - 100))}${statCard("", "Leader", lead, "Three-way $100 paper race")}${statCard("", "Gap", money(gap), `${open.length} open · ${done.length} settled`)}</div>
+    ${scoreboardBlock()}
     <nav class="tabs" role="tablist">${["Race", "Open", "Settled", "Learned", "Rules", "Archive"].map((t, i) => `<button type="button" data-tab="${t}" aria-selected="${i === 0}">${t}${t === "Open" ? " (" + open.length + ")" : t === "Settled" ? " (" + done.length + ")" : ""}</button>`).join("")}</nav>
-    <section data-panel="Race"><div class="card"><div class="card-kicker">Equity</div><div class="card-title">Kalshi vs Polymarket vs Optimal</div>${chart(D.equity)}</div>${helperCard()}<div class="grid3">${sideCard("kalshi", K)}${sideCard("poly", P)}${sideCard("optimal", O)}</div>${portfolio("kalshi", K, open, "Kalshi side · live bets")}${portfolio("poly", P, open, "Polymarket side · live bets")}${portfolio("optimal", O, open, "Optimal test lane · live bets")}</section>
+    <section data-panel="Race"><div class="card"><div class="card-kicker">Equity</div><div class="card-title">Kalshi vs Polymarket vs Optimal</div>${chart(D.equity)}</div><div class="grid3">${sideCard("kalshi", K)}${sideCard("poly", P)}${sideCard("optimal", O)}</div>${portfolio("kalshi", K, open, "Kalshi side · live bets")}${portfolio("poly", P, open, "Polymarket side · live bets")}${portfolio("optimal", O, open, "Optimal test lane · live bets")}</section>
     <section data-panel="Open" hidden>${portfolio("poly", P, open)}${portfolio("kalshi", K, open)}${portfolio("optimal", O, open)}</section>
     <section data-panel="Settled" hidden><div class="card"><div class="card-title">Settled trades</div>${tradeTable(done, true)}</div></section>
     <section data-panel="Learned" hidden><div class="grid3">${learnedCard("kalshi", K)}${learnedCard("poly", P)}${learnedCard("optimal", O)}</div></section>
