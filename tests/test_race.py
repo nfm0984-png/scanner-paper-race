@@ -100,5 +100,74 @@ class T(unittest.TestCase):
         self.assertEqual(race.decrypt(race.encrypt(obj, gate, pw), gate, pw), obj)
 
 
+class TestOptimalLane(unittest.TestCase):
+    def _cand(self, **kw):
+        now = kw.pop("now", 1_700_000_000)
+        row = {
+            "ticker": "KXNBAGAME-X", "yesNo": "Yes", "label": "Lakers", "game": "LAL vs BOS",
+            "gameId": "LAL-BOS", "league": "NBA", "sport": "NBA", "bt": "Moneyline",
+            "startTs": now + 3600, "live": False, "price": 0.55, "entry": 0.50,
+            "double": True, "why": None, "score": [1, 0, 2, 0, 0, 0],
+            "cappers": ["ace"], "capperCount": 1, "usd": 2000, "high": False,
+            "capRoi": 10, "capN": 40, "source": "kalshi", "id": "KXNBAGAME-X|Yes",
+        }
+        row.update(kw)
+        if "id" not in kw and row.get("ticker") and row.get("yesNo"):
+            row["id"] = "%s|%s" % (row["ticker"], row["yesNo"])
+        return row
+
+    def test_ensure_lanes_adds_optimal_without_resetting(self):
+        st = race.new_state()
+        st["sides"]["kalshi"]["cash"] = 87.5
+        st["sides"].pop("optimal", None)
+        race.ensure_lanes(st)
+        self.assertEqual(st["sides"]["kalshi"]["cash"], 87.5)
+        self.assertEqual(st["sides"]["optimal"]["cash"], 100.0)
+        self.assertIn("optimal", st["seen"])
+
+    def test_drops_futures_flips_demoted_and_sub1000(self):
+        now = 1_700_000_000
+        good_k = self._cand(now=now, ticker="KXEPLGAME-A", sport="Soccer", game="ARS vs CHE", gameId="ARS-CHE", usd=2500, id="KXEPLGAME-A|Yes")
+        fut = self._cand(now=now, ticker="KXNEXTTEAMNFL-26X", bt="Other", startTs=now + 40 * 86400, id="FUT|Yes")
+        cheap = self._cand(now=now, ticker="KXNBAGAME-Y", usd=400, game="NYK vs MIA", gameId="NYK-MIA", id="CHEAP|Yes")
+        dem = self._cand(now=now, ticker="KXNFLGAME-Z", sport="NFL", cappers=["falcon999"], game="KC vs BUF", gameId="KC-BUF", id="DEM|Yes")
+        flip = self._cand(now=now, ticker="KXNHLGAME-W", sport="NHL", flipped=True, game="BOS vs TOR", gameId="BOS-TOR", source="poly-ranked", id="FLIP|Yes")
+        poly_only = self._cand(now=now, ticker="", source="poly-ranked", cid="0xabc", id="poly:0xabc:Yes")
+        gold = self._cand(now=now, ticker="KXUCLGAME-M", sport="Soccer", game="MCI vs RMA", gameId="MCI-RMA",
+                          source="poly-golden", golden=True, usd=800, id="KXUCLGAME-M|Yes")
+        out = race.optimal_candidates([good_k, fut, cheap], [flip, poly_only, dem], [gold], now)
+        ids = {c["id"] for c in out}
+        self.assertIn(good_k["id"], ids)
+        self.assertIn(gold["id"], ids)
+        self.assertNotIn(fut["id"], ids)
+        self.assertNotIn(cheap["id"], ids)
+        self.assertNotIn(dem["id"], ids)
+        self.assertNotIn(flip["id"], ids)
+        self.assertNotIn(poly_only["id"], ids)
+
+    def test_soccer_boost_ranks_above_nba(self):
+        now = 1_700_000_000
+        nba = self._cand(now=now, sport="NBA", capRoi=12, capN=40, double=True)
+        soccer = self._cand(now=now, ticker="KXEPLGAME-A", sport="Soccer", capRoi=12, capN=40, double=True, game="ARS vs CHE", gameId="ARS")
+        self.assertGreater(race.optimal_rank_key(soccer), race.optimal_rank_key(nba))
+        self.assertGreater(race.optimal_sport_tilt(soccer), 0)
+        self.assertLess(race.optimal_sport_tilt(nba), 0)
+
+    def test_optimal_stake_clamp_and_best3(self):
+        self.assertEqual(race.LANES["optimal"]["maxNewCombos"], 3)
+        self.assertEqual(race.LANES["optimal"]["stakeMin"], 2.0)
+        self.assertEqual(race.LANES["optimal"]["stakeMax"], 5.0)
+        # Existing sides are unchanged and are not the test lane.
+        self.assertFalse(race.SIDES.get("kalshi", {}).get("testLane"))
+        self.assertNotIn("optimal", race.SIDES)
+        self.assertFalse(race.LANES["kalshi"].get("stakeMin"))
+
+    def test_live_exemptions_untouched_on_scanner_lanes(self):
+        # Demotion helper is only applied inside optimal_candidates, not SIDES membership.
+        c = self._cand(cappers=["falcon999"])
+        self.assertTrue(race.pick_has_demoted(c))
+        self.assertEqual(list(race.SIDES), ["kalshi", "poly"])
+
+
 if __name__ == "__main__":
     unittest.main()

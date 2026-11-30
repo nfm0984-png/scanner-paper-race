@@ -9,8 +9,8 @@
   const rec = (r) => (r && r.n ? `${r.w}–${r.l}${r.p ? "–" + r.p : ""}` : "0–0");
   const roi = (r) => (r && r.roi != null ? (r.roi > 0 ? "+" : "") + r.roi + "%" : "—");
   const ptTime = (ts) => (ts ? new Date(ts * 1000).toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " PT" : "");
-  const S = D.sides || {}, K = S.kalshi || {}, P = S.poly || {};
-  const sideTag = (s) => (s === "kalshi" ? '<span class="tag k">Kalshi side</span>' : '<span class="tag p">Polymarket side</span>');
+  const S = D.sides || {}, K = S.kalshi || {}, P = S.poly || {}, O = S.optimal || {};
+  const sideTag = (s) => (s === "kalshi" ? '<span class="tag k">Kalshi side</span>' : s === "poly" ? '<span class="tag p">Polymarket side</span>' : s === "optimal" ? '<span class="tag o">Optimal (test)</span>' : '<span class="tag">' + esc(s) + "</span>");
 
   const pc = (v) => (v == null ? "—" : Math.round(v * 1000) / 10 + "%");
   function bankCard(key, s) {
@@ -29,20 +29,25 @@
   function statCard(cl, label, val, sub, vc) { return `<div class="stat ${cl}"><div class="lbl">${label}</div><div class="val ${vc || ""}">${val}</div><div class="sub">${sub}</div></div>`; }
 
   function chart(series) {
-    const a = (series || []).filter((p) => p && p.kalshi != null).map((p) => ({ ts: p.ts, kalshi: p.kalshiTotal ?? p.kalshi, poly: p.polyTotal ?? p.poly }));
+    const a = (series || []).filter((p) => p && p.kalshi != null).map((p) => ({
+      ts: p.ts, kalshi: p.kalshiTotal ?? p.kalshi, poly: p.polyTotal ?? p.poly,
+      optimal: p.optimalTotal ?? p.optimal
+    }));
     if (a.length < 2) return '<p class="note">The equity chart fills in after a couple of 30-minute ticks.</p>';
     const w = 1050, h = 240, L = 58, R = 16, T = 16, B = 28;
-    let min = Math.min(...a.map((p) => Math.min(p.kalshi, p.poly))), max = Math.max(...a.map((p) => Math.max(p.kalshi, p.poly)));
+    const nums = a.flatMap((p) => [p.kalshi, p.poly].concat(p.optimal != null ? [p.optimal] : []));
+    let min = Math.min(...nums), max = Math.max(...nums);
     if (max - min < 2) { min -= 1; max += 1; }
     const span = max - min; min -= span * 0.08; max += span * 0.08;
     const t0 = a[0].ts, t1 = a[a.length - 1].ts;
     const x = (t) => L + ((t - t0) / Math.max(t1 - t0, 1)) * (w - L - R), y = (v) => T + (1 - (v - min) / (max - min)) * (h - T - B);
-    const path = (k) => a.map((p, i) => (i ? "L" : "M") + x(p.ts).toFixed(1) + " " + y(p[k]).toFixed(1)).join(" ");
+    const path = (k) => a.filter((p) => p[k] != null).map((p, i) => (i ? "L" : "M") + x(p.ts).toFixed(1) + " " + y(p[k]).toFixed(1)).join(" ");
     let grid = "";
     for (let i = 0; i <= 4; i++) { const v = min + (max - min) * (i / 4), yy = y(v); grid += `<line x1="${L}" x2="${w - R}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="#E9E3FB"/><text x="${L - 8}" y="${(yy + 4).toFixed(1)}" text-anchor="end" fill="#8B7FA8" font-size="11">${money(v)}</text>`; }
     const base = `<line x1="${L}" x2="${w - R}" y1="${y(100).toFixed(1)}" y2="${y(100).toFixed(1)}" stroke="#C4B5FD" stroke-dasharray="4 4"/>`;
-    return `<svg class="chart-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${grid}${base}<path d="${path("kalshi")}" fill="none" stroke="#7C3AED" stroke-width="2.4"/><path d="${path("poly")}" fill="none" stroke="#2563EB" stroke-width="2.4"/></svg>
-      <div class="legend"><span><i style="background:#7C3AED"></i>Kalshi side ${money((K.portfolio || {}).total ?? K.equity)}</span><span><i style="background:#2563EB"></i>Polymarket side ${money((P.portfolio || {}).total ?? P.equity)}</span><span class="muted">Dashed line = $100 start. Totals = cash + open positions at the live Kalshi price.</span></div>`;
+    const optPath = a.some((p) => p.optimal != null) ? `<path d="${path("optimal")}" fill="none" stroke="#D97706" stroke-width="2.4"/>` : "";
+    return `<svg class="chart-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${grid}${base}<path d="${path("kalshi")}" fill="none" stroke="#7C3AED" stroke-width="2.4"/><path d="${path("poly")}" fill="none" stroke="#2563EB" stroke-width="2.4"/>${optPath}</svg>
+      <div class="legend"><span><i style="background:#7C3AED"></i>Kalshi side ${money((K.portfolio || {}).total ?? K.equity)}</span><span><i style="background:#2563EB"></i>Polymarket side ${money((P.portfolio || {}).total ?? P.equity)}</span><span><i style="background:#D97706"></i>Optimal (test) ${money((O.portfolio || {}).total ?? O.equity)}</span><span class="muted">Dashed line = $100 start. Totals = cash + open positions at the live Kalshi price.</span></div>`;
   }
 
   function splitTable(obj, title) {
@@ -54,7 +59,7 @@
   function sideCard(key, s) {
     const n = s.notes || {}, sk = n.skipped || {};
     const skipTxt = Object.keys(sk).length ? Object.entries(sk).map(([k, v]) => `${v} ${esc(k)}`).join(" · ") : "none";
-    const mode = s.mode === "full" ? "Reading the full (decrypted) picks with cappers and Double grade" : s.mode === "public" ? "Public mode: plain slate only, no capper names or Double grade" : "Feed error";
+    const mode = s.mode === "full" ? "Reading the full (decrypted) picks with cappers and Double grade" : s.mode === "public" ? "Public mode: plain slate only, no capper names or Double grade" : s.mode === "test-lane" ? "Test lane: Golden/Ranked Poly picks with a live Kalshi price, plus native Kalshi $1k+ picks. Best 3 two-leg, two-game combos at $2–$5. regine and falcon999 demoted here only." : "Feed error";
     return `<div class="card"><div class="card-kicker">${sideTag(key)}</div><div class="card-title">${esc(s.name)}</div>
       <div class="kv"><div><span>Balance (equity)</span><b class="${cls(s.change)}">${money(s.equity)}</b></div><div><span>W–L · ROI</span><b>${rec(s.all)} · ${roi(s.all)}</b></div><div><span>Cash · open</span><b>${money(s.cash)} · ${s.open}</b></div></div>
       <div class="kv"><div><span>Singles</span><b>${rec(s.singles)} · ${roi(s.singles)}</b></div><div><span>Combos</span><b>${rec(s.combos)} · ${roi(s.combos)}</b></div><div><span>P&amp;L</span><b class="${cls(s.all && s.all.pnl)}">${signed(s.all && s.all.pnl)}</b></div></div>
@@ -97,7 +102,7 @@
       const sd = (k) => { const x = (ar.sides || {})[k] || {}; const ct = Object.entries(x.comboTypes || {});
         return `<div><span>${esc(x.name || k)}</span><b>${x.bets || 0} bets · ${rec(x.settled)} · ${signed((x.settled || {}).pnl)}</b><span>Equity at reset ${money(x.equityAtReset != null ? x.equityAtReset : x.cashAtReset)} · cash ${money(x.cashAtReset)} · ${x.open || 0} still open (${money(x.openCost)} cost, ${money(x.openValue)} now)${(x.cashouts || {}).n ? ` · ${x.cashouts.n} cash-outs ${signed(x.cashouts.pnl)}` : ""}</span>${ct.length ? `<span>${ct.map(([n, r]) => `${esc(n)} ${rec(r)} (${roi(r)})`).join(" · ")}</span>` : ""}</div>`; };
       return `<div class="card"><div class="card-kicker">Archived</div><div class="card-title">${esc(ar.name)}</div><p class="note">${esc(ar.startedAt)} → ${esc(ar.endedAt)}. Kept for the record and still settling, but none of this money carries into the new race.</p>
-        <div class="kv" style="grid-template-columns:repeat(2,minmax(0,1fr))">${sd("kalshi")}${sd("poly")}</div>
+        <div class="kv" style="grid-template-columns:repeat(${Object.keys(ar.sides || {kalshi:1,poly:1}).length},minmax(0,1fr))">${Object.keys(ar.sides || {kalshi:1, poly:1}).map(sd).join("")}</div>
         <h3 class="muted" style="margin-top:10px">Still open</h3>${tradeTable(op, false)}<h3 class="muted" style="margin-top:10px">Settled</h3>${tradeTable(dn, true)}</div>`;
     }).join("");
   }
@@ -126,21 +131,23 @@
 
   const trades = D.trades || [];
   const open = trades.filter((t) => t.status === "open"), done = trades.filter((t) => t.status === "settled");
-  const kt = (K.portfolio || {}).total ?? K.equity ?? 0, ptot = (P.portfolio || {}).total ?? P.equity ?? 0;
-  const lead = Math.abs(kt - ptot) < 0.005 ? "Tied" : (kt > ptot ? "Kalshi" : "Polymarket");
+  const kt = (K.portfolio || {}).total ?? K.equity ?? 0, ptot = (P.portfolio || {}).total ?? P.equity ?? 0, ot = (O.portfolio || {}).total ?? O.equity ?? 0;
+  const ranked = [{n:"Kalshi", v:kt},{n:"Polymarket", v:ptot},{n:"Optimal", v:ot}].sort((a,b) => b.v - a.v);
+  const lead = Math.abs(ranked[0].v - ranked[1].v) < 0.005 ? "Tied" : ranked[0].n;
+  const gap = Math.abs(ranked[0].v - ranked[1].v);
   const R = D.rules || {};
   document.getElementById("root").innerHTML = `<div class="wrap">
     <header class="hero"><div class="hero-row"><div class="hero-copy"><div class="hero-kicker">Paper money only · runs on GitHub every 30 min</div><h1>Scanner Paper Race</h1>
-      <p class="hero-sub">Kalshi Scanner picks vs Polymarket Scanner picks, $100 each. Combo-only: each run builds the best 2-pick combos of several types (Double + Double first), funds the soonest games first, and rides every combo to the end (only a lock-profit rule can sell early). Stakes scale with each balance.</p></div>
+      <p class="hero-sub">Kalshi Scanner vs Polymarket Scanner vs an Optimal test lane, $100 each. The two scanner lanes are unchanged. Optimal takes Golden/Ranked Kalshi-priced Poly picks plus native Kalshi $1k+ books and funds its Best 3 two-leg combos at $2–$5. Combos ride to the end (only a lock-profit rule can sell early).</p></div>
       <div class="hero-live"><div class="hero-live-label">Updated</div><div class="hero-refresh" style="font-size:15px;color:#fff;font-weight:800">${esc(D.updatedAt || "—")}</div><div class="hero-refresh">Race ${D.race || 0} started ${esc(D.startedAt || "—")}</div></div></div></header>
-    <div class="stats">${statCard("side-k", "Kalshi side", money((K.portfolio || {}).total ?? K.equity), `Cash ${money((K.portfolio || {}).cash)} · ${rec(K.all)} · ROI ${roi(K.all)}`, cls(((K.portfolio || {}).total ?? K.equity) - 100))}${statCard("side-p", "Polymarket side", money((P.portfolio || {}).total ?? P.equity), `Cash ${money((P.portfolio || {}).cash)} · ${rec(P.all)} · ROI ${roi(P.all)}`, cls(((P.portfolio || {}).total ?? P.equity) - 100))}${statCard("", "Leader", lead, "Head-to-head $100 race")}${statCard("", "Gap", money(Math.abs(kt - ptot)), `${open.length} open · ${done.length} settled`)}</div>
+    <div class="stats">${statCard("side-k", "Kalshi side", money((K.portfolio || {}).total ?? K.equity), `Cash ${money((K.portfolio || {}).cash)} · ${rec(K.all)} · ROI ${roi(K.all)}`, cls(((K.portfolio || {}).total ?? K.equity) - 100))}${statCard("side-p", "Polymarket side", money((P.portfolio || {}).total ?? P.equity), `Cash ${money((P.portfolio || {}).cash)} · ${rec(P.all)} · ROI ${roi(P.all)}`, cls(((P.portfolio || {}).total ?? P.equity) - 100))}${statCard("side-o", "Optimal (test)", money((O.portfolio || {}).total ?? O.equity), `Cash ${money((O.portfolio || {}).cash)} · ${rec(O.all)} · ROI ${roi(O.all)}`, cls(((O.portfolio || {}).total ?? O.equity) - 100))}${statCard("", "Leader", lead, "Three-way $100 paper race")}${statCard("", "Gap", money(gap), `${open.length} open · ${done.length} settled`)}</div>
     <nav class="tabs" role="tablist">${["Race", "Open", "Settled", "Learned", "Rules", "Archive"].map((t, i) => `<button type="button" data-tab="${t}" aria-selected="${i === 0}">${t}${t === "Open" ? " (" + open.length + ")" : t === "Settled" ? " (" + done.length + ")" : ""}</button>`).join("")}</nav>
-    <section data-panel="Race"><div class="card"><div class="card-kicker">Equity</div><div class="card-title">Kalshi vs Polymarket</div>${chart(D.equity)}</div><div class="grid2">${sideCard("kalshi", K)}${sideCard("poly", P)}</div>${portfolio("kalshi", K, open, "Kalshi side · live bets")}${portfolio("poly", P, open, "Polymarket side · live bets")}</section>
-    <section data-panel="Open" hidden>${portfolio("poly", P, open)}${portfolio("kalshi", K, open)}</section>
+    <section data-panel="Race"><div class="card"><div class="card-kicker">Equity</div><div class="card-title">Kalshi vs Polymarket vs Optimal</div>${chart(D.equity)}</div><div class="grid3">${sideCard("kalshi", K)}${sideCard("poly", P)}${sideCard("optimal", O)}</div>${portfolio("kalshi", K, open, "Kalshi side · live bets")}${portfolio("poly", P, open, "Polymarket side · live bets")}${portfolio("optimal", O, open, "Optimal test lane · live bets")}</section>
+    <section data-panel="Open" hidden>${portfolio("poly", P, open)}${portfolio("kalshi", K, open)}${portfolio("optimal", O, open)}</section>
     <section data-panel="Settled" hidden><div class="card"><div class="card-title">Settled trades</div>${tradeTable(done, true)}</div></section>
-    <section data-panel="Learned" hidden><div class="grid2">${learnedCard("kalshi", K)}${learnedCard("poly", P)}</div></section>
+    <section data-panel="Learned" hidden><div class="grid3">${learnedCard("kalshi", K)}${learnedCard("poly", P)}${learnedCard("optimal", O)}</div></section>
     <section data-panel="Archive" hidden>${archivePanel()}</section>
-    <section data-panel="Rules" hidden><div class="grid2">${bankCard("kalshi", K)}${bankCard("poly", P)}</div><div class="card"><div class="card-title">How the race works</div><ul class="note" style="padding-left:18px;line-height:1.7">
+    <section data-panel="Rules" hidden><div class="grid3">${bankCard("kalshi", K)}${bankCard("poly", P)}${bankCard("optimal", O)}</div><div class="card"><div class="card-title">How the race works</div><ul class="note" style="padding-left:18px;line-height:1.7">
       <li><b>Paper money only.</b> No real orders, no account logins. Prices and results come from Kalshi's and Polymarket's public market data.</li>
       <li><b>Kalshi side</b> builds from the Kalshi Scanner's picks; <b>Polymarket side</b> builds from the Polymarket Scanner's picks. Prices are the live Kalshi ask (Polymarket's price for Polymarket-only markets).</li>
       <li><b>Combo-only (since Race 1).</b> No new singles. Each run ranks every 2-pick pair from two different games and keeps only the best ${R.maxNewCombos || 5}: Double-grade + Double-grade first, then one Double-grade leg, then top-ranked legs (top ${pc(R.comboTopFrac)} with 2+ cappers or a 3x-usual bet), then the biggest combined edge. Pairs with a negative combined edge are dropped.</li>
@@ -154,7 +161,8 @@
       <li><b>Never more than ${pc(R.maxPct)} on one ticket.</b> ${pc(R.reservePct)} of the balance stays in cash for Double-Double combos only. If cash can't cover a stake, the combo is skipped as "no cash". No martingale.</li>
       <li><b>Drawdown brake:</b> if a side falls ${pc(R.brakeDD)} below its peak, stakes are halved until it's back within ${pc(R.brakeOffDD)} of the peak.</li>
       <li><b>Learning:</b> every bet is logged; every settled single and combo leg is graded by capper, sport, price band and Double vs non-Double. Patterns move only after ${R.learnMinN}+ results, within 0.70x–1.30x.</li>
-      <li>Legs must start within 2 days. Race 0's single bets are archived on the Archive tab and still settle there, separate from the new balances.</li></ul></div></section>
+      <li>Legs must start within 2 days. Race 0's single bets are archived on the Archive tab and still settle there, separate from the new balances.</li>
+      <li><b>Optimal (test lane only).</b> Starts at $100 mid-race without resetting Kalshi or Polymarket. It copies Golden and Ranked Polymarket picks that have a live Kalshi price, plus native Kalshi $1,000+ picks. Futures and (when detectable) flipped-whale books are dropped. Soccer gets a soft boost and NBA a soft penalty. regine and falcon999 are demoted in this lane only — their live scanner exemptions are untouched. Each tick funds at most 3 two-leg, two-game combos in the 35–90¢ band, sized $2–$5. Same ride-to-settlement and lock-profit rule as the other lanes.</li></ul></div></section>
   </div>`;
   document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
     document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));

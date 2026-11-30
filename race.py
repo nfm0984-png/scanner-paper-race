@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Scanner Paper Race: Kalshi Scanner picks vs Polymarket Scanner picks.
+"""Scanner Paper Race: Kalshi Scanner vs Polymarket Scanner, plus an Optimal test lane.
 
 PAPER MONEY ONLY. This never places a real order and never uses any account
 credentials. It reads each scanner's published picks, "buys" them at the live
 public Kalshi (or Polymarket) price, and settles from public market results.
+The Optimal lane is a clearly labeled paper-only experiment (Best 3 two-leg
+combos). It does not change how the Kalshi or Polymarket lanes pick or size.
 
 Security:
   * The scanners' data.json files are encrypted. With KALSHI_SCANNER_PASSCODE
@@ -78,6 +80,16 @@ SIDES = {
     "kalshi": {"name": "Kalshi Scanner", "short": "Kalshi", "repo": "nfm0984-png/kalshi-scanner", "vendor": "kalshi"},
     "poly": {"name": "Polymarket Scanner", "short": "Polymarket", "repo": "nfm0984-png/whale-scanner-kexg2auz", "vendor": "whale"},
 }
+# Optimal is a third paper lane only. The two scanner sides above are unchanged.
+LANES = {
+    "kalshi": dict(SIDES["kalshi"]),
+    "poly": dict(SIDES["poly"]),
+    "optimal": {
+        "name": "Optimal (test lane)", "short": "Optimal", "testLane": True,
+        "maxNewCombos": 3, "maxSameType": 3, "stakeMin": 2.0, "stakeMax": 5.0,
+    },
+}
+DEMOTE_CAPPERS = {"regine", "falcon999"}  # test lane only; live scanner exemptions are untouched
 
 UA = {"User-Agent": "scanner-paper-race/1.0 (paper trading only)"}
 
@@ -297,6 +309,7 @@ def kalshi_candidates(payload, bd, lc, now):
             r["high"] = _top_tag(r["backers"]) == "high"
             r["capRoi"], r["capN"] = _cap_record(r["backers"])
             r["id"] = "%s|%s" % (r["ticker"], r["yesNo"])
+            r["source"] = "kalshi"
             r.pop("backers", None)
             out.append(r)
     return out
@@ -340,6 +353,9 @@ def whale_candidates(payload, bd, now):
                     "league": league, "sport": fam or league or "Other", "bt": m.get("kind") or "",
                     "startTs": start, "live": bool(start and start <= now),
                     "price": px, "entry": s.get("avgEntry"), "backers": backers,
+                    "golden": bool(s.get("golden") or any(b.get("golden") for b in backers)),
+                    "flipped": _is_flipped_backers(backers),
+                    "source": "poly-ranked",
                 })
             bd._apply_opp_scores(group)
             for r in group:
@@ -392,6 +408,165 @@ def sport_from_ticker(tk):
     return "Other"
 
 
+def _norm_cap(name):
+    return (name or "").strip().lower()
+
+
+def pick_has_demoted(c):
+    names = list(c.get("cappers") or [])
+    if c.get("capper"):
+        names.append(c.get("capper"))
+    return any(_norm_cap(n) in DEMOTE_CAPPERS for n in names)
+
+
+def is_future_pick(c, now):
+    """Next-team / coach / far-out books. Used by the Optimal lane only."""
+    tk = " ".join([(c.get("ticker") or ""), (c.get("bt") or ""), (c.get("league") or "")]).upper()
+    if "NEXTTEAM" in tk or (c.get("bt") or "") == "Other":
+        return True
+    st = int(c.get("startTs") or 0)
+    if st and st > int(now) + MAX_SETTLE_DAYS * 86400:
+        return True
+    return False
+
+
+def _is_flipped_backers(backers):
+    """True when a whale has clearly reversed (explicit flag or sells dominating the book)."""
+    for b in backers or []:
+        if b.get("flipped") or b.get("flipper") or (b.get("orca") or {}).get("flipper"):
+            return True
+        sell = fnum(b.get("sell24"), 0) or 0
+        buy = fnum(b.get("buy24"), 0) or 0
+        cost = fnum(b.get("cost") or b.get("usd"), 0) or 0
+        if sell > 0 and sell >= max(buy, cost):
+            return True
+    return False
+
+
+def is_flipped_pick(c):
+    return bool(c.get("flipped")) or _is_flipped_backers(c.get("backerMeta") or [])
+
+
+def optimal_sport_tilt(c):
+    """Soft soccer boost / NBA penalty for the test lane only (not a hard filter)."""
+    sp = (c.get("sport") or c.get("league") or "").lower()
+    if sp in ("soccer", "epl", "ucl", "mls", "la liga", "laliga", "serie a", "bundesliga", "ligue 1") or "soccer" in sp:
+        return 0.01
+    if sp == "nba" or sp.startswith("nba"):
+        return -0.01
+    return 0.0
+
+
+def optimal_rank_key(c):
+    cr, cn = fnum(c.get("capRoi"), 0) or 0, int(c.get("capN") or 0)
+    skill = (cr * cn / (cn + 20.0)) if cn else 0.0
+    skill += 200.0 * optimal_sport_tilt(c)
+    golden = 1 if (c.get("golden") or c.get("double")) else 0
+    return (golden, skill, tuple(c.get("score") or []), c.get("usd") or 0)
+
+
+def proven_golden_candidates(payload, now):
+    """Golden-tab picks that already have a Kalshi ticker. Optimal lane only."""
+    proven = payload.get("provenPicks") or {}
+    if not isinstance(proven, dict):
+        return []
+    out = []
+    for p in proven.get("picks") or []:
+        if not isinstance(p, dict):
+            continue
+        k = p.get("k") if isinstance(p.get("k"), dict) else {}
+        tk = (k.get("ticker") or p.get("ticker") or "").upper()
+        if not tk:
+            continue
+        act = (k.get("action") or p.get("action") or "").upper()
+        yn = "Yes" if "YES" in act else ("No" if "NO" in act else (p.get("yesNo") or ""))
+        if not yn:
+            continue
+        name = p.get("name") or p.get("capper") or ""
+        start = int(p.get("startTs") or 0)
+        league = p.get("league") or ""
+        verdict = (p.get("verdict") or "").upper()
+        out.append({
+            "ticker": tk, "yesNo": yn, "cid": p.get("cid") or "",
+            "label": p.get("pick") or p.get("label") or p.get("market") or "",
+            "game": p.get("game") or p.get("eventTitle") or k.get("eventTitle") or "",
+            "gameId": str(p.get("eventSlug") or p.get("slug") or p.get("game") or tk.rsplit("-", 1)[0]),
+            "league": league, "sport": sport_from_ticker(tk) or league or "Other",
+            "bt": p.get("bt") or "", "startTs": start, "live": bool(start and start <= now),
+            "price": k.get("price") if k.get("price") is not None else p.get("now"),
+            "entry": p.get("avg") or p.get("avgEntry") or p.get("entry"),
+            "double": verdict == "GOOD", "golden": True,
+            "why": None if verdict in ("GOOD", "OK") else (p.get("verdict") or "golden"),
+            "score": [1, 0, 1, 0, 0, 0], "cappers": [name] if name else [], "capperCount": 1 if name else 0,
+            "usd": p.get("cost"), "high": False, "capRoi": p.get("roi"), "capN": p.get("cn") or p.get("n") or 0,
+            "source": "poly-golden", "id": "%s|%s" % (tk, yn),
+        })
+    return out
+
+
+def optimal_candidates(kalshi_cands, poly_cands, golden_cands, now):
+    """Merge native Kalshi $1k+ picks with Kalshi-priced Poly Golden/Ranked picks.
+
+    Test lane only: futures out, flipped whales dropped when detectable, regine and
+    falcon999 demoted (excluded as legs). Existing scanner lanes are not filtered here.
+    """
+    merged = {}
+
+    def take(c, source):
+        cc = dict(c)
+        cc["source"] = cc.get("source") or source
+        src = cc["source"]
+        if is_future_pick(cc, now):
+            return
+        if src.startswith("poly") and not cc.get("ticker"):
+            return
+        if src == "kalshi":
+            usd = fnum(cc.get("usd"))
+            if usd is not None and usd < 1000:
+                return
+        if is_flipped_pick(cc):
+            return
+        if pick_has_demoted(cc):
+            return
+        cid = cc.get("id") or ("%s|%s" % (cc.get("ticker"), cc.get("yesNo")))
+        cc["id"] = cid
+        prev = merged.get(cid)
+        if prev is None or optimal_rank_key(cc) > optimal_rank_key(prev):
+            merged[cid] = cc
+
+    for c in kalshi_cands or []:
+        take(c, "kalshi")
+    for c in poly_cands or []:
+        take(c, "poly-ranked")
+    for c in golden_cands or []:
+        take(c, "poly-golden")
+    return list(merged.values())
+
+
+def lane_keys(obj=None):
+    if obj and isinstance(obj.get("sides"), dict):
+        keys = [k for k in LANES if k in obj["sides"]]
+        for k in obj["sides"]:
+            if k not in keys:
+                keys.append(k)
+        return keys
+    return list(LANES)
+
+
+def ensure_lanes(state):
+    """Add the Optimal book at $100 without resetting the live Kalshi/Poly race."""
+    state.setdefault("sides", {})
+    state.setdefault("seen", {})
+    for k in LANES:
+        state["sides"].setdefault(k, {"cash": START_BAL, "peak": START_BAL, "brake": False})
+        state["seen"].setdefault(k, [])
+    return state
+
+
+def lane_cfg(side):
+    return LANES.get(side) or SIDES.get(side) or {"name": side, "short": side}
+
+
 def read_side(side_key, pw, now):
     cfg = SIDES[side_key]
     info = {"mode": "public", "feedUpdated": "", "error": None}
@@ -408,6 +583,7 @@ def read_side(side_key, pw, now):
                 cands = kalshi_candidates(payload, bd, mods.get("lib_cappers"), now)
             else:
                 cands = whale_candidates(payload, bd, now)
+                info["goldenCands"] = proven_golden_candidates(payload, now)
             for c in cands:
                 c["capperCount"] = len(c.get("cappers") or [])
                 if not c.get("sport") or c["sport"] == "Other":
@@ -539,8 +715,8 @@ def poly_settle_value(m, side):
 def new_state():
     return {
         "version": 1, "startedAt": now_ts(), "lastTick": 0,
-        "sides": {k: {"cash": START_BAL, "peak": START_BAL, "brake": False} for k in SIDES},
-        "trades": [], "equity": [], "seen": {k: [] for k in SIDES}, "ticks": 0,
+        "sides": {k: {"cash": START_BAL, "peak": START_BAL, "brake": False} for k in LANES},
+        "trades": [], "equity": [], "seen": {k: [] for k in LANES}, "ticks": 0,
     }
 
 
@@ -663,6 +839,11 @@ def fund_side(state, side, cands, mk, pmk, agg, weights, prior, now, notes, log_
     higher grade first within the same start window, while cash and the reserve allow."""
     sd = state["sides"][side]
     br = bankroll(state, side)
+    cfg = lane_cfg(side)
+    max_new = int(cfg.get("maxNewCombos") or MAX_NEW_COMBOS_PER_RUN)
+    max_same = int(cfg.get("maxSameType") or MAX_SAME_TYPE_PER_RUN)
+    stake_min, stake_max = fnum(cfg.get("stakeMin")), fnum(cfg.get("stakeMax"))
+    rank_fn = optimal_rank_key if cfg.get("testLane") else rank_key
     held_ids = {t["pickId"] for t in state["trades"] if t["side"] == side and t["kind"] == "single"}
     open_groups = {(t.get("gameId"), t.get("bt")) for t in side_open(state, side) if t["kind"] == "single"}
     skipped = {}
@@ -674,7 +855,7 @@ def fund_side(state, side, cands, mk, pmk, agg, weights, prior, now, notes, log_
     for c in cands:
         if c not in pre and c["id"] not in held_ids:
             skip("already started")
-    ranked = sorted(pre, key=rank_key, reverse=True)
+    ranked = sorted(pre, key=rank_fn, reverse=True)
     top_n = max(1, int(math.ceil(len(ranked) * COMBO_TOP_FRAC)))
     priced = []
     for i, c in enumerate(ranked):
@@ -684,6 +865,11 @@ def fund_side(state, side, cands, mk, pmk, agg, weights, prior, now, notes, log_
         cc = dict(c)
         cc.update({"livePx": px, "venue": venue, "rankPos": i, "tier": tier_of(c)})
         cc["dp"], cc["edgeParts"] = edge_of(cc, px, agg, prior)
+        if cfg.get("testLane"):
+            tilt = optimal_sport_tilt(cc)
+            if tilt:
+                cc["dp"] = round(max(-0.06, min(0.06, cc["dp"] + tilt)), 4)
+                cc["edgeParts"] = dict(cc["edgeParts"], sportTilt=tilt)
         priced.append(cc)
     priced_ids = {c["id"] for c in priced}
     for c in pre:
@@ -762,7 +948,7 @@ def fund_side(state, side, cands, mk, pmk, agg, weights, prior, now, notes, log_
         a, b = it["legs"]
         if it in chosen or use_tmp.get(a["id"], 0) >= COMBO_LEG_MAX_USES or use_tmp.get(b["id"], 0) >= COMBO_LEG_MAX_USES:
             return False
-        if type_n.get(it["cat"], 0) >= MAX_SAME_TYPE_PER_RUN:
+        if type_n.get(it["cat"], 0) >= max_same:
             return False
         chosen.append(it)
         type_n[it["cat"]] = type_n.get(it["cat"], 0) + 1
@@ -778,10 +964,10 @@ def fund_side(state, side, cands, mk, pmk, agg, weights, prior, now, notes, log_
                 if take(it):
                     break
                 it["cat"] = prev
-        if len(chosen) >= MAX_NEW_COMBOS_PER_RUN:
+        if len(chosen) >= max_new:
             break
     for it in cat_items:
-        if len(chosen) >= MAX_NEW_COMBOS_PER_RUN:
+        if len(chosen) >= max_new:
             break
         take(it)
     items = [it for it in items if it["kind"] == "single"] + chosen
@@ -799,6 +985,11 @@ def fund_side(state, side, cands, mk, pmk, agg, weights, prior, now, notes, log_
                 continue
         br = bankroll(state, side)
         stake, pct = size_stake(it["pct"], it["px"], it["dp"], br)
+        if stake_min is not None:
+            stake = max(stake, stake_min)
+        if stake_max is not None:
+            stake = min(stake, stake_max)
+        stake = round(stake, 2)
         if stake < MIN_STAKE:
             skip("stake under $1")
             continue
@@ -1129,7 +1320,7 @@ def cash_outs(state, log_rows, mk, pmk, now):
 def update_scorecards(state):
     """Keep every graded pick from each scanner's public scorecard.json, so the sample grows day by day."""
     store = state.setdefault("scorecards", {})
-    for side, cfg in SIDES.items():
+    for side, cfg in ((k, lane_cfg(k)) for k in lane_keys(state)):
         try:
             d = http_json(raw_url(cfg["repo"], "scorecard.json"))
         except Exception:
@@ -1180,7 +1371,8 @@ def side_summary(state, side, log_rows, agg, weights, info, notes):
     learned.sort(key=lambda x: (not x["active"], -abs(x["weight"] - 1), -x["n"]))
     eq = equity(state, side)
     return {
-        "name": SIDES[side]["name"], "short": SIDES[side]["short"], "cash": state["sides"][side]["cash"], "equity": eq,
+        "name": lane_cfg(side)["name"], "short": lane_cfg(side)["short"], "testLane": bool(lane_cfg(side).get("testLane")),
+        "cash": state["sides"][side]["cash"], "equity": eq,
         "change": round(eq - START_BAL, 2), "open": len([t for t in trades if t["status"] == "open"]),
         "openCost": round(sum(t["cost"] for t in trades if t["status"] == "open"), 2),
         "all": record(done), "singles": record(singles), "combos": record(combos),
@@ -1206,7 +1398,7 @@ def daily_review(state, summaries, now):
            "rules": "combo-only (2 legs), best pairs, ride to settlement",
            "note": "Paper money only. No capper names in this file.", "sides": {},
            "archives": [{"name": a["name"], "sides": {k: {"settled": record([t for t in a["trades"] if t["side"] == k and t["status"] == "settled"]),
-                                                          "open": sum(1 for t in a["trades"] if t["side"] == k and t["status"] == "open")} for k in SIDES}}
+                                                          "open": sum(1 for t in a["trades"] if t["side"] == k and t["status"] == "open")} for k in lane_keys(state)}}
                         for a in state.get("archive") or []]}
     for side, s in summaries.items():
         done = [t for t in state["trades"] if t["side"] == side and t["status"] == "settled"]
@@ -1298,7 +1490,7 @@ def archive_and_reset(state, log_rows, now):
     Archived bets are kept (and still settle for the record) but never touch the new balances."""
     old = int(state.get("race") or 0)
     arch = {"race": old, "name": "Race %d (pre-reset)" % old, "startedAt": state.get("startedAt"), "endedAt": now,
-            "sides": {k: dict(state["sides"][k]) for k in SIDES}, "trades": state["trades"], "equity": state.get("equity") or []}
+            "sides": {k: dict(state["sides"][k]) for k in lane_keys(state)}, "trades": state["trades"], "equity": state.get("equity") or []}
     state.setdefault("archive", []).append(arch)
     for r in log_rows:
         r.setdefault("race", old)
@@ -1312,7 +1504,7 @@ def archive_and_reset(state, log_rows, now):
     fresh["seen"] = state.get("seen") or fresh["seen"]
     state.clear()
     state.update(fresh)
-    print("Archived race %d (%d bets) and restarted both sides at $%.0f." % (old, len(arch["trades"]), START_BAL))
+    print("Archived race %d (%d bets) and restarted all lanes at $%.0f." % (old, len(arch["trades"]), START_BAL))
 
 
 def settle_archives(state, mk, pmk, now):
@@ -1329,7 +1521,7 @@ def settle_archives(state, mk, pmk, now):
 
 def archive_view(arch):
     out = {"name": arch["name"], "startedAt": pt_str(arch.get("startedAt")), "endedAt": pt_str(arch.get("endedAt")), "sides": {}}
-    for side in SIDES:
+    for side in lane_keys(arch):
         tr = [t for t in arch["trades"] if t["side"] == side]
         done = [t for t in tr if t["status"] == "settled"]
         op = [t for t in tr if t["status"] == "open"]
@@ -1337,9 +1529,10 @@ def archive_view(arch):
         for t in done:
             if t["kind"] == "combo":
                 types.setdefault(COMBO_CAT_LABEL.get(t.get("comboCat"), t.get("comboCat") or "combo"), []).append(t)
-        out["sides"][side] = {"name": SIDES[side]["name"], "bets": len(tr), "settled": record(done), "open": len(op),
-                              "openCost": round(sum(t["cost"] for t in op), 2), "cashAtReset": arch["sides"][side].get("cash"),
-                              "equityAtReset": round((arch["sides"][side].get("cash") or 0) + sum(t["cost"] for t in op), 2),
+        sd = (arch.get("sides") or {}).get(side) or {}
+        out["sides"][side] = {"name": lane_cfg(side)["name"], "bets": len(tr), "settled": record(done), "open": len(op),
+                              "openCost": round(sum(t["cost"] for t in op), 2), "cashAtReset": sd.get("cash"),
+                              "equityAtReset": round((sd.get("cash") or 0) + sum(t["cost"] for t in op), 2),
                               "openValue": round(sum(t.get("value", t["cost"]) for t in op), 2),
                               "cashouts": record([t for t in done if t.get("result") == "cashout"]),
                               "comboTypes": {k: record(v) for k, v in types.items()}}
@@ -1354,15 +1547,16 @@ def main():
     gate = load_json(GATE_PATH, None)
     if pw and not gate:
         raise SystemExit("docs/gate.json missing")
-    state = load_private(STATE_PATH, None, gate, pw) or new_state()
+    state = ensure_lanes(load_private(STATE_PATH, None, gate, pw) or new_state())
     log_rows = load_private(LOG_PATH, [], gate, pw)
     if int(state.get("race") or 0) < CURRENT_RACE:
         archive_and_reset(state, log_rows, now)
+        ensure_lanes(state)
         force = True
     if not force and now - (state.get("lastTick") or 0) < MIN_TICK_GAP_S:
         print("Last tick %ds ago; backup cron skipping." % (now - state["lastTick"]))
         return 0
-    notes = {k: {} for k in SIDES}
+    notes = {k: {} for k in LANES}
     infos, cands = {}, {}
     for side in SIDES:
         try:
@@ -1374,10 +1568,17 @@ def main():
         notes[side]["picksInFeed"] = len(cands[side])
         notes[side]["preGame"] = sum(1 for c in cands[side] if not c.get("live") and (c.get("startTs") or 0) > now)
         notes[side]["doubleInFeed"] = sum(1 for c in cands[side] if c.get("double"))
+    cands["optimal"] = optimal_candidates(cands.get("kalshi") or [], cands.get("poly") or [],
+                                          infos.get("poly", {}).get("goldenCands") or [], now)
+    feeds = " + ".join(x for x in (infos.get("kalshi", {}).get("feedUpdated"), infos.get("poly", {}).get("feedUpdated")) if x)
+    infos["optimal"] = {"mode": "test-lane", "feedUpdated": feeds, "error": None}
+    notes["optimal"]["picksInFeed"] = len(cands["optimal"])
+    notes["optimal"]["preGame"] = sum(1 for c in cands["optimal"] if not c.get("live") and (c.get("startTs") or 0) > now)
+    notes["optimal"]["doubleInFeed"] = sum(1 for c in cands["optimal"] if c.get("double") or c.get("golden"))
     # market data for candidates + open trades
     tickers, cids = set(), set()
-    for side in SIDES:
-        for c in cands[side]:
+    for side in LANES:
+        for c in cands.get(side) or []:
             if c.get("ticker"):
                 tickers.add(c["ticker"])
             elif c.get("cid"):
@@ -1411,11 +1612,11 @@ def main():
                              "sizing": t.get("sizing") or {"rule": "flat $2/$3/$5 (before bankroll rules)"}})
     update_scorecards(state)
     entered, combos, learn, priors = [], [], {}, {}
-    for side in SIDES:
+    for side in LANES:
         weights, agg = learn_weights(log_rows, side)
         learn[side] = (weights, agg)
         priors[side] = scorecard_prior(state, side)
-        e, c = fund_side(state, side, cands[side], mk, pmk, agg, weights, priors[side], now, notes, log_rows)
+        e, c = fund_side(state, side, cands.get(side) or [], mk, pmk, agg, weights, priors[side], now, notes, log_rows)
         entered += e
         combos += c
     state["lastTick"] = now
@@ -1423,12 +1624,14 @@ def main():
     mark_positions(state, mk, pmk)
     for arch in state.get("archive") or []:
         mark_positions({"trades": arch["trades"]}, mk, pmk)
-    state["equity"].append({"ts": now, "kalshi": equity(state, "kalshi"), "poly": equity(state, "poly"),
-                            "kalshiTotal": round(state["sides"]["kalshi"]["cash"] + positions_value(state, "kalshi"), 2),
-                            "polyTotal": round(state["sides"]["poly"]["cash"] + positions_value(state, "poly"), 2)})
+    eq_pt = {"ts": now}
+    for side in LANES:
+        eq_pt[side] = equity(state, side)
+        eq_pt[side + "Total"] = round(state["sides"][side]["cash"] + positions_value(state, side), 2)
+    state["equity"].append(eq_pt)
     state["equity"] = state["equity"][-3000:]
 
-    summaries = {side: side_summary(state, side, log_rows, learn[side][1], learn[side][0], infos[side], notes) for side in SIDES}
+    summaries = {side: side_summary(state, side, log_rows, learn[side][1], learn[side][0], infos[side], notes) for side in LANES}
     trades = sorted(state["trades"], key=lambda t: (t["status"] != "open", -(t.get("settledAt") or t["openedAt"])))
     dash = {
         "updatedAt": pt_str(now), "ts": now, "startedAt": pt_str(state["startedAt"]), "startBalance": START_BAL,
@@ -1443,7 +1646,9 @@ def main():
                   "co": {"stopOn": CO_STOP_ON, "trailOn": CO_TRAIL_ON, "lockOn": CO_LOCK_ON,
                          "stopFrac": CO_STOP_FRAC, "trailPeak": CO_TRAIL_PEAK, "trailKeep": CO_TRAIL_KEEP,
                          "lockValue": CO_LOCK_VALUE, "lockDrop": CO_LOCK_DROP, "lockMaxPx": CO_LOCK_MAXPX},
-                  "comboCats": COMBO_CAT_LABEL},
+                  "comboCats": COMBO_CAT_LABEL,
+                  "optimal": {"maxNewCombos": LANES["optimal"]["maxNewCombos"], "stakeMin": LANES["optimal"]["stakeMin"],
+                              "stakeMax": LANES["optimal"]["stakeMax"], "demote": sorted(DEMOTE_CAPPERS)}},
         "thisTick": {"entered": len(entered), "combos": len(combos), "settled": len(settled), "cashouts": len(cashed)},
         "race": state.get("race", 0), "archives": [archive_view(a) for a in reversed(state.get("archive") or [])],
         "combosNow": [trade_view(t) for t in combos],
@@ -1455,7 +1660,7 @@ def main():
     write_json(DASH_PATH, encrypt(dash, gate, pw) if pw else dash, compact=True)
     write_json(REVIEW_PATH, review)
     # Log counts only (never capper names or the passcode).
-    for side in SIDES:
+    for side in LANES:
         s = summaries[side]
         print("%s mode=%s feed=%s picks=%d pregame=%d double=%d entered=%s skipped=%s combo=%s equity=%.2f" % (
             side, s["mode"], s["feedUpdated"], notes[side].get("picksInFeed", 0), notes[side].get("preGame", 0),
