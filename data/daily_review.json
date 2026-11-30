@@ -1,6 +1,6 @@
 {
- "generatedAt": "Sun Nov 29 \u00b7 7:26 PM PT",
- "ts": 1796009198,
+ "generatedAt": "Sun Nov 29 \u00b7 8:16 PM PT",
+ "ts": 1796012173,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -73,18 +73,18 @@
   "poly": {
    "name": "Polymarket Scanner",
    "mode": "full",
-   "equity": 102.36,
-   "cash": 66.13,
-   "change": 2.36,
+   "equity": 107.58,
+   "cash": 83.46,
+   "change": 7.58,
    "record": {
-    "n": 11,
-    "w": 4,
-    "l": 7,
+    "n": 16,
+    "w": 6,
+    "l": 10,
     "p": 0,
     "co": 1,
-    "staked": 27.11,
-    "pnl": 2.36,
-    "roi": 8.7
+    "staked": 39.22,
+    "pnl": 7.58,
+    "roi": 19.3
    },
    "singles": {
     "n": 0,
@@ -97,49 +97,40 @@
     "roi": null
    },
    "combos": {
-    "n": 11,
-    "w": 4,
-    "l": 7,
+    "n": 16,
+    "w": 6,
+    "l": 10,
     "p": 0,
     "co": 1,
-    "staked": 27.11,
-    "pnl": 2.36,
-    "roi": 8.7
+    "staked": 39.22,
+    "pnl": 7.58,
+    "roi": 19.3
    },
-   "open": 17,
+   "open": 12,
    "today": {
-    "n": 11,
-    "w": 4,
-    "l": 7,
+    "n": 16,
+    "w": 6,
+    "l": 10,
     "p": 0,
     "co": 1,
-    "staked": 27.11,
-    "pnl": 2.36,
-    "roi": 8.7
+    "staked": 39.22,
+    "pnl": 7.58,
+    "roi": 19.3
    },
    "last24h": {
-    "n": 11,
-    "w": 4,
-    "l": 7,
+    "n": 16,
+    "w": 6,
+    "l": 10,
     "p": 0,
     "co": 1,
-    "staked": 27.11,
-    "pnl": 2.36,
-    "roi": 8.7
+    "staked": 39.22,
+    "pnl": 7.58,
+    "roi": 19.3
    },
    "byDouble": {},
    "bySport": {},
    "byBand": {},
    "learnedNonCapper": [
-    {
-     "feature": "band:40\u201354\u00a2",
-     "n": 58,
-     "w": 41,
-     "l": 17,
-     "meanRoi": 0.424,
-     "weight": 1.158,
-     "active": true
-    },
     {
      "feature": "sport:Soccer",
      "n": 49,
@@ -151,20 +142,29 @@
     },
     {
      "feature": "double:yes",
-     "n": 51,
-     "w": 40,
+     "n": 53,
+     "w": 42,
      "l": 11,
-     "meanRoi": 0.402,
-     "weight": 1.145,
+     "meanRoi": 0.414,
+     "weight": 1.15,
+     "active": true
+    },
+    {
+     "feature": "band:40\u201354\u00a2",
+     "n": 61,
+     "w": 41,
+     "l": 20,
+     "meanRoi": 0.354,
+     "weight": 1.133,
      "active": true
     },
     {
      "feature": "double:no",
-     "n": 52,
-     "w": 36,
-     "l": 16,
-     "meanRoi": 0.289,
-     "weight": 1.104,
+     "n": 56,
+     "w": 37,
+     "l": 19,
+     "meanRoi": 0.227,
+     "weight": 1.084,
      "active": true
     },
     {
@@ -177,15 +177,6 @@
      "active": true
     },
     {
-     "feature": "sport:NBA",
-     "n": 23,
-     "w": 16,
-     "l": 7,
-     "meanRoi": 0.283,
-     "weight": 1.076,
-     "active": true
-    },
-    {
      "feature": "band:70\u201379\u00a2",
      "n": 11,
      "w": 11,
@@ -195,26 +186,26 @@
      "active": true
     },
     {
+     "feature": "sport:NBA",
+     "n": 29,
+     "w": 19,
+     "l": 10,
+     "meanRoi": 0.195,
+     "weight": 1.058,
+     "active": true
+    },
+    {
      "feature": "band:55\u201369\u00a2",
-     "n": 22,
-     "w": 14,
+     "n": 25,
+     "w": 17,
      "l": 8,
-     "meanRoi": 0.049,
-     "weight": 1.013,
+     "meanRoi": 0.129,
+     "weight": 1.036,
      "active": true
     }
    ],
    "activeCapperWeights": 4,
    "settledLast24h": [
-    {
-     "label": "UD Almer\u00eda to win + Santos FC to win",
-     "kind": "combo",
-     "sport": "Soccer",
-     "entry": 0.2653,
-     "result": "win",
-     "pnl": 5.54,
-     "double": false
-    },
     {
      "label": "Chargers +1.5 + Heat",
      "kind": "combo",
@@ -261,6 +252,24 @@
      "double": true
     },
     {
+     "label": "Warriors + 49ers",
+     "kind": "combo",
+     "sport": "NBA/NFL",
+     "entry": 0.2784,
+     "result": "win",
+     "pnl": 7.78,
+     "double": true
+    },
+    {
+     "label": "Trail Blazers + Warriors",
+     "kind": "combo",
+     "sport": "NBA",
+     "entry": 0.4582,
+     "result": "win",
+     "pnl": 3.55,
+     "double": true
+    },
+    {
      "label": "Commanders + Over 40.5",
      "kind": "combo",
      "sport": "NFL",
@@ -297,10 +306,37 @@
      "double": false
     },
     {
+     "label": "AC Milan to win + Golden State wins by over 2.5 points",
+     "kind": "combo",
+     "sport": "NBA/Soccer",
+     "entry": 0.3021,
+     "result": "loss",
+     "pnl": -2.0,
+     "double": false
+    },
+    {
+     "label": "Liquid + Golden State wins by over 2.5 points",
+     "kind": "combo",
+     "sport": "Esports/NBA",
+     "entry": 0.2756,
+     "result": "loss",
+     "pnl": -2.0,
+     "double": false
+    },
+    {
      "label": "Golden State wins by over 4.5 points + New York wins by over 6.5 points",
      "kind": "combo",
      "sport": "NBA",
      "entry": 0.2116,
+     "result": "loss",
+     "pnl": -2.11,
+     "double": false
+    },
+    {
+     "label": "Under 2.5 + Golden State wins by over 4.5 points",
+     "kind": "combo",
+     "sport": "NBA/Soccer",
+     "entry": 0.2295,
      "result": "loss",
      "pnl": -2.11,
      "double": false
@@ -327,16 +363,16 @@
     },
     "poly": {
      "settled": {
-      "n": 29,
-      "w": 19,
+      "n": 30,
+      "w": 20,
       "l": 10,
       "p": 0,
       "co": 0,
-      "staked": 81.0,
-      "pnl": 18.2,
-      "roi": 22.5
+      "staked": 83.0,
+      "pnl": 19.5,
+      "roi": 23.5
      },
-     "open": 6
+     "open": 5
     }
    }
   },
@@ -373,5 +409,5 @@
   }
  ],
  "leader": "Polymarket Scanner",
- "gap": 2.36
+ "gap": 7.58
 }
