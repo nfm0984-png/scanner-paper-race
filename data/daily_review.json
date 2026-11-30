@@ -1,6 +1,6 @@
 {
- "generatedAt": "Sun Nov 29 \u00b7 9:50 PM PT",
- "ts": 1796017818,
+ "generatedAt": "Sun Nov 29 \u00b7 10:40 PM PT",
+ "ts": 1796020822,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -73,18 +73,18 @@
   "poly": {
    "name": "Polymarket Scanner",
    "mode": "full",
-   "equity": 110.84,
-   "cash": 90.72,
-   "change": 10.84,
+   "equity": 111.9,
+   "cash": 93.78,
+   "change": 11.9,
    "record": {
-    "n": 18,
-    "w": 7,
+    "n": 19,
+    "w": 8,
     "l": 11,
     "p": 0,
-    "co": 1,
-    "staked": 43.22,
-    "pnl": 10.84,
-    "roi": 25.1
+    "co": 2,
+    "staked": 45.22,
+    "pnl": 11.9,
+    "roi": 26.3
    },
    "singles": {
     "n": 0,
@@ -97,35 +97,35 @@
     "roi": null
    },
    "combos": {
-    "n": 18,
-    "w": 7,
+    "n": 19,
+    "w": 8,
     "l": 11,
     "p": 0,
-    "co": 1,
-    "staked": 43.22,
-    "pnl": 10.84,
-    "roi": 25.1
+    "co": 2,
+    "staked": 45.22,
+    "pnl": 11.9,
+    "roi": 26.3
    },
-   "open": 10,
+   "open": 9,
    "today": {
-    "n": 18,
-    "w": 7,
+    "n": 19,
+    "w": 8,
     "l": 11,
     "p": 0,
-    "co": 1,
-    "staked": 43.22,
-    "pnl": 10.84,
-    "roi": 25.1
+    "co": 2,
+    "staked": 45.22,
+    "pnl": 11.9,
+    "roi": 26.3
    },
    "last24h": {
-    "n": 18,
-    "w": 7,
+    "n": 19,
+    "w": 8,
     "l": 11,
     "p": 0,
-    "co": 1,
-    "staked": 43.22,
-    "pnl": 10.84,
-    "roi": 25.1
+    "co": 2,
+    "staked": 45.22,
+    "pnl": 11.9,
+    "roi": 26.3
    },
    "byDouble": {},
    "bySport": {},
@@ -206,15 +206,6 @@
    ],
    "activeCapperWeights": 5,
    "settledLast24h": [
-    {
-     "label": "Chargers +1.5 + Liquid",
-     "kind": "combo",
-     "sport": "Esports/NFL",
-     "entry": 0.2091,
-     "result": "loss",
-     "pnl": -2.0,
-     "double": false
-    },
     {
      "label": "Cleveland wins by over 4.5 points + Raptors +3.5",
      "kind": "combo",
@@ -303,6 +294,15 @@
      "entry": 0.2438,
      "result": "loss",
      "pnl": -2.0,
+     "double": false
+    },
+    {
+     "label": "Pelicans +10.5 + THE ONE",
+     "kind": "combo",
+     "sport": "Esports/NBA",
+     "entry": 0.18,
+     "result": "cashout",
+     "pnl": 1.06,
      "double": false
     },
     {
@@ -409,5 +409,5 @@
   }
  ],
  "leader": "Polymarket Scanner",
- "gap": 10.84
+ "gap": 11.9
 }
