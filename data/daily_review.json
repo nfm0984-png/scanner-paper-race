@@ -1,6 +1,6 @@
 {
- "generatedAt": "Mon Nov 30 \u00b7 12:04 AM PT",
- "ts": 1796025895,
+ "generatedAt": "Mon Nov 30 \u00b7 12:18 AM PT",
+ "ts": 1796026725,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -73,18 +73,18 @@
   "poly": {
    "name": "Polymarket Scanner",
    "mode": "full",
-   "equity": 110.92,
-   "cash": 96.8,
-   "change": 10.92,
+   "equity": 111.85,
+   "cash": 95.28,
+   "change": 11.85,
    "record": {
-    "n": 21,
-    "w": 9,
+    "n": 22,
+    "w": 10,
     "l": 12,
     "p": 0,
-    "co": 3,
-    "staked": 49.22,
-    "pnl": 10.92,
-    "roi": 22.2
+    "co": 4,
+    "staked": 51.25,
+    "pnl": 11.85,
+    "roi": 23.1
    },
    "singles": {
     "n": 0,
@@ -97,35 +97,35 @@
     "roi": null
    },
    "combos": {
-    "n": 21,
-    "w": 9,
+    "n": 22,
+    "w": 10,
     "l": 12,
     "p": 0,
-    "co": 3,
-    "staked": 49.22,
-    "pnl": 10.92,
-    "roi": 22.2
+    "co": 4,
+    "staked": 51.25,
+    "pnl": 11.85,
+    "roi": 23.1
    },
-   "open": 7,
+   "open": 8,
    "today": {
-    "n": 1,
-    "w": 0,
+    "n": 2,
+    "w": 1,
     "l": 1,
     "p": 0,
-    "co": 0,
-    "staked": 2.0,
-    "pnl": -2.0,
-    "roi": -100.0
+    "co": 1,
+    "staked": 4.03,
+    "pnl": -1.07,
+    "roi": -26.6
    },
    "last24h": {
-    "n": 21,
-    "w": 9,
+    "n": 22,
+    "w": 10,
     "l": 12,
     "p": 0,
-    "co": 3,
-    "staked": 49.22,
-    "pnl": 10.92,
-    "roi": 22.2
+    "co": 4,
+    "staked": 51.25,
+    "pnl": 11.85,
+    "roi": 23.1
    },
    "byDouble": {},
    "bySport": {},
@@ -151,20 +151,20 @@
     },
     {
      "feature": "band:40\u201354\u00a2",
-     "n": 67,
-     "w": 42,
-     "l": 25,
-     "meanRoi": 0.261,
-     "weight": 1.1,
+     "n": 71,
+     "w": 44,
+     "l": 27,
+     "meanRoi": 0.243,
+     "weight": 1.095,
      "active": true
     },
     {
      "feature": "double:no",
-     "n": 59,
-     "w": 39,
-     "l": 20,
-     "meanRoi": 0.219,
-     "weight": 1.082,
+     "n": 63,
+     "w": 41,
+     "l": 22,
+     "meanRoi": 0.202,
+     "weight": 1.077,
      "active": true
     },
     {
@@ -206,15 +206,6 @@
    ],
    "activeCapperWeights": 5,
    "settledLast24h": [
-    {
-     "label": "NO DRAW + Trail Blazers",
-     "kind": "combo",
-     "sport": "NBA/Soccer",
-     "entry": 0.5767,
-     "result": "win",
-     "pnl": 2.94,
-     "double": true
-    },
     {
      "label": "Como 1907 not to win + 49ers",
      "kind": "combo",
@@ -339,6 +330,15 @@
      "entry": 0.2295,
      "result": "loss",
      "pnl": -2.11,
+     "double": false
+    },
+    {
+     "label": "MIBR + THE ONE",
+     "kind": "combo",
+     "sport": "Esports",
+     "entry": 0.1961,
+     "result": "cashout",
+     "pnl": 0.93,
      "double": false
     }
    ]
@@ -471,16 +471,16 @@
     },
     "poly": {
      "settled": {
-      "n": 25,
+      "n": 26,
       "w": 12,
-      "l": 13,
+      "l": 14,
       "p": 0,
       "co": 4,
-      "staked": 59.33,
-      "pnl": 33.66,
-      "roi": 56.7
+      "staked": 60.34,
+      "pnl": 32.65,
+      "roi": 54.1
      },
-     "open": 3
+     "open": 2
     },
     "optimal": {
      "settled": {
@@ -499,5 +499,18 @@
   }
  ],
  "leader": "Polymarket Scanner",
- "gap": 10.92
+ "gap": 11.85,
+ "cashoutHelper": {
+  "rule": "lock-profit: one leg won, combo >= 1.5x cost, last leg down 8c to <= 60c",
+  "sold": 4,
+  "soldPnl": 3.98,
+  "heldWouldBe": {
+   "win": 0,
+   "loss": 2,
+   "push": 0,
+   "pending": 2
+  },
+  "heldPnl": -4.0,
+  "netVsHold": 7.98
+ }
 }
