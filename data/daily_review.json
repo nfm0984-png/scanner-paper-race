@@ -1,6 +1,6 @@
 {
- "generatedAt": "Sun Nov 29 \u00b7 3:29 PM PT",
- "ts": 1795994972,
+ "generatedAt": "Sun Nov 29 \u00b7 4:34 PM PT",
+ "ts": 1795998843,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -73,18 +73,18 @@
   "poly": {
    "name": "Polymarket Scanner",
    "mode": "full",
-   "equity": 105.54,
+   "equity": 100.54,
    "cash": 52.32,
-   "change": 5.54,
+   "change": 0.54,
    "record": {
-    "n": 1,
+    "n": 3,
     "w": 1,
-    "l": 0,
+    "l": 2,
     "p": 0,
     "co": 0,
-    "staked": 2.0,
-    "pnl": 5.54,
-    "roi": 277.0
+    "staked": 7.0,
+    "pnl": 0.54,
+    "roi": 7.7
    },
    "singles": {
     "n": 0,
@@ -97,35 +97,35 @@
     "roi": null
    },
    "combos": {
-    "n": 1,
+    "n": 3,
     "w": 1,
-    "l": 0,
+    "l": 2,
     "p": 0,
     "co": 0,
-    "staked": 2.0,
-    "pnl": 5.54,
-    "roi": 277.0
+    "staked": 7.0,
+    "pnl": 0.54,
+    "roi": 7.7
    },
-   "open": 23,
+   "open": 21,
    "today": {
-    "n": 1,
+    "n": 3,
     "w": 1,
-    "l": 0,
+    "l": 2,
     "p": 0,
     "co": 0,
-    "staked": 2.0,
-    "pnl": 5.54,
-    "roi": 277.0
+    "staked": 7.0,
+    "pnl": 0.54,
+    "roi": 7.7
    },
    "last24h": {
-    "n": 1,
+    "n": 3,
     "w": 1,
-    "l": 0,
+    "l": 2,
     "p": 0,
     "co": 0,
-    "staked": 2.0,
-    "pnl": 5.54,
-    "roi": 277.0
+    "staked": 7.0,
+    "pnl": 0.54,
+    "roi": 7.7
    },
    "byDouble": {},
    "bySport": {},
@@ -133,20 +133,11 @@
    "learnedNonCapper": [
     {
      "feature": "band:40\u201354\u00a2",
-     "n": 37,
-     "w": 29,
-     "l": 8,
-     "meanRoi": 0.577,
-     "weight": 1.187,
-     "active": true
-    },
-    {
-     "feature": "double:yes",
-     "n": 37,
-     "w": 32,
-     "l": 5,
-     "meanRoi": 0.558,
-     "weight": 1.181,
+     "n": 43,
+     "w": 31,
+     "l": 12,
+     "meanRoi": 0.449,
+     "weight": 1.153,
      "active": true
     },
     {
@@ -159,21 +150,39 @@
      "active": true
     },
     {
-     "feature": "sport:NFL",
-     "n": 16,
-     "w": 15,
-     "l": 1,
-     "meanRoi": 0.599,
-     "weight": 1.133,
+     "feature": "double:yes",
+     "n": 43,
+     "w": 34,
+     "l": 9,
+     "meanRoi": 0.404,
+     "weight": 1.138,
      "active": true
     },
     {
      "feature": "double:no",
-     "n": 38,
-     "w": 28,
-     "l": 10,
-     "meanRoi": 0.352,
-     "weight": 1.115,
+     "n": 41,
+     "w": 30,
+     "l": 11,
+     "meanRoi": 0.35,
+     "weight": 1.118,
+     "active": true
+    },
+    {
+     "feature": "sport:NBA",
+     "n": 10,
+     "w": 8,
+     "l": 2,
+     "meanRoi": 0.492,
+     "weight": 1.082,
+     "active": true
+    },
+    {
+     "feature": "sport:NFL",
+     "n": 24,
+     "w": 18,
+     "l": 6,
+     "meanRoi": 0.269,
+     "weight": 1.073,
      "active": true
     },
     {
@@ -186,7 +195,7 @@
      "active": true
     }
    ],
-   "activeCapperWeights": 3,
+   "activeCapperWeights": 4,
    "settledLast24h": [
     {
      "label": "UD Almer\u00eda to win + Santos FC to win",
@@ -195,6 +204,24 @@
      "entry": 0.2653,
      "result": "win",
      "pnl": 5.54,
+     "double": false
+    },
+    {
+     "label": "Chargers +1.5 + Heat",
+     "kind": "combo",
+     "sport": "NBA/NFL",
+     "entry": 0.2091,
+     "result": "loss",
+     "pnl": -3.0,
+     "double": true
+    },
+    {
+     "label": "Chargers +1.5 + Liquid",
+     "kind": "combo",
+     "sport": "Esports/NFL",
+     "entry": 0.2091,
+     "result": "loss",
+     "pnl": -2.0,
      "double": false
     }
    ]
@@ -219,16 +246,16 @@
     },
     "poly": {
      "settled": {
-      "n": 24,
-      "w": 17,
-      "l": 7,
+      "n": 26,
+      "w": 18,
+      "l": 8,
       "p": 0,
       "co": 0,
-      "staked": 71.0,
-      "pnl": 20.08,
-      "roi": 28.3
+      "staked": 75.0,
+      "pnl": 20.18,
+      "roi": 26.9
      },
-     "open": 11
+     "open": 9
     }
    }
   },
@@ -250,20 +277,20 @@
     },
     "poly": {
      "settled": {
-      "n": 20,
+      "n": 22,
       "w": 11,
-      "l": 9,
+      "l": 11,
       "p": 0,
       "co": 4,
-      "staked": 46.26,
-      "pnl": 41.92,
-      "roi": 90.6
+      "staked": 51.33,
+      "pnl": 36.85,
+      "roi": 71.8
      },
-     "open": 8
+     "open": 6
     }
    }
   }
  ],
  "leader": "Polymarket Scanner",
- "gap": 5.54
+ "gap": 0.54
 }
