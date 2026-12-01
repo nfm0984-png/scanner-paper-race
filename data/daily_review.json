@@ -1,6 +1,6 @@
 {
- "generatedAt": "Tue Dec 1 \u00b7 4:35 AM PT",
- "ts": 1796128504,
+ "generatedAt": "Tue Dec 1 \u00b7 6:07 AM PT",
+ "ts": 1796134059,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -166,18 +166,18 @@
   "poly": {
    "name": "Polymarket Scanner",
    "mode": "full",
-   "equity": 109.18,
+   "equity": 105.12,
    "cash": 96.96,
-   "change": 9.18,
+   "change": 5.12,
    "record": {
-    "n": 51,
+    "n": 53,
     "w": 18,
-    "l": 33,
+    "l": 35,
     "p": 0,
     "co": 5,
-    "staked": 121.03,
-    "pnl": 9.18,
-    "roi": 7.6
+    "staked": 125.09,
+    "pnl": 5.12,
+    "roi": 4.1
    },
    "singles": {
     "n": 0,
@@ -190,45 +190,45 @@
     "roi": null
    },
    "combos": {
-    "n": 51,
+    "n": 53,
     "w": 18,
-    "l": 33,
+    "l": 35,
     "p": 0,
     "co": 5,
-    "staked": 121.03,
-    "pnl": 9.18,
-    "roi": 7.6
-   },
-   "open": 6,
-   "today": {
-    "n": 1,
-    "w": 1,
-    "l": 0,
-    "p": 0,
-    "co": 0,
-    "staked": 2.18,
-    "pnl": 8.34,
-    "roi": 382.6
-   },
-   "last24h": {
-    "n": 25,
-    "w": 7,
-    "l": 18,
-    "p": 0,
-    "co": 0,
-    "staked": 61.24,
-    "pnl": 2.5,
+    "staked": 125.09,
+    "pnl": 5.12,
     "roi": 4.1
    },
+   "open": 4,
+   "today": {
+    "n": 3,
+    "w": 1,
+    "l": 2,
+    "p": 0,
+    "co": 0,
+    "staked": 6.24,
+    "pnl": 4.28,
+    "roi": 68.6
+   },
+   "last24h": {
+    "n": 26,
+    "w": 6,
+    "l": 20,
+    "p": 0,
+    "co": 0,
+    "staked": 63.27,
+    "pnl": -7.72,
+    "roi": -12.2
+   },
    "last7rec": {
-    "n": 51,
+    "n": 53,
     "w": 18,
-    "l": 33,
+    "l": 35,
     "p": 0,
     "co": 5,
-    "staked": 121.03,
-    "pnl": 9.18,
-    "roi": 7.6
+    "staked": 125.09,
+    "pnl": 5.12,
+    "roi": 4.1
    },
    "last7": [
     {
@@ -298,20 +298,20 @@
      "date": "2026-11-30"
     },
     {
-     "n": 1,
+     "n": 3,
      "w": 1,
-     "l": 0,
+     "l": 2,
      "p": 0,
      "co": 0,
-     "staked": 2.18,
-     "pnl": 8.34,
-     "roi": 382.6,
+     "staked": 6.24,
+     "pnl": 4.28,
+     "roi": 68.6,
      "date": "2026-12-01"
     }
    ],
    "streak": {
-    "result": "W",
-    "n": 3
+    "result": "L",
+    "n": 2
    },
    "byDouble": {},
    "bySport": {},
@@ -337,11 +337,11 @@
     },
     {
      "feature": "double:no",
-     "n": 100,
+     "n": 102,
      "w": 61,
-     "l": 39,
-     "meanRoi": 0.17,
-     "weight": 1.071,
+     "l": 41,
+     "meanRoi": 0.148,
+     "weight": 1.062,
      "active": true
     },
     {
@@ -372,44 +372,26 @@
      "active": true
     },
     {
-     "feature": "band:55\u201369\u00a2",
-     "n": 38,
-     "w": 25,
-     "l": 13,
-     "meanRoi": 0.111,
-     "weight": 1.036,
+     "feature": "sport:Esports",
+     "n": 21,
+     "w": 9,
+     "l": 12,
+     "meanRoi": -0.13,
+     "weight": 0.967,
      "active": true
     },
     {
-     "feature": "sport:NBA",
-     "n": 46,
-     "w": 26,
-     "l": 20,
-     "meanRoi": 0.039,
-     "weight": 1.013,
+     "feature": "band:55\u201369\u00a2",
+     "n": 40,
+     "w": 25,
+     "l": 15,
+     "meanRoi": 0.055,
+     "weight": 1.018,
      "active": true
     }
    ],
    "activeCapperWeights": 6,
    "settledLast24h": [
-    {
-     "label": "Be\u015fikta\u015f JK not to win + Tampa Bay wins by over 3.5 points",
-     "kind": "combo",
-     "sport": "NFL/Soccer",
-     "entry": 0.235,
-     "result": "loss",
-     "pnl": -3.51,
-     "double": true
-    },
-    {
-     "label": "Getafe CF not to win + Under 2.5",
-     "kind": "combo",
-     "sport": "Soccer",
-     "entry": 0.3822,
-     "result": "win",
-     "pnl": 4.15,
-     "double": false
-    },
     {
      "label": "Tampa Bay wins by over 3.5 points + Over 217.5",
      "kind": "combo",
@@ -525,6 +507,24 @@
      "entry": 0.162,
      "result": "loss",
      "pnl": -2.14,
+     "double": false
+    },
+    {
+     "label": "Sangal + Stars",
+     "kind": "combo",
+     "sport": "Esports/NHL",
+     "entry": 0.372,
+     "result": "loss",
+     "pnl": -2.03,
+     "double": false
+    },
+    {
+     "label": "Sangal + Georgii Kravchenko",
+     "kind": "combo",
+     "sport": "Esports/Tennis",
+     "entry": 0.354,
+     "result": "loss",
+     "pnl": -2.03,
      "double": false
     }
    ]
@@ -924,7 +924,7 @@
   }
  ],
  "leader": "Polymarket Scanner",
- "gap": 9.18,
+ "gap": 5.12,
  "cashoutHelper": {
   "rule": "lock-profit: one leg won, combo >= 1.5x cost, last leg down 8c to <= 60c",
   "sold": 5,
