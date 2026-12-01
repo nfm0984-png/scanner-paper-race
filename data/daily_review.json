@@ -1,6 +1,6 @@
 {
- "generatedAt": "Mon Nov 30 \u00b7 5:42 PM PT",
- "ts": 1796089357,
+ "generatedAt": "Mon Nov 30 \u00b7 6:23 PM PT",
+ "ts": 1796091791,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -166,18 +166,18 @@
   "poly": {
    "name": "Polymarket Scanner",
    "mode": "full",
-   "equity": 99.53,
+   "equity": 97.34,
    "cash": 64.02,
-   "change": -0.47,
+   "change": -2.66,
    "record": {
-    "n": 37,
+    "n": 38,
     "w": 14,
-    "l": 23,
+    "l": 24,
     "p": 0,
     "co": 5,
-    "staked": 87.7,
-    "pnl": -0.47,
-    "roi": -0.5
+    "staked": 89.89,
+    "pnl": -2.66,
+    "roi": -3.0
    },
    "singles": {
     "n": 0,
@@ -190,45 +190,45 @@
     "roi": null
    },
    "combos": {
-    "n": 37,
+    "n": 38,
     "w": 14,
-    "l": 23,
+    "l": 24,
     "p": 0,
     "co": 5,
-    "staked": 87.7,
-    "pnl": -0.47,
-    "roi": -0.5
+    "staked": 89.89,
+    "pnl": -2.66,
+    "roi": -3.0
    },
-   "open": 15,
+   "open": 14,
    "today": {
-    "n": 17,
+    "n": 18,
     "w": 5,
-    "l": 12,
+    "l": 13,
     "p": 0,
     "co": 2,
-    "staked": 40.48,
-    "pnl": -13.39,
-    "roi": -33.1
+    "staked": 42.67,
+    "pnl": -15.58,
+    "roi": -36.5
    },
    "last24h": {
-    "n": 31,
-    "w": 12,
-    "l": 19,
+    "n": 28,
+    "w": 11,
+    "l": 17,
     "p": 0,
     "co": 5,
-    "staked": 72.7,
-    "pnl": -5.03,
-    "roi": -6.9
+    "staked": 64.78,
+    "pnl": -4.05,
+    "roi": -6.3
    },
    "last7rec": {
-    "n": 37,
+    "n": 38,
     "w": 14,
-    "l": 23,
+    "l": 24,
     "p": 0,
     "co": 5,
-    "staked": 87.7,
-    "pnl": -0.47,
-    "roi": -0.5
+    "staked": 89.89,
+    "pnl": -2.66,
+    "roi": -3.0
    },
    "last7": [
     {
@@ -298,20 +298,20 @@
      "date": "2026-11-29"
     },
     {
-     "n": 17,
+     "n": 18,
      "w": 5,
-     "l": 12,
+     "l": 13,
      "p": 0,
      "co": 2,
-     "staked": 40.48,
-     "pnl": -13.39,
-     "roi": -33.1,
+     "staked": 42.67,
+     "pnl": -15.58,
+     "roi": -36.5,
      "date": "2026-11-30"
     }
    ],
    "streak": {
-    "result": "W",
-    "n": 2
+    "result": "L",
+    "n": 1
    },
    "byDouble": {},
    "bySport": {},
@@ -327,6 +327,15 @@
      "active": true
     },
     {
+     "feature": "band:40\u201354\u00a2",
+     "n": 86,
+     "w": 50,
+     "l": 36,
+     "meanRoi": 0.182,
+     "weight": 1.074,
+     "active": true
+    },
+    {
      "feature": "double:yes",
      "n": 64,
      "w": 43,
@@ -336,30 +345,21 @@
      "active": true
     },
     {
-     "feature": "band:40\u201354\u00a2",
-     "n": 83,
-     "w": 48,
-     "l": 35,
-     "meanRoi": 0.172,
-     "weight": 1.069,
+     "feature": "sport:NBA",
+     "n": 33,
+     "w": 22,
+     "l": 11,
+     "meanRoi": 0.224,
+     "weight": 1.07,
      "active": true
     },
     {
      "feature": "double:no",
-     "n": 82,
-     "w": 50,
-     "l": 32,
-     "meanRoi": 0.149,
-     "weight": 1.06,
-     "active": true
-    },
-    {
-     "feature": "sport:NBA",
-     "n": 30,
-     "w": 20,
-     "l": 10,
-     "meanRoi": 0.2,
-     "weight": 1.06,
+     "n": 85,
+     "w": 52,
+     "l": 33,
+     "meanRoi": 0.16,
+     "weight": 1.065,
      "active": true
     },
     {
@@ -392,15 +392,6 @@
    ],
    "activeCapperWeights": 5,
    "settledLast24h": [
-    {
-     "label": "Golden State wins by over 4.5 points + New York wins by over 6.5 points",
-     "kind": "combo",
-     "sport": "NBA",
-     "entry": 0.2116,
-     "result": "loss",
-     "pnl": -2.11,
-     "double": false
-    },
     {
      "label": "Under 2.5 + Golden State wins by over 4.5 points",
      "kind": "combo",
@@ -526,24 +517,33 @@
      "result": "loss",
      "pnl": -2.18,
      "double": false
+    },
+    {
+     "label": "Spurs + Wizards",
+     "kind": "combo",
+     "sport": "NBA",
+     "entry": 0.3198,
+     "result": "loss",
+     "pnl": -2.19,
+     "double": false
     }
    ]
   },
   "optimal": {
    "name": "Optimal (test lane)",
    "mode": "test-lane",
-   "equity": 86.24,
-   "cash": 67.36,
-   "change": -13.76,
+   "equity": 91.57,
+   "cash": 74.69,
+   "change": -8.43,
    "record": {
-    "n": 6,
-    "w": 0,
+    "n": 7,
+    "w": 1,
     "l": 6,
     "p": 0,
     "co": 0,
-    "staked": 13.76,
-    "pnl": -13.76,
-    "roi": -100.0
+    "staked": 15.76,
+    "pnl": -8.43,
+    "roi": -53.5
    },
    "singles": {
     "n": 0,
@@ -556,45 +556,45 @@
     "roi": null
    },
    "combos": {
-    "n": 6,
-    "w": 0,
+    "n": 7,
+    "w": 1,
     "l": 6,
     "p": 0,
     "co": 0,
-    "staked": 13.76,
-    "pnl": -13.76,
-    "roi": -100.0
+    "staked": 15.76,
+    "pnl": -8.43,
+    "roi": -53.5
    },
-   "open": 9,
+   "open": 8,
    "today": {
-    "n": 6,
-    "w": 0,
+    "n": 7,
+    "w": 1,
     "l": 6,
     "p": 0,
     "co": 0,
-    "staked": 13.76,
-    "pnl": -13.76,
-    "roi": -100.0
+    "staked": 15.76,
+    "pnl": -8.43,
+    "roi": -53.5
    },
    "last24h": {
-    "n": 6,
-    "w": 0,
+    "n": 7,
+    "w": 1,
     "l": 6,
     "p": 0,
     "co": 0,
-    "staked": 13.76,
-    "pnl": -13.76,
-    "roi": -100.0
+    "staked": 15.76,
+    "pnl": -8.43,
+    "roi": -53.5
    },
    "last7rec": {
-    "n": 6,
-    "w": 0,
+    "n": 7,
+    "w": 1,
     "l": 6,
     "p": 0,
     "co": 0,
-    "staked": 13.76,
-    "pnl": -13.76,
-    "roi": -100.0
+    "staked": 15.76,
+    "pnl": -8.43,
+    "roi": -53.5
    },
    "last7": [
     {
@@ -664,25 +664,35 @@
      "date": "2026-11-29"
     },
     {
-     "n": 6,
-     "w": 0,
+     "n": 7,
+     "w": 1,
      "l": 6,
      "p": 0,
      "co": 0,
-     "staked": 13.76,
-     "pnl": -13.76,
-     "roi": -100.0,
+     "staked": 15.76,
+     "pnl": -8.43,
+     "roi": -53.5,
      "date": "2026-11-30"
     }
    ],
    "streak": {
-    "result": "L",
-    "n": 6
+    "result": "W",
+    "n": 1
    },
    "byDouble": {},
    "bySport": {},
    "byBand": {},
-   "learnedNonCapper": [],
+   "learnedNonCapper": [
+    {
+     "feature": "double:no",
+     "n": 10,
+     "w": 6,
+     "l": 4,
+     "meanRoi": 0.25,
+     "weight": 1.042,
+     "active": true
+    }
+   ],
    "activeCapperWeights": 0,
    "settledLast24h": [
     {
@@ -737,6 +747,15 @@
      "entry": 0.329,
      "result": "loss",
      "pnl": -2.0,
+     "double": false
+    },
+    {
+     "label": "Casa Pia +1.5 + Over 216.5",
+     "kind": "combo",
+     "sport": "NBA/Soccer",
+     "entry": 0.2728,
+     "result": "win",
+     "pnl": 5.33,
      "double": false
     }
    ]
@@ -833,7 +852,7 @@
   }
  ],
  "leader": "Kalshi Scanner",
- "gap": 0.47,
+ "gap": 2.66,
  "cashoutHelper": {
   "rule": "lock-profit: one leg won, combo >= 1.5x cost, last leg down 8c to <= 60c",
   "sold": 5,
