@@ -1,6 +1,6 @@
 {
- "generatedAt": "Tue Dec 1 \u00b7 8:30 AM PT",
- "ts": 1796142659,
+ "generatedAt": "Tue Dec 1 \u00b7 9:10 AM PT",
+ "ts": 1796145040,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -2277,20 +2277,20 @@
   "precision": {
    "name": "Precision Scanner",
    "all": {
-    "n": 9,
+    "n": 10,
     "w": 3,
     "l": 4,
-    "pending": 2,
+    "pending": 3,
     "pnl": 1.02,
     "staked": 7.0,
     "roi": 14.6,
     "verdict": "working"
    },
    "today": {
-    "n": 3,
+    "n": 4,
     "w": 0,
     "l": 1,
-    "pending": 2,
+    "pending": 3,
     "pnl": -1.0,
     "staked": 1.0,
     "roi": -100.0,
@@ -2307,16 +2307,38 @@
     "verdict": "working"
    },
    "week": {
-    "n": 9,
+    "n": 10,
     "w": 3,
     "l": 4,
-    "pending": 2,
+    "pending": 3,
     "pnl": 1.02,
     "staked": 7.0,
     "roi": 14.6,
     "verdict": "working"
    },
    "byTab": [
+    {
+     "n": 5,
+     "w": 1,
+     "l": 2,
+     "pending": 2,
+     "pnl": -1.39,
+     "staked": 3.0,
+     "roi": -46.2,
+     "verdict": "thin",
+     "label": "Whale soccer"
+    },
+    {
+     "n": 5,
+     "w": 1,
+     "l": 2,
+     "pending": 2,
+     "pnl": -1.39,
+     "staked": 3.0,
+     "roi": -46.2,
+     "verdict": "thin",
+     "label": "Soccer"
+    },
     {
      "n": 4,
      "w": 2,
@@ -2327,28 +2349,6 @@
      "roi": 60.2,
      "verdict": "thin",
      "label": "Whale underdogs <40\u00a2"
-    },
-    {
-     "n": 4,
-     "w": 1,
-     "l": 2,
-     "pending": 1,
-     "pnl": -1.39,
-     "staked": 3.0,
-     "roi": -46.2,
-     "verdict": "thin",
-     "label": "Whale soccer"
-    },
-    {
-     "n": 4,
-     "w": 1,
-     "l": 2,
-     "pending": 1,
-     "pnl": -1.39,
-     "staked": 3.0,
-     "roi": -46.2,
-     "verdict": "thin",
-     "label": "Soccer"
     },
     {
      "n": 1,
@@ -2364,10 +2364,10 @@
    ],
    "bySport": [
     {
-     "n": 4,
+     "n": 5,
      "w": 1,
      "l": 2,
-     "pending": 1,
+     "pending": 2,
      "pnl": -1.39,
      "staked": 3.0,
      "roi": -46.2,
@@ -2440,26 +2440,26 @@
      "staked": 1.0,
      "roi": -100.0,
      "verdict": "thin",
-     "label": "70\u201379\u00a2"
+     "label": "40\u201354\u00a2"
     },
     {
-     "n": 1,
+     "n": 2,
      "w": 0,
      "l": 1,
-     "pending": 0,
+     "pending": 1,
      "pnl": -1.0,
      "staked": 1.0,
      "roi": -100.0,
      "verdict": "thin",
-     "label": "40\u201354\u00a2"
+     "label": "70\u201379\u00a2"
     }
    ],
    "byAgree": [
     {
-     "n": 8,
+     "n": 9,
      "w": 3,
      "l": 3,
-     "pending": 2,
+     "pending": 3,
      "pnl": 2.02,
      "staked": 6.0,
      "roi": 33.7,
@@ -2480,10 +2480,10 @@
    ],
    "byKind": [
     {
-     "n": 9,
+     "n": 10,
      "w": 3,
      "l": 4,
-     "pending": 2,
+     "pending": 3,
      "pnl": 1.02,
      "staked": 7.0,
      "roi": 14.6,
@@ -2559,10 +2559,10 @@
      "date": "2026-11-30"
     },
     {
-     "n": 3,
+     "n": 4,
      "w": 0,
      "l": 1,
-     "pending": 2,
+     "pending": 3,
      "pnl": -1.0,
      "staked": 1.0,
      "roi": -100.0,
@@ -2576,10 +2576,10 @@
    },
    "working": [
     {
-     "n": 9,
+     "n": 10,
      "w": 3,
      "l": 4,
-     "pending": 2,
+     "pending": 3,
      "pnl": 1.02,
      "staked": 7.0,
      "roi": 14.6,
@@ -2589,10 +2589,10 @@
    ],
    "notWorking": [],
    "counts": {
-    "raw": 9,
-    "unique": 9,
+    "raw": 10,
+    "unique": 10,
     "graded": 7,
-    "pending": 2
+    "pending": 3
    },
    "unit": "Flat $1 at the first-shown Kalshi price",
    "official": {
