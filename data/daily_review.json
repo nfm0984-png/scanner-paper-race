@@ -1,6 +1,6 @@
 {
- "generatedAt": "Wed Dec 2 \u00b7 12:25 AM PT",
- "ts": 1796199932,
+ "generatedAt": "Wed Dec 2 \u00b7 1:17 AM PT",
+ "ts": 1796203075,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -239,14 +239,14 @@
     "roi": -100.0
    },
    "last24h": {
-    "n": 16,
-    "w": 5,
+    "n": 15,
+    "w": 4,
     "l": 11,
     "p": 0,
     "co": 1,
-    "staked": 38.54,
-    "pnl": -0.67,
-    "roi": -1.7
+    "staked": 36.36,
+    "pnl": -9.01,
+    "roi": -24.8
    },
    "last7rec": {
     "n": 66,
