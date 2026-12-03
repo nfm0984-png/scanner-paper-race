@@ -1,6 +1,6 @@
 {
- "generatedAt": "Thu Dec 3 \u00b7 7:30 AM PT",
- "ts": 1796311834,
+ "generatedAt": "Thu Dec 3 \u00b7 8:13 AM PT",
+ "ts": 1796314403,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -221,14 +221,14 @@
     "roi": 69.6
    },
    "last24h": {
-    "n": 26,
-    "w": 8,
+    "n": 25,
+    "w": 7,
     "l": 18,
     "p": 0,
     "co": 0,
-    "staked": 68.53,
-    "pnl": 3.57,
-    "roi": 5.2
+    "staked": 66.5,
+    "pnl": -4.29,
+    "roi": -6.5
    },
    "last7rec": {
     "n": 92,
@@ -847,20 +847,20 @@
   "kalshi": {
    "name": "Kalshi Scanner",
    "all": {
-    "n": 347,
+    "n": 348,
     "w": 172,
     "l": 163,
-    "pending": 12,
+    "pending": 13,
     "pnl": -25.76,
     "staked": 333.0,
     "roi": -7.7,
     "verdict": "not-working"
    },
    "today": {
-    "n": 5,
+    "n": 6,
     "w": 0,
     "l": 0,
-    "pending": 5,
+    "pending": 6,
     "pnl": null,
     "staked": 0.0,
     "roi": null,
@@ -877,10 +877,10 @@
     "verdict": "not-working"
    },
    "week": {
-    "n": 71,
+    "n": 72,
     "w": 37,
     "l": 28,
-    "pending": 6,
+    "pending": 7,
     "pnl": -12.46,
     "staked": 63.0,
     "roi": -19.8,
@@ -888,10 +888,10 @@
    },
    "byTab": [
     {
-     "n": 347,
+     "n": 348,
      "w": 172,
      "l": 163,
-     "pending": 12,
+     "pending": 13,
      "pnl": -25.76,
      "staked": 333.0,
      "roi": -7.7,
@@ -956,10 +956,10 @@
      "label": "NFL"
     },
     {
-     "n": 45,
+     "n": 46,
      "w": 31,
      "l": 13,
-     "pending": 1,
+     "pending": 2,
      "pnl": -3.14,
      "staked": 44.0,
      "roi": -7.1,
@@ -1035,10 +1035,10 @@
      "label": "40\u201354\u00a2"
     },
     {
-     "n": 51,
+     "n": 52,
      "w": 27,
      "l": 23,
-     "pending": 1,
+     "pending": 2,
      "pnl": -6.99,
      "staked": 50.0,
      "roi": -14.0,
@@ -1081,10 +1081,10 @@
    ],
    "byAgree": [
     {
-     "n": 328,
+     "n": 329,
      "w": 161,
      "l": 155,
-     "pending": 12,
+     "pending": 13,
      "pnl": -27.61,
      "staked": 314.0,
      "roi": -8.8,
@@ -1127,10 +1127,10 @@
    ],
    "byKind": [
     {
-     "n": 305,
+     "n": 306,
      "w": 154,
      "l": 140,
-     "pending": 11,
+     "pending": 12,
      "pnl": -37.02,
      "staked": 292.0,
      "roi": -12.7,
@@ -1217,10 +1217,10 @@
      "date": "2026-12-02"
     },
     {
-     "n": 5,
+     "n": 6,
      "w": 0,
      "l": 0,
-     "pending": 5,
+     "pending": 6,
      "pnl": null,
      "staked": 0.0,
      "roi": null,
@@ -1280,10 +1280,10 @@
    ],
    "notWorking": [
     {
-     "n": 305,
+     "n": 306,
      "w": 154,
      "l": 140,
-     "pending": 11,
+     "pending": 12,
      "pnl": -37.02,
      "staked": 292.0,
      "roi": -12.7,
@@ -1324,10 +1324,10 @@
      "label": "40\u201354\u00a2"
     },
     {
-     "n": 51,
+     "n": 52,
      "w": 27,
      "l": 23,
-     "pending": 1,
+     "pending": 2,
      "pnl": -6.99,
      "staked": 50.0,
      "roi": -14.0,
@@ -1369,60 +1369,61 @@
     }
    ],
    "counts": {
-    "raw": 372,
-    "unique": 347,
+    "raw": 373,
+    "unique": 348,
     "graded": 335,
-    "pending": 12
+    "pending": 13
    },
    "unit": "Flat $1 at the first-shown Kalshi price",
    "official": {
     "today": null,
-    "yesterday": null,
+    "yesterday": {
+     "date": "2026-12-02",
+     "label": "Wed Dec 2, 2026 PT",
+     "w": 8,
+     "l": 12,
+     "pending": 0,
+     "n": 20,
+     "pnl": -7.79,
+     "pnl1": -7.79,
+     "roi": -39.0
+    },
     "week": {
      "from": "2026-11-27",
-     "to": "2026-12-01",
-     "days": 5,
-     "w": 29,
-     "l": 16,
+     "to": "2026-12-02",
+     "days": 6,
+     "w": 37,
+     "l": 28,
      "pending": 1,
-     "n": 46,
-     "pnl": -4.71,
-     "pnl1": -4.71,
-     "roi": -10.5
+     "n": 66,
+     "pnl": -12.5,
+     "pnl1": -12.5,
+     "roi": -19.2
     },
     "all": {
-     "from": "2026-11-25",
-     "to": "2026-12-01",
+     "from": "2026-11-26",
+     "to": "2026-12-02",
      "days": 7,
-     "w": 52,
-     "l": 44,
+     "w": 41,
+     "l": 31,
      "pending": 1,
-     "n": 97,
-     "pnl": -17.99,
-     "pnl1": -17.99,
-     "roi": -18.7
+     "n": 73,
+     "pnl": -12.04,
+     "pnl1": -12.04,
+     "roi": -16.7
     },
     "latest": {
-     "date": "2026-12-01",
-     "label": "Tue Dec 1, 2026 PT",
+     "date": "2026-12-02",
+     "label": "Wed Dec 2, 2026 PT",
      "w": 8,
-     "l": 1,
-     "pending": 1,
-     "n": 10,
-     "pnl": 1.97,
-     "pnl1": 1.97,
-     "roi": 21.9
+     "l": 12,
+     "pending": 0,
+     "n": 20,
+     "pnl": -7.79,
+     "pnl1": -7.79,
+     "roi": -39.0
     },
     "history": [
-     {
-      "date": "2026-11-25",
-      "label": "Wed Nov 25, 2026 PT",
-      "w": 19,
-      "l": 25,
-      "pending": 0,
-      "pnl": -13.74,
-      "n": 44
-     },
      {
       "date": "2026-11-26",
       "label": "Thu Nov 26, 2026 PT",
@@ -1476,9 +1477,18 @@
       "pending": 1,
       "pnl": 1.97,
       "n": 10
+     },
+     {
+      "date": "2026-12-02",
+      "label": "Wed Dec 2, 2026 PT",
+      "w": 8,
+      "l": 12,
+      "pending": 0,
+      "pnl": -7.79,
+      "n": 20
      }
     ],
-    "updatedAt": "Wed Dec 2 \u00b7 7:49 AM PT",
+    "updatedAt": "Thu Dec 3 \u00b7 8:03 AM PT",
     "pnlNote": "Flat $1 at the first shown price \u00b7 unique contracts only",
     "mult": 1
    }
@@ -2049,52 +2059,53 @@
    "unit": "Flat $1 at the first-shown Kalshi price",
    "official": {
     "today": null,
-    "yesterday": null,
+    "yesterday": {
+     "date": "2026-12-02",
+     "label": "Wed Dec 2, 2026 PT",
+     "w": 15,
+     "l": 4,
+     "pending": 1,
+     "n": 20,
+     "pnl": 465.55,
+     "pnl1": 4.66,
+     "roi": 24.5
+    },
     "week": {
      "from": "2026-11-27",
-     "to": "2026-12-01",
-     "days": 5,
-     "w": 72,
-     "l": 27,
+     "to": "2026-12-02",
+     "days": 6,
+     "w": 87,
+     "l": 32,
      "pending": 1,
-     "n": 100,
-     "pnl": 62.75,
-     "pnl1": 0.63,
-     "roi": 0.6
+     "n": 120,
+     "pnl": 428.3,
+     "pnl1": 4.28,
+     "roi": 3.6
     },
     "all": {
-     "from": "2026-11-25",
-     "to": "2026-12-01",
+     "from": "2026-11-26",
+     "to": "2026-12-02",
      "days": 7,
      "w": 94,
-     "l": 38,
+     "l": 39,
      "pending": 1,
-     "n": 133,
-     "pnl": 690.56,
-     "pnl1": 6.91,
-     "roi": 5.2
+     "n": 134,
+     "pnl": 435.02,
+     "pnl1": 4.35,
+     "roi": 3.3
     },
     "latest": {
-     "date": "2026-12-01",
-     "label": "Tue Dec 1, 2026 PT",
-     "w": 13,
-     "l": 3,
+     "date": "2026-12-02",
+     "label": "Wed Dec 2, 2026 PT",
+     "w": 15,
+     "l": 4,
      "pending": 1,
-     "n": 17,
-     "pnl": 108.81,
-     "pnl1": 1.09,
-     "roi": 6.8
+     "n": 20,
+     "pnl": 465.55,
+     "pnl1": 4.66,
+     "roi": 24.5
     },
     "history": [
-     {
-      "date": "2026-11-25",
-      "label": "Wed Nov 25, 2026 PT",
-      "w": 15,
-      "l": 4,
-      "pending": 0,
-      "pnl": 621.09,
-      "n": 19
-     },
      {
       "date": "2026-11-26",
       "label": "Thu Nov 26, 2026 PT",
@@ -2144,14 +2155,23 @@
       "date": "2026-12-01",
       "label": "Tue Dec 1, 2026 PT",
       "w": 13,
-      "l": 3,
-      "pending": 1,
-      "pnl": 108.81,
+      "l": 4,
+      "pending": 0,
+      "pnl": 8.81,
       "n": 17
+     },
+     {
+      "date": "2026-12-02",
+      "label": "Wed Dec 2, 2026 PT",
+      "w": 15,
+      "l": 4,
+      "pending": 1,
+      "pnl": 465.55,
+      "n": 20
      }
     ],
-    "updatedAt": "Wed Dec 2 \u00b7 7:44 AM PT",
-    "pnlNote": "Flat $100 at the Kalshi price (not whale size) \u00b7 unique contracts only \u00b7 1 unpriced excluded from $ \u00b7 1 priced-out line dropped",
+    "updatedAt": "Thu Dec 3 \u00b7 7:59 AM PT",
+    "pnlNote": "Flat $100 at the Kalshi price (not whale size) \u00b7 unique contracts only \u00b7 1 unpriced excluded from $",
     "mult": 100
    }
   },
