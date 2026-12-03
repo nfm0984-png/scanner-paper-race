@@ -2,7 +2,7 @@
 
 **Paper money only.** A $100 vs $100 vs $100 race that copies picks from two scanners, plus one experimental lane:
 
-- **Kalshi side:** every new pre-game pick on the [Kalshi Scanner](https://nfm0984-png.github.io/kalshi-scanner/).
+- **Kalshi side:** historical paper lane from the retired Kalshi Scanner (no live site; existing positions still grade).
 - **Polymarket side:** every new pre-game pick on the Polymarket Scanner.
 - **Optimal (test lane):** Golden/Ranked Polymarket picks that have a live Kalshi price, plus native Kalshi $1,000+ picks. Futures and flipped-whale books (when detectable) are dropped; soccer is soft-boosted and NBA soft-penalized; regine and falcon999 are demoted in this lane only. Funds its Best 3 two-leg, two-game 35–90¢ combos at $2–$5. Does not change the two scanner lanes.
 

@@ -275,12 +275,12 @@
     const rows = Pub.roiBoard || [];
     if (!rows.length) return "";
     const col = { "Kalshi Scanner": "#7C3AED", "Polymarket Scanner": "#2563EB", "Precision Scanner": "#10B981" };
-    const url = { "Kalshi Scanner": "https://nfm0984-png.github.io/kalshi-scanner/", "Polymarket Scanner": "https://nfm0984-png.github.io/whale-scanner-kexg2auz/", "Precision Scanner": "https://nfm0984-png.github.io/precision-scanner/" };
+    const url = { "Polymarket Scanner": "https://nfm0984-png.github.io/whale-scanner-kexg2auz/", "Precision Scanner": "https://nfm0984-png.github.io/precision-scanner/" };
     return `<div class="precise-board"><div class="pb-head"><div><div class="pb-kicker">Which scanner is most precise?</div><div class="pb-title">${Pub.mostPrecise ? esc(Pub.mostPrecise) + " leads on ROI per pick" : "Not enough graded picks yet"}</div></div><div class="pb-unit">flat $1 · every published pick</div></div>
-      <div class="pb-tiles">${rows.map((r) => `<a class="pb-tile${r.name === Pub.mostPrecise ? " lead" : ""}" href="${url[r.name] || "#"}" target="_blank" rel="noopener" style="--c:${col[r.name] || "#64748B"}">
+      <div class="pb-tiles">${rows.map((r) => { const href = url[r.name]; const tag = href ? "a" : "div"; const link = href ? ` href="${href}" target="_blank" rel="noopener"` : ""; return `<${tag} class="pb-tile${r.name === Pub.mostPrecise ? " lead" : ""}"${link} style="--c:${col[r.name] || "#64748B"}">
         <div class="pb-name">${esc(r.name.replace(" Scanner", ""))}${r.name === Pub.mostPrecise ? " 🎯" : ""}</div>
         <div class="pb-roi ${r.roi == null ? "" : r.roi >= 0 ? "pos" : "neg"}">${r.roi == null ? "—" : (r.roi > 0 ? "+" : "") + r.roi + "%"}</div>
-        <div class="pb-sub">${r.w || 0}–${r.l || 0} · ${r.graded || 0} graded · ${r.pnl == null ? "$0.00" : signed(r.pnl)}</div></a>`).join("")}</div>
+        <div class="pb-sub">${r.w || 0}–${r.l || 0} · ${r.graded || 0} graded · ${r.pnl == null ? "$0.00" : signed(r.pnl)}</div></${tag}>`; }).join("")}</div>
       <p class="pb-note">ROI per graded pick at a flat $1 is the fair comparison — Precision started Nov 30 2026, so its totals are small until it has 10+ graded picks.</p></div>`;
   }
   function scoreboardBlock() {
