@@ -1,6 +1,6 @@
 {
- "generatedAt": "Thu Dec 3 \u00b7 4:53 AM PT",
- "ts": 1796302397,
+ "generatedAt": "Thu Dec 3 \u00b7 5:43 AM PT",
+ "ts": 1796305431,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -176,18 +176,18 @@
   "poly": {
    "name": "Polymarket Scanner",
    "mode": "full",
-   "equity": 100.77,
-   "cash": 87.16,
-   "change": 0.77,
+   "equity": 105.75,
+   "cash": 94.4,
+   "change": 5.75,
    "record": {
-    "n": 90,
-    "w": 29,
+    "n": 91,
+    "w": 30,
     "l": 61,
     "p": 0,
     "co": 6,
-    "staked": 221.65,
-    "pnl": 0.77,
-    "roi": 0.3
+    "staked": 223.91,
+    "pnl": 5.75,
+    "roi": 2.6
    },
    "singles": {
     "n": 0,
@@ -200,45 +200,45 @@
     "roi": null
    },
    "combos": {
-    "n": 90,
-    "w": 29,
+    "n": 91,
+    "w": 30,
     "l": 61,
     "p": 0,
     "co": 6,
-    "staked": 221.65,
-    "pnl": 0.77,
-    "roi": 0.3
+    "staked": 223.91,
+    "pnl": 5.75,
+    "roi": 2.6
    },
-   "open": 6,
+   "open": 5,
    "today": {
-    "n": 0,
-    "w": 0,
+    "n": 1,
+    "w": 1,
     "l": 0,
     "p": 0,
     "co": 0,
-    "staked": 0,
-    "pnl": 0,
-    "roi": null
+    "staked": 2.26,
+    "pnl": 4.98,
+    "roi": 220.4
    },
    "last24h": {
-    "n": 24,
-    "w": 7,
+    "n": 25,
+    "w": 8,
     "l": 17,
     "p": 0,
     "co": 0,
-    "staked": 64.26,
-    "pnl": 0.6,
-    "roi": 0.9
+    "staked": 66.52,
+    "pnl": 5.58,
+    "roi": 8.4
    },
    "last7rec": {
-    "n": 90,
-    "w": 29,
+    "n": 91,
+    "w": 30,
     "l": 61,
     "p": 0,
     "co": 6,
-    "staked": 221.65,
-    "pnl": 0.77,
-    "roi": 0.3
+    "staked": 223.91,
+    "pnl": 5.75,
+    "roi": 2.6
    },
    "last7": [
     {
@@ -308,20 +308,20 @@
      "date": "2026-12-02"
     },
     {
-     "n": 0,
-     "w": 0,
+     "n": 1,
+     "w": 1,
      "l": 0,
      "p": 0,
      "co": 0,
-     "staked": 0,
-     "pnl": 0,
-     "roi": null,
+     "staked": 2.26,
+     "pnl": 4.98,
+     "roi": 220.4,
      "date": "2026-12-03"
     }
    ],
    "streak": {
     "result": "W",
-    "n": 2
+    "n": 3
    },
    "byDouble": {},
    "bySport": {},
@@ -356,11 +356,11 @@
     },
     {
      "feature": "double:yes",
-     "n": 96,
-     "w": 59,
+     "n": 97,
+     "w": 60,
      "l": 37,
-     "meanRoi": 0.102,
-     "weight": 1.042,
+     "meanRoi": 0.103,
+     "weight": 1.043,
      "active": true
     },
     {
@@ -392,25 +392,16 @@
     },
     {
      "feature": "sport:Esports",
-     "n": 33,
-     "w": 19,
+     "n": 34,
+     "w": 20,
      "l": 14,
-     "meanRoi": 0.083,
-     "weight": 1.026,
+     "meanRoi": 0.088,
+     "weight": 1.028,
      "active": true
     }
    ],
    "activeCapperWeights": 9,
    "settledLast24h": [
-    {
-     "label": "Over 2.5 + Over 2.5",
-     "kind": "combo",
-     "sport": "Soccer",
-     "entry": 0.3192,
-     "result": "loss",
-     "pnl": -2.56,
-     "double": false
-    },
     {
      "label": "Grizzlies + NO DRAW",
      "kind": "combo",
@@ -508,6 +499,15 @@
      "entry": 0.416,
      "result": "loss",
      "pnl": -2.94,
+     "double": false
+    },
+    {
+     "label": "GamerLegion + Legacy",
+     "kind": "combo",
+     "sport": "Esports",
+     "entry": 0.312,
+     "result": "win",
+     "pnl": 4.98,
      "double": false
     },
     {
@@ -824,8 +824,8 @@
    }
   }
  ],
- "leader": "Kalshi Scanner",
- "gap": 1.4,
+ "leader": "Polymarket Scanner",
+ "gap": 3.58,
  "cashoutHelper": {
   "rule": "lock-profit: one leg won, combo >= 1.5x cost, last leg down 8c to <= 60c",
   "sold": 6,
