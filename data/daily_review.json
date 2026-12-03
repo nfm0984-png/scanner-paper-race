@@ -1,6 +1,6 @@
 {
- "generatedAt": "Wed Dec 2 \u00b7 6:19 PM PT",
- "ts": 1796264399,
+ "generatedAt": "Wed Dec 2 \u00b7 7:21 PM PT",
+ "ts": 1796268092,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -194,18 +194,18 @@
   "poly": {
    "name": "Polymarket Scanner",
    "mode": "full",
-   "equity": 112.76,
-   "cash": 63.3,
-   "change": 12.76,
+   "equity": 104.1,
+   "cash": 75.55,
+   "change": 4.1,
    "record": {
-    "n": 74,
-    "w": 25,
-    "l": 49,
+    "n": 83,
+    "w": 27,
+    "l": 56,
     "p": 0,
     "co": 6,
-    "staked": 177.93,
-    "pnl": 12.76,
-    "roi": 7.2
+    "staked": 201.08,
+    "pnl": 4.1,
+    "roi": 2.0
    },
    "singles": {
     "n": 0,
@@ -218,45 +218,45 @@
     "roi": null
    },
    "combos": {
-    "n": 74,
-    "w": 25,
-    "l": 49,
+    "n": 83,
+    "w": 27,
+    "l": 56,
     "p": 0,
     "co": 6,
-    "staked": 177.93,
-    "pnl": 12.76,
-    "roi": 7.2
+    "staked": 201.08,
+    "pnl": 4.1,
+    "roi": 2.0
    },
-   "open": 18,
+   "open": 10,
    "today": {
-    "n": 10,
-    "w": 3,
-    "l": 7,
+    "n": 19,
+    "w": 5,
+    "l": 14,
     "p": 0,
     "co": 0,
-    "staked": 25.2,
-    "pnl": 7.93,
-    "roi": 31.5
+    "staked": 48.35,
+    "pnl": -0.73,
+    "roi": -1.5
    },
    "last24h": {
-    "n": 18,
-    "w": 6,
-    "l": 12,
+    "n": 27,
+    "w": 8,
+    "l": 19,
     "p": 0,
     "co": 0,
-    "staked": 45.07,
-    "pnl": 11.28,
-    "roi": 25.0
+    "staked": 68.22,
+    "pnl": 2.62,
+    "roi": 3.8
    },
    "last7rec": {
-    "n": 74,
-    "w": 25,
-    "l": 49,
+    "n": 83,
+    "w": 27,
+    "l": 56,
     "p": 0,
     "co": 6,
-    "staked": 177.93,
-    "pnl": 12.76,
-    "roi": 7.2
+    "staked": 201.08,
+    "pnl": 4.1,
+    "roi": 2.0
    },
    "last7": [
     {
@@ -326,20 +326,20 @@
      "date": "2026-12-01"
     },
     {
-     "n": 10,
-     "w": 3,
-     "l": 7,
+     "n": 19,
+     "w": 5,
+     "l": 14,
      "p": 0,
      "co": 0,
-     "staked": 25.2,
-     "pnl": 7.93,
-     "roi": 31.5,
+     "staked": 48.35,
+     "pnl": -0.73,
+     "roi": -1.5,
      "date": "2026-12-02"
     }
    ],
    "streak": {
     "result": "W",
-    "n": 2
+    "n": 1
    },
    "byDouble": {},
    "bySport": {},
@@ -347,11 +347,11 @@
    "learnedNonCapper": [
     {
      "feature": "sport:Soccer",
-     "n": 80,
-     "w": 55,
-     "l": 25,
-     "meanRoi": 0.289,
-     "weight": 1.116,
+     "n": 84,
+     "w": 57,
+     "l": 27,
+     "meanRoi": 0.271,
+     "weight": 1.11,
      "active": true
     },
     {
@@ -365,29 +365,20 @@
     },
     {
      "feature": "band:40\u201354\u00a2",
-     "n": 111,
-     "w": 64,
-     "l": 47,
-     "meanRoi": 0.185,
-     "weight": 1.078,
+     "n": 121,
+     "w": 67,
+     "l": 54,
+     "meanRoi": 0.135,
+     "weight": 1.058,
      "active": true
     },
     {
      "feature": "double:yes",
-     "n": 84,
-     "w": 53,
-     "l": 31,
-     "meanRoi": 0.15,
-     "weight": 1.061,
-     "active": true
-    },
-    {
-     "feature": "double:no",
-     "n": 125,
-     "w": 73,
-     "l": 52,
-     "meanRoi": 0.102,
-     "weight": 1.044,
+     "n": 90,
+     "w": 55,
+     "l": 35,
+     "meanRoi": 0.117,
+     "weight": 1.048,
      "active": true
     },
     {
@@ -400,6 +391,24 @@
      "active": true
     },
     {
+     "feature": "double:no",
+     "n": 130,
+     "w": 75,
+     "l": 55,
+     "meanRoi": 0.088,
+     "weight": 1.038,
+     "active": true
+    },
+    {
+     "feature": "sport:NBA",
+     "n": 62,
+     "w": 32,
+     "l": 30,
+     "meanRoi": -0.054,
+     "weight": 0.98,
+     "active": true
+    },
+    {
      "feature": "sport:Esports",
      "n": 27,
      "w": 13,
@@ -407,91 +416,10 @@
      "meanRoi": -0.056,
      "weight": 0.984,
      "active": true
-    },
-    {
-     "feature": "band:70\u201379\u00a2",
-     "n": 23,
-     "w": 16,
-     "l": 7,
-     "meanRoi": -0.055,
-     "weight": 0.985,
-     "active": true
     }
    ],
-   "activeCapperWeights": 6,
+   "activeCapperWeights": 7,
    "settledLast24h": [
-    {
-     "label": "Knicks + Panthers",
-     "kind": "combo",
-     "sport": "NBA/NHL",
-     "entry": 0.3996,
-     "result": "loss",
-     "pnl": -3.27,
-     "double": true
-    },
-    {
-     "label": "Coventry City FC not to win + Panthers",
-     "kind": "combo",
-     "sport": "NHL/Soccer",
-     "entry": 0.2255,
-     "result": "win",
-     "pnl": 11.06,
-     "double": true
-    },
-    {
-     "label": "Team Yandex + Hawks +1.5",
-     "kind": "combo",
-     "sport": "Esports/NBA",
-     "entry": 0.387,
-     "result": "loss",
-     "pnl": -2.45,
-     "double": false
-    },
-    {
-     "label": "BetBoom Team + Hawks +1.5",
-     "kind": "combo",
-     "sport": "Esports/NBA",
-     "entry": 0.2451,
-     "result": "loss",
-     "pnl": -2.45,
-     "double": false
-    },
-    {
-     "label": "Pacers +3.5 + FC Barcelona to win",
-     "kind": "combo",
-     "sport": "NBA/Soccer",
-     "entry": 0.399,
-     "result": "win",
-     "pnl": 2.94,
-     "double": false
-    },
-    {
-     "label": "Cavaliers + 1WIN",
-     "kind": "combo",
-     "sport": "Esports/NBA",
-     "entry": 0.1908,
-     "result": "loss",
-     "pnl": -2.03,
-     "double": false
-    },
-    {
-     "label": "Pacers +3.5 + 1WIN",
-     "kind": "combo",
-     "sport": "Esports/NBA",
-     "entry": 0.2052,
-     "result": "win",
-     "pnl": 7.86,
-     "double": false
-    },
-    {
-     "label": "BetBoom Team + Over 220.5",
-     "kind": "combo",
-     "sport": "Esports/NBA",
-     "entry": 0.2907,
-     "result": "loss",
-     "pnl": -2.32,
-     "double": false
-    },
     {
      "label": "Over 2.5 + 100 Thieves",
      "kind": "combo",
@@ -547,12 +475,84 @@
      "double": false
     },
     {
+     "label": "Grizzlies + NO DRAW",
+     "kind": "combo",
+     "sport": "NBA/Soccer",
+     "entry": 0.3075,
+     "result": "loss",
+     "pnl": -2.18,
+     "double": false
+    },
+    {
      "label": "Over 2.5 + Gr\u00eamio FBPA not to win",
      "kind": "combo",
      "sport": "Soccer",
      "entry": 0.2996,
      "result": "loss",
      "pnl": -2.36,
+     "double": false
+    },
+    {
+     "label": "Grizzlies + Spurs",
+     "kind": "combo",
+     "sport": "NBA",
+     "entry": 0.3608,
+     "result": "loss",
+     "pnl": -2.64,
+     "double": false
+    },
+    {
+     "label": "Atl\u00e9tico Madrid +1.5 + Gr\u00eamio FBPA not to win",
+     "kind": "combo",
+     "sport": "Soccer",
+     "entry": 0.2889,
+     "result": "win",
+     "pnl": 5.81,
+     "double": false
+    },
+    {
+     "label": "Aurora Gaming + Grizzlies +4.5",
+     "kind": "combo",
+     "sport": "Esports/NBA",
+     "entry": 0.3078,
+     "result": "loss",
+     "pnl": -3.46,
+     "double": true
+    },
+    {
+     "label": "Grizzlies +4.5 + Spurs",
+     "kind": "combo",
+     "sport": "NBA",
+     "entry": 0.4752,
+     "result": "loss",
+     "pnl": -3.19,
+     "double": false
+    },
+    {
+     "label": "Aurora Gaming + Cruzeiro EC not to win",
+     "kind": "combo",
+     "sport": "Esports/Soccer",
+     "entry": 0.2935,
+     "result": "loss",
+     "pnl": -2.36,
+     "double": false
+    },
+    {
+     "label": "Cruzeiro EC not to win + Under 216.5",
+     "kind": "combo",
+     "sport": "NBA/Soccer",
+     "entry": 0.2626,
+     "result": "loss",
+     "pnl": -2.36,
+     "double": false
+    },
+    {
+     "label": "Under 228.5 + Under 3.5",
+     "kind": "combo",
+     "sport": "NBA",
+     "entry": 0.255,
+     "result": "loss",
+     "pnl": -2.26,
      "double": false
     }
    ]
@@ -853,7 +853,7 @@
   }
  ],
  "leader": "Polymarket Scanner",
- "gap": 14.08,
+ "gap": 5.42,
  "cashoutHelper": {
   "rule": "lock-profit: one leg won, combo >= 1.5x cost, last leg down 8c to <= 60c",
   "sold": 6,
@@ -871,27 +871,27 @@
   "note": "Every unique contract the scanners published, graded at flat $1 at the first-shown Kalshi price. Does not change which picks the scanners show or how the paper race bets. Official Polymarket daily cards use the same units \u00d7 $100; the official row keeps those published dollars and also shows the $1 equivalent. Coming Up and Ranked share the same Kalshi published pool. Polymarket history is tagged with the scan list at the time (Top 20, Fun, and the older lists). Capper rows can count a shared pick more than once.",
   "unit": "flat $1",
   "leader": "Polymarket Scanner",
-  "gap": 89.37,
+  "gap": 89.55,
   "kalshi": {
    "name": "Kalshi Scanner",
    "all": {
     "n": 345,
-    "w": 170,
-    "l": 158,
-    "pending": 17,
-    "pnl": -21.13,
-    "staked": 326.0,
-    "roi": -6.5,
+    "w": 171,
+    "l": 160,
+    "pending": 14,
+    "pnl": -22.96,
+    "staked": 329.0,
+    "roi": -7.0,
     "verdict": "not-working"
    },
    "today": {
     "n": 18,
-    "w": 6,
-    "l": 7,
-    "pending": 5,
-    "pnl": -3.14,
-    "staked": 13.0,
-    "roi": -24.2,
+    "w": 7,
+    "l": 9,
+    "pending": 2,
+    "pnl": -4.98,
+    "staked": 16.0,
+    "roi": -31.1,
     "verdict": "not-working"
    },
    "yesterday": {
@@ -906,34 +906,34 @@
    },
    "week": {
     "n": 71,
-    "w": 39,
-    "l": 26,
-    "pending": 6,
-    "pnl": -7.36,
-    "staked": 63.0,
-    "roi": -11.7,
+    "w": 40,
+    "l": 28,
+    "pending": 3,
+    "pnl": -9.2,
+    "staked": 66.0,
+    "roi": -13.9,
     "verdict": "not-working"
    },
    "byTab": [
     {
      "n": 345,
-     "w": 170,
-     "l": 158,
-     "pending": 17,
-     "pnl": -21.13,
-     "staked": 326.0,
-     "roi": -6.5,
+     "w": 171,
+     "l": 160,
+     "pending": 14,
+     "pnl": -22.96,
+     "staked": 329.0,
+     "roi": -7.0,
      "verdict": "not-working",
      "label": "Published (Coming Up / Ranked)"
     },
     {
      "n": 59,
      "w": 28,
-     "l": 28,
-     "pending": 3,
-     "pnl": 9.4,
-     "staked": 56.0,
-     "roi": 16.8,
+     "l": 29,
+     "pending": 2,
+     "pnl": 8.4,
+     "staked": 57.0,
+     "roi": 14.7,
      "verdict": "working",
      "label": "Soccer"
     }
@@ -953,11 +953,11 @@
     {
      "n": 55,
      "w": 28,
-     "l": 26,
-     "pending": 1,
-     "pnl": 11.4,
-     "staked": 54.0,
-     "roi": 21.1,
+     "l": 27,
+     "pending": 0,
+     "pnl": 10.4,
+     "staked": 55.0,
+     "roi": 18.9,
      "verdict": "working",
      "label": "Soccer"
     },
@@ -985,12 +985,12 @@
     },
     {
      "n": 45,
-     "w": 30,
+     "w": 31,
      "l": 13,
-     "pending": 2,
-     "pnl": -3.3,
-     "staked": 43.0,
-     "roi": -7.7,
+     "pending": 1,
+     "pnl": -3.14,
+     "staked": 44.0,
+     "roi": -7.1,
      "verdict": "not-working",
      "label": "Tennis"
     },
@@ -1008,11 +1008,11 @@
     {
      "n": 10,
      "w": 3,
-     "l": 6,
-     "pending": 1,
-     "pnl": -3.47,
-     "staked": 9.0,
-     "roi": -38.6,
+     "l": 7,
+     "pending": 0,
+     "pnl": -4.47,
+     "staked": 10.0,
+     "roi": -44.7,
      "verdict": "not-working",
      "label": "NCAAB"
     },
@@ -1043,11 +1043,11 @@
     {
      "n": 104,
      "w": 22,
-     "l": 76,
-     "pending": 6,
-     "pnl": -7.32,
-     "staked": 98.0,
-     "roi": -7.5,
+     "l": 78,
+     "pending": 4,
+     "pnl": -9.32,
+     "staked": 100.0,
+     "roi": -9.3,
      "verdict": "not-working",
      "label": "<40\u00a2"
     },
@@ -1086,12 +1086,12 @@
     },
     {
      "n": 41,
-     "w": 31,
+     "w": 32,
      "l": 6,
-     "pending": 4,
-     "pnl": -0.47,
-     "staked": 37.0,
-     "roi": -1.3,
+     "pending": 3,
+     "pnl": -0.31,
+     "staked": 38.0,
+     "roi": -0.8,
      "verdict": "not-working",
      "label": "80\u201389\u00a2"
     },
@@ -1110,12 +1110,12 @@
    "byAgree": [
     {
      "n": 326,
-     "w": 159,
-     "l": 150,
-     "pending": 17,
-     "pnl": -22.98,
-     "staked": 307.0,
-     "roi": -7.5,
+     "w": 160,
+     "l": 152,
+     "pending": 14,
+     "pnl": -24.82,
+     "staked": 310.0,
+     "roi": -8.0,
      "verdict": "not-working",
      "label": "Single capper"
     },
@@ -1156,23 +1156,23 @@
    "byKind": [
     {
      "n": 303,
-     "w": 152,
-     "l": 136,
-     "pending": 15,
-     "pnl": -33.38,
-     "staked": 286.0,
-     "roi": -11.7,
+     "w": 153,
+     "l": 137,
+     "pending": 13,
+     "pnl": -34.22,
+     "staked": 288.0,
+     "roi": -11.9,
      "verdict": "not-working",
      "label": "Singles"
     },
     {
      "n": 42,
      "w": 18,
-     "l": 22,
-     "pending": 2,
-     "pnl": 12.26,
-     "staked": 40.0,
-     "roi": 30.6,
+     "l": 23,
+     "pending": 1,
+     "pnl": 11.26,
+     "staked": 41.0,
+     "roi": 27.5,
      "verdict": "working",
      "label": "Combos"
     }
@@ -1246,12 +1246,12 @@
     },
     {
      "n": 18,
-     "w": 6,
-     "l": 7,
-     "pending": 5,
-     "pnl": -3.14,
-     "staked": 13.0,
-     "roi": -24.2,
+     "w": 7,
+     "l": 9,
+     "pending": 2,
+     "pnl": -4.98,
+     "staked": 16.0,
+     "roi": -31.1,
      "verdict": "not-working",
      "date": "2026-12-02"
     }
@@ -1264,22 +1264,22 @@
     {
      "n": 42,
      "w": 18,
-     "l": 22,
-     "pending": 2,
-     "pnl": 12.26,
-     "staked": 40.0,
-     "roi": 30.6,
+     "l": 23,
+     "pending": 1,
+     "pnl": 11.26,
+     "staked": 41.0,
+     "roi": 27.5,
      "verdict": "working",
      "label": "Combos"
     },
     {
      "n": 55,
      "w": 28,
-     "l": 26,
-     "pending": 1,
-     "pnl": 11.4,
-     "staked": 54.0,
-     "roi": 21.1,
+     "l": 27,
+     "pending": 0,
+     "pnl": 10.4,
+     "staked": 55.0,
+     "roi": 18.9,
      "verdict": "working",
      "label": "Soccer"
     },
@@ -1309,12 +1309,12 @@
    "notWorking": [
     {
      "n": 303,
-     "w": 152,
-     "l": 136,
-     "pending": 15,
-     "pnl": -33.38,
-     "staked": 286.0,
-     "roi": -11.7,
+     "w": 153,
+     "l": 137,
+     "pending": 13,
+     "pnl": -34.22,
+     "staked": 288.0,
+     "roi": -11.9,
      "verdict": "not-working",
      "label": "Singles"
     },
@@ -1332,11 +1332,11 @@
     {
      "n": 104,
      "w": 22,
-     "l": 76,
-     "pending": 6,
-     "pnl": -7.32,
-     "staked": 98.0,
-     "roi": -7.5,
+     "l": 78,
+     "pending": 4,
+     "pnl": -9.32,
+     "staked": 100.0,
+     "roi": -9.3,
      "verdict": "not-working",
      "label": "<40\u00a2"
     },
@@ -1376,11 +1376,11 @@
     {
      "n": 10,
      "w": 3,
-     "l": 6,
-     "pending": 1,
-     "pnl": -3.47,
-     "staked": 9.0,
-     "roi": -38.6,
+     "l": 7,
+     "pending": 0,
+     "pnl": -4.47,
+     "staked": 10.0,
+     "roi": -44.7,
      "verdict": "not-working",
      "label": "NCAAB"
     },
@@ -1399,8 +1399,8 @@
    "counts": {
     "raw": 370,
     "unique": 345,
-    "graded": 328,
-    "pending": 17
+    "graded": 331,
+    "pending": 14
    },
    "unit": "Flat $1 at the first-shown Kalshi price",
    "official": {
@@ -1524,13 +1524,13 @@
   "poly": {
    "name": "Polymarket Scanner",
    "all": {
-    "n": 2504,
-    "w": 1407,
-    "l": 1067,
-    "pending": 30,
-    "pnl": 68.24,
-    "staked": 2339.0,
-    "roi": 2.9,
+    "n": 2513,
+    "w": 1408,
+    "l": 1069,
+    "pending": 36,
+    "pnl": 66.59,
+    "staked": 2342.0,
+    "roi": 2.8,
     "verdict": "working"
    },
    "today": {
@@ -1565,13 +1565,13 @@
    },
    "byTab": [
     {
-     "n": 1438,
-     "w": 852,
-     "l": 564,
-     "pending": 22,
-     "pnl": 69.96,
-     "staked": 1412.0,
-     "roi": 5.0,
+     "n": 1443,
+     "w": 853,
+     "l": 566,
+     "pending": 24,
+     "pnl": 68.31,
+     "staked": 1415.0,
+     "roi": 4.8,
      "verdict": "working",
      "label": "Fun"
     },
@@ -1587,10 +1587,10 @@
      "label": "Top 20"
     },
     {
-     "n": 317,
+     "n": 320,
      "w": 188,
      "l": 124,
-     "pending": 5,
+     "pending": 8,
      "pnl": 33.36,
      "staked": 296.0,
      "roi": 11.3,
@@ -1598,24 +1598,24 @@
      "label": "Soccer"
     },
     {
-     "n": 283,
-     "w": 120,
-     "l": 160,
-     "pending": 3,
-     "pnl": 17.33,
-     "staked": 245.0,
-     "roi": 7.1,
+     "n": 288,
+     "w": 122,
+     "l": 161,
+     "pending": 5,
+     "pnl": 18.22,
+     "staked": 248.0,
+     "roi": 7.3,
      "verdict": "working",
      "label": "Biggest bets"
     },
     {
-     "n": 120,
-     "w": 96,
-     "l": 24,
-     "pending": 0,
-     "pnl": -3.65,
-     "staked": 120.0,
-     "roi": -3.0,
+     "n": 124,
+     "w": 97,
+     "l": 25,
+     "pending": 2,
+     "pnl": -4.04,
+     "staked": 122.0,
+     "roi": -3.3,
      "verdict": "not-working",
      "label": "Glue"
     },
@@ -1631,34 +1631,34 @@
      "label": "Longshots"
     },
     {
-     "n": 93,
+     "n": 94,
      "w": 44,
-     "l": 47,
+     "l": 48,
      "pending": 2,
-     "pnl": -6.65,
-     "staked": 59.0,
-     "roi": -11.3,
+     "pnl": -7.65,
+     "staked": 60.0,
+     "roi": -12.8,
      "verdict": "not-working",
      "label": "Player props"
     }
    ],
    "bySport": [
     {
-     "n": 2190,
-     "w": 1218,
-     "l": 947,
-     "pending": 25,
-     "pnl": 31.25,
-     "staked": 2045.0,
-     "roi": 1.5,
+     "n": 2196,
+     "w": 1219,
+     "l": 949,
+     "pending": 28,
+     "pnl": 29.6,
+     "staked": 2048.0,
+     "roi": 1.4,
      "verdict": "working",
      "label": "Other"
     },
     {
-     "n": 299,
+     "n": 302,
      "w": 182,
      "l": 112,
-     "pending": 5,
+     "pending": 8,
      "pnl": 41.77,
      "staked": 279.0,
      "roi": 15.0,
@@ -1690,21 +1690,21 @@
      "label": "40\u201354\u00a2"
     },
     {
-     "n": 506,
+     "n": 507,
      "w": 297,
-     "l": 199,
-     "pending": 10,
-     "pnl": -16.5,
-     "staked": 496.0,
-     "roi": -3.3,
+     "l": 201,
+     "pending": 9,
+     "pnl": -18.5,
+     "staked": 498.0,
+     "roi": -3.7,
      "verdict": "not-working",
      "label": "55\u201369\u00a2"
     },
     {
-     "n": 424,
+     "n": 427,
      "w": 103,
      "l": 321,
-     "pending": 0,
+     "pending": 3,
      "pnl": 82.75,
      "staked": 424.0,
      "roi": 19.5,
@@ -1712,21 +1712,21 @@
      "label": "<40\u00a2"
     },
     {
-     "n": 298,
-     "w": 226,
+     "n": 299,
+     "w": 227,
      "l": 70,
      "pending": 2,
-     "pnl": 8.63,
-     "staked": 296.0,
-     "roi": 2.9,
+     "pnl": 8.98,
+     "staked": 297.0,
+     "roi": 3.0,
      "verdict": "working",
      "label": "70\u201379\u00a2"
     },
     {
-     "n": 248,
+     "n": 249,
      "w": 205,
      "l": 42,
-     "pending": 1,
+     "pending": 2,
      "pnl": -2.99,
      "staked": 247.0,
      "roi": -1.2,
@@ -1734,10 +1734,10 @@
      "label": "80\u201389\u00a2"
     },
     {
-     "n": 228,
+     "n": 231,
      "w": 212,
      "l": 16,
-     "pending": 0,
+     "pending": 3,
      "pnl": -2.42,
      "staked": 228.0,
      "roi": -1.1,
@@ -1758,24 +1758,24 @@
    ],
    "byAgree": [
     {
-     "n": 938,
+     "n": 941,
      "w": 525,
-     "l": 389,
-     "pending": 24,
-     "pnl": 25.79,
-     "staked": 830.0,
-     "roi": 3.1,
+     "l": 391,
+     "pending": 25,
+     "pnl": 23.53,
+     "staked": 832.0,
+     "roi": 2.8,
      "verdict": "working",
      "label": "Single capper"
     },
     {
-     "n": 645,
-     "w": 369,
+     "n": 649,
+     "w": 370,
      "l": 274,
-     "pending": 2,
-     "pnl": 46.94,
-     "staked": 614.0,
-     "roi": 7.6,
+     "pending": 5,
+     "pnl": 47.55,
+     "staked": 615.0,
+     "roi": 7.7,
      "verdict": "working",
      "label": "2 agree"
     },
@@ -1791,10 +1791,10 @@
      "label": "4+ agree"
     },
     {
-     "n": 352,
+     "n": 354,
      "w": 197,
      "l": 153,
-     "pending": 2,
+     "pending": 4,
      "pnl": -7.29,
      "staked": 341.0,
      "roi": -2.1,
@@ -1804,13 +1804,13 @@
    ],
    "byKind": [
     {
-     "n": 2504,
-     "w": 1407,
-     "l": 1067,
-     "pending": 30,
-     "pnl": 68.24,
-     "staked": 2339.0,
-     "roi": 2.9,
+     "n": 2513,
+     "w": 1408,
+     "l": 1069,
+     "pending": 36,
+     "pnl": 66.59,
+     "staked": 2342.0,
+     "roi": 2.8,
      "verdict": "working",
      "label": "Singles"
     }
@@ -1900,10 +1900,10 @@
    },
    "working": [
     {
-     "n": 424,
+     "n": 427,
      "w": 103,
      "l": 321,
-     "pending": 0,
+     "pending": 3,
      "pnl": 82.75,
      "staked": 424.0,
      "roi": 19.5,
@@ -1911,43 +1911,43 @@
      "label": "<40\u00a2"
     },
     {
-     "n": 1438,
-     "w": 852,
-     "l": 564,
-     "pending": 22,
-     "pnl": 69.96,
-     "staked": 1412.0,
-     "roi": 5.0,
+     "n": 1443,
+     "w": 853,
+     "l": 566,
+     "pending": 24,
+     "pnl": 68.31,
+     "staked": 1415.0,
+     "roi": 4.8,
      "verdict": "working",
      "label": "Fun"
     },
     {
-     "n": 2504,
-     "w": 1407,
-     "l": 1067,
-     "pending": 30,
-     "pnl": 68.24,
-     "staked": 2339.0,
-     "roi": 2.9,
+     "n": 2513,
+     "w": 1408,
+     "l": 1069,
+     "pending": 36,
+     "pnl": 66.59,
+     "staked": 2342.0,
+     "roi": 2.8,
      "verdict": "working",
      "label": "Singles"
     },
     {
-     "n": 645,
-     "w": 369,
+     "n": 649,
+     "w": 370,
      "l": 274,
-     "pending": 2,
-     "pnl": 46.94,
-     "staked": 614.0,
-     "roi": 7.6,
+     "pending": 5,
+     "pnl": 47.55,
+     "staked": 615.0,
+     "roi": 7.7,
      "verdict": "working",
      "label": "2 agree"
     },
     {
-     "n": 299,
+     "n": 302,
      "w": 182,
      "l": 112,
-     "pending": 5,
+     "pending": 8,
      "pnl": 41.77,
      "staked": 279.0,
      "roi": 15.0,
@@ -1955,24 +1955,24 @@
      "label": "Soccer"
     },
     {
-     "n": 283,
-     "w": 120,
-     "l": 160,
-     "pending": 3,
-     "pnl": 17.33,
-     "staked": 245.0,
-     "roi": 7.1,
+     "n": 288,
+     "w": 122,
+     "l": 161,
+     "pending": 5,
+     "pnl": 18.22,
+     "staked": 248.0,
+     "roi": 7.3,
      "verdict": "working",
      "label": "Biggest bets"
     },
     {
-     "n": 298,
-     "w": 226,
+     "n": 299,
+     "w": 227,
      "l": 70,
      "pending": 2,
-     "pnl": 8.63,
-     "staked": 296.0,
-     "roi": 2.9,
+     "pnl": 8.98,
+     "staked": 297.0,
+     "roi": 3.0,
      "verdict": "working",
      "label": "70\u201379\u00a2"
     },
@@ -2001,37 +2001,37 @@
      "label": "Top 20"
     },
     {
-     "n": 506,
+     "n": 507,
      "w": 297,
-     "l": 199,
-     "pending": 10,
-     "pnl": -16.5,
-     "staked": 496.0,
-     "roi": -3.3,
+     "l": 201,
+     "pending": 9,
+     "pnl": -18.5,
+     "staked": 498.0,
+     "roi": -3.7,
      "verdict": "not-working",
      "label": "55\u201369\u00a2"
     },
     {
-     "n": 352,
+     "n": 94,
+     "w": 44,
+     "l": 48,
+     "pending": 2,
+     "pnl": -7.65,
+     "staked": 60.0,
+     "roi": -12.8,
+     "verdict": "not-working",
+     "label": "Player props"
+    },
+    {
+     "n": 354,
      "w": 197,
      "l": 153,
-     "pending": 2,
+     "pending": 4,
      "pnl": -7.29,
      "staked": 341.0,
      "roi": -2.1,
      "verdict": "not-working",
      "label": "3 agree"
-    },
-    {
-     "n": 93,
-     "w": 44,
-     "l": 47,
-     "pending": 2,
-     "pnl": -6.65,
-     "staked": 59.0,
-     "roi": -11.3,
-     "verdict": "not-working",
-     "label": "Player props"
     },
     {
      "n": 15,
@@ -2045,21 +2045,21 @@
      "label": "Tennis"
     },
     {
-     "n": 120,
-     "w": 96,
-     "l": 24,
-     "pending": 0,
-     "pnl": -3.65,
-     "staked": 120.0,
-     "roi": -3.0,
+     "n": 124,
+     "w": 97,
+     "l": 25,
+     "pending": 2,
+     "pnl": -4.04,
+     "staked": 122.0,
+     "roi": -3.3,
      "verdict": "not-working",
      "label": "Glue"
     },
     {
-     "n": 248,
+     "n": 249,
      "w": 205,
      "l": 42,
-     "pending": 1,
+     "pending": 2,
      "pnl": -2.99,
      "staked": 247.0,
      "roi": -1.2,
@@ -2067,10 +2067,10 @@
      "label": "80\u201389\u00a2"
     },
     {
-     "n": 228,
+     "n": 231,
      "w": 212,
      "l": 16,
-     "pending": 0,
+     "pending": 3,
      "pnl": -2.42,
      "staked": 228.0,
      "roi": -1.1,
@@ -2079,10 +2079,10 @@
     }
    ],
    "counts": {
-    "raw": 4533,
-    "unique": 2504,
-    "graded": 2474,
-    "pending": 30
+    "raw": 4562,
+    "unique": 2513,
+    "graded": 2477,
+    "pending": 36
    },
    "unit": "Flat $1 at the first-shown Kalshi price",
    "official": {
@@ -2207,23 +2207,23 @@
    "name": "Precision Scanner",
    "all": {
     "n": 25,
-    "w": 13,
-    "l": 7,
-    "pending": 5,
-    "pnl": 8.18,
-    "staked": 20.0,
-    "roi": 40.9,
+    "w": 14,
+    "l": 9,
+    "pending": 2,
+    "pnl": 6.88,
+    "staked": 23.0,
+    "roi": 29.9,
     "verdict": "working"
    },
    "today": {
     "n": 10,
-    "w": 3,
-    "l": 2,
-    "pending": 5,
-    "pnl": 0.75,
-    "staked": 5.0,
-    "roi": 14.9,
-    "verdict": "working"
+    "w": 4,
+    "l": 4,
+    "pending": 2,
+    "pnl": -0.56,
+    "staked": 8.0,
+    "roi": -7.0,
+    "verdict": "not-working"
    },
    "yesterday": {
     "n": 9,
@@ -2237,23 +2237,23 @@
    },
    "week": {
     "n": 25,
-    "w": 13,
-    "l": 7,
-    "pending": 5,
-    "pnl": 8.18,
-    "staked": 20.0,
-    "roi": 40.9,
+    "w": 14,
+    "l": 9,
+    "pending": 2,
+    "pnl": 6.88,
+    "staked": 23.0,
+    "roi": 29.9,
     "verdict": "working"
    },
    "byTab": [
     {
      "n": 11,
-     "w": 6,
-     "l": 0,
-     "pending": 5,
-     "pnl": 6.15,
-     "staked": 6.0,
-     "roi": 102.5,
+     "w": 7,
+     "l": 2,
+     "pending": 2,
+     "pnl": 4.85,
+     "staked": 9.0,
+     "roi": 53.8,
      "verdict": "working",
      "label": "Single proven whale"
     },
@@ -2317,11 +2317,11 @@
     {
      "n": 7,
      "w": 3,
-     "l": 0,
-     "pending": 4,
-     "pnl": 3.27,
-     "staked": 3.0,
-     "roi": 109.1,
+     "l": 2,
+     "pending": 2,
+     "pnl": 1.27,
+     "staked": 5.0,
+     "roi": 25.5,
      "verdict": "thin",
      "label": "NBA"
     },
@@ -2363,33 +2363,33 @@
      "w": 1,
      "l": 0,
      "pending": 0,
+     "pnl": 0.69,
+     "staked": 1.0,
+     "roi": 69.5,
+     "verdict": "thin",
+     "label": "BRA"
+    },
+    {
+     "n": 1,
+     "w": 1,
+     "l": 0,
+     "pending": 0,
      "pnl": 0.3,
      "staked": 1.0,
      "roi": 29.9,
      "verdict": "thin",
      "label": "DOTA2"
-    },
-    {
-     "n": 1,
-     "w": 0,
-     "l": 0,
-     "pending": 1,
-     "pnl": null,
-     "staked": 0.0,
-     "roi": null,
-     "verdict": "thin",
-     "label": "BRA"
     }
    ],
    "byBand": [
     {
      "n": 13,
      "w": 8,
-     "l": 1,
-     "pending": 4,
-     "pnl": 8.53,
-     "staked": 9.0,
-     "roi": 94.8,
+     "l": 3,
+     "pending": 2,
+     "pnl": 6.53,
+     "staked": 11.0,
+     "roi": 59.4,
      "verdict": "working",
      "label": "40\u201354\u00a2"
     },
@@ -2406,12 +2406,12 @@
     },
     {
      "n": 4,
-     "w": 1,
+     "w": 2,
      "l": 2,
-     "pending": 1,
-     "pnl": -1.39,
-     "staked": 3.0,
-     "roi": -46.2,
+     "pending": 0,
+     "pnl": -0.69,
+     "staked": 4.0,
+     "roi": -17.3,
      "verdict": "thin",
      "label": "55\u201369\u00a2"
     },
@@ -2430,12 +2430,12 @@
    "byAgree": [
     {
      "n": 23,
-     "w": 12,
-     "l": 6,
-     "pending": 5,
-     "pnl": 8.01,
-     "staked": 18.0,
-     "roi": 44.5,
+     "w": 13,
+     "l": 8,
+     "pending": 2,
+     "pnl": 6.71,
+     "staked": 21.0,
+     "roi": 31.9,
      "verdict": "working",
      "label": "Single capper"
     },
@@ -2454,12 +2454,12 @@
    "byKind": [
     {
      "n": 25,
-     "w": 13,
-     "l": 7,
-     "pending": 5,
-     "pnl": 8.18,
-     "staked": 20.0,
-     "roi": 40.9,
+     "w": 14,
+     "l": 9,
+     "pending": 2,
+     "pnl": 6.88,
+     "staked": 23.0,
+     "roi": 29.9,
      "verdict": "working",
      "label": "Singles"
     }
@@ -2533,51 +2533,51 @@
     },
     {
      "n": 10,
-     "w": 3,
-     "l": 2,
-     "pending": 5,
-     "pnl": 0.75,
-     "staked": 5.0,
-     "roi": 14.9,
-     "verdict": "working",
+     "w": 4,
+     "l": 4,
+     "pending": 2,
+     "pnl": -0.56,
+     "staked": 8.0,
+     "roi": -7.0,
+     "verdict": "not-working",
      "date": "2026-12-02"
     }
    ],
    "streak": {
-    "result": "L",
+    "result": "W",
     "n": 1
    },
    "working": [
     {
-     "n": 13,
-     "w": 8,
-     "l": 1,
-     "pending": 4,
-     "pnl": 8.53,
-     "staked": 9.0,
-     "roi": 94.8,
-     "verdict": "working",
-     "label": "40\u201354\u00a2"
-    },
-    {
      "n": 25,
-     "w": 13,
-     "l": 7,
-     "pending": 5,
-     "pnl": 8.18,
-     "staked": 20.0,
-     "roi": 40.9,
+     "w": 14,
+     "l": 9,
+     "pending": 2,
+     "pnl": 6.88,
+     "staked": 23.0,
+     "roi": 29.9,
      "verdict": "working",
      "label": "Singles"
     },
     {
+     "n": 13,
+     "w": 8,
+     "l": 3,
+     "pending": 2,
+     "pnl": 6.53,
+     "staked": 11.0,
+     "roi": 59.4,
+     "verdict": "working",
+     "label": "40\u201354\u00a2"
+    },
+    {
      "n": 11,
-     "w": 6,
-     "l": 0,
-     "pending": 5,
-     "pnl": 6.15,
-     "staked": 6.0,
-     "roi": 102.5,
+     "w": 7,
+     "l": 2,
+     "pending": 2,
+     "pnl": 4.85,
+     "staked": 9.0,
+     "roi": 53.8,
      "verdict": "working",
      "label": "Single proven whale"
     },
@@ -2608,8 +2608,8 @@
    "counts": {
     "raw": 25,
     "unique": 25,
-    "graded": 20,
-    "pending": 5
+    "graded": 23,
+    "pending": 2
    },
    "unit": "Flat $1 at the first-shown Kalshi price",
    "official": {
@@ -2627,29 +2627,29 @@
   "roiBoard": [
    {
     "name": "Kalshi Scanner",
-    "w": 170,
-    "l": 158,
-    "graded": 328,
-    "pnl": -21.13,
-    "roi": -6.5,
+    "w": 171,
+    "l": 160,
+    "graded": 331,
+    "pnl": -22.96,
+    "roi": -7.0,
     "verdict": "not-working"
    },
    {
     "name": "Polymarket Scanner",
-    "w": 1407,
-    "l": 1067,
-    "graded": 2474,
-    "pnl": 68.24,
-    "roi": 2.9,
+    "w": 1408,
+    "l": 1069,
+    "graded": 2477,
+    "pnl": 66.59,
+    "roi": 2.8,
     "verdict": "working"
    },
    {
     "name": "Precision Scanner",
-    "w": 13,
-    "l": 7,
-    "graded": 20,
-    "pnl": 8.18,
-    "roi": 40.9,
+    "w": 14,
+    "l": 9,
+    "graded": 23,
+    "pnl": 6.88,
+    "roi": 29.9,
     "verdict": "working"
    }
   ],
