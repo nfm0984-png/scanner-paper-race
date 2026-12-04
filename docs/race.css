@@ -95,7 +95,7 @@ table.t tr.working td:first-child { box-shadow: inset 4px 0 0 #16A34A; }
 table.t tr.not-working td:first-child { box-shadow: inset 4px 0 0 #DC2626; }
 @media (max-width: 860px) {
   .board-lanes { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; gap: 10px; padding: 2px 2px 12px; }
-  .board-lane { flex: 0 0 min(86vw, 340px); scroll-snap-align: start; }
+  .board-lane { flex: 0 0 min(82%, 340px); scroll-snap-align: start; }
   .off-row, .pub-grid { grid-template-columns: 1fr; }
   .off-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wl-big { font-size: 40px; }
@@ -142,6 +142,133 @@ a.rec-link:hover { text-decoration: underline; }
 button.refresh-now { min-height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: #7C3AED; color: #fff; font: 800 14px inherit; cursor: pointer; white-space: nowrap; }
 button.refresh-now:disabled { opacity: 0.7; }
 @media (max-width: 860px) {
-  table.rec-table th:nth-child(3), table.rec-table td:nth-child(3) { display: none; }
   .herobtns { justify-content: flex-start; }
+}
+
+/* —— Phone / narrow layout (draft): desktop styles above stay as-is —— */
+@media (max-width: 860px) {
+  .wrap { max-width: 100%; overflow-x: clip; }
+  .hero h1 { overflow-wrap: anywhere; }
+  .hero-sub { max-width: none; overflow-wrap: break-word; }
+  .hero-refresh { overflow-wrap: anywhere; }
+  .herobtns { width: 100%; }
+  button.refresh-now { min-height: 44px; min-width: 44px; padding: 0 16px; font-size: 15px; }
+
+  .tabs { gap: 8px; }
+  .tabs button {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+
+  .kv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .legend { flex-wrap: wrap; }
+
+  /* Keep grids/cards inside the viewport so wide tables swipe inside .table-wrap */
+  .scoreboard, .pub-grid, .grid2, .grid3, .off-row,
+  .card, .pub-card, .off-card, .helper-strip, .precise-board {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .work-list { max-width: 100%; }
+  .work-chip { max-width: 100%; overflow-wrap: anywhere; }
+  .wl-sub, .note, .off-card .note { overflow-wrap: break-word; }
+
+  table.rec-table td > * { grid-column: 2; min-width: 0; }
+
+
+  /* Records board: each row becomes a stacked card, all columns visible */
+  .rec-table-wrap {
+    overflow: visible;
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  table.rec-table,
+  table.rec-table tbody {
+    display: block;
+    width: 100%;
+    margin: 0;
+  }
+  table.rec-table tr:first-child { display: none; }
+  table.rec-table tr {
+    display: block;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    margin: 0 0 10px;
+    padding: 10px 6px 8px;
+    border: 0;
+  }
+  table.rec-table tr.rec-live-money { background: #FFFBEB; }
+  table.rec-table tr.rec-starting { background: #FBFAFF; }
+  table.rec-table tr.rec-retired { background: #fff; }
+  table.rec-table th,
+  table.rec-table td {
+    display: grid;
+    grid-template-columns: 7.5em minmax(0, 1fr);
+    gap: 8px;
+    align-items: start;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px 10px;
+    border-bottom: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  table.rec-table td.rec-wl { white-space: normal; font-size: 18px; }
+  table.rec-table td.rec-period { font-size: 13px; }
+  table.rec-table td::before {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-top: 2px;
+  }
+  table.rec-table td:nth-child(1)::before { content: "Book"; }
+  table.rec-table td:nth-child(2)::before { content: "Record"; }
+  table.rec-table td:nth-child(3)::before { content: "Win rate"; }
+  table.rec-table td:nth-child(4)::before { content: "P&L"; }
+  table.rec-table td:nth-child(5)::before { content: "Period"; }
+  .rec-name { align-items: flex-start; }
+  .rec-sub, .rec-unit { width: auto; }
+
+  /* Other tables: swipe horizontally inside the card, first column stays put */
+  .table-wrap {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+    margin-inline: 0;
+    scrollbar-width: thin;
+  }
+  .table-wrap::-webkit-scrollbar { display: block; height: 6px; }
+  .table-wrap table.t {
+    width: max-content;
+    min-width: 100%;
+  }
+  .table-wrap table.t th:not(:first-child),
+  .table-wrap table.t td:not(:first-child) {
+    white-space: nowrap;
+  }
+  .table-wrap table.t th:first-child,
+  .table-wrap table.t td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: #fff;
+    white-space: normal;
+    width: 160px;
+    min-width: 160px;
+    max-width: 160px;
+    box-shadow: 4px 0 8px -6px rgba(27, 18, 51, 0.25);
+  }
+}
+
+@media (max-width: 480px) {
+  .hero h1 { font-size: 26px; }
+  .wl-big { font-size: 36px; }
+  .pb-roi { font-size: 24px; }
 }

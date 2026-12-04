@@ -34,7 +34,7 @@
   function typeTable(s) {
     const T = Object.entries(s.comboTypes || {});
     if (!T.length) return '<p class="note">Combo types: nothing settled yet.</p>';
-    return `<table class="t"><tr><th>Combo type</th><th>W–L</th><th>Cash-outs</th><th>Staked</th><th>P&amp;L</th><th>ROI</th><th>Funding weight</th></tr>${T.map(([k, x]) => `<tr><td>${esc(x.label || catLabel(k))}</td><td>${x.w}–${x.l}</td><td>${x.cashouts}</td><td>${money(x.staked)}</td><td class="${cls(x.pnl)}">${signed(x.pnl)}</td><td>${x.roi > 0 ? "+" : ""}${x.roi}%</td><td><b class="${x.weight > 1 ? "up" : x.weight < 1 ? "down" : ""}">${Number(x.weight).toFixed(2)}×</b>${x.n < ((D.rules || {}).learnMinN || 10) ? ` <span class="muted">(${x.n}/${(D.rules || {}).learnMinN || 10})</span>` : ""}</td></tr>`).join("")}</table>`;
+    return `<div class="table-wrap"><table class="t"><tr><th>Combo type</th><th>W–L</th><th>Cash-outs</th><th>Staked</th><th>P&amp;L</th><th>ROI</th><th>Funding weight</th></tr>${T.map(([k, x]) => `<tr><td>${esc(x.label || catLabel(k))}</td><td>${x.w}–${x.l}</td><td>${x.cashouts}</td><td>${money(x.staked)}</td><td class="${cls(x.pnl)}">${signed(x.pnl)}</td><td>${x.roi > 0 ? "+" : ""}${x.roi}%</td><td><b class="${x.weight > 1 ? "up" : x.weight < 1 ? "down" : ""}">${Number(x.weight).toFixed(2)}×</b>${x.n < ((D.rules || {}).learnMinN || 10) ? ` <span class="muted">(${x.n}/${(D.rules || {}).learnMinN || 10})</span>` : ""}</td></tr>`).join("")}</table></div>`;
   }
   function statCard(cl, label, val, sub, vc) { return `<div class="stat ${cl}"><div class="lbl">${label}</div><div class="val ${vc || ""}">${val}</div><div class="sub">${sub}</div></div>`; }
 
@@ -63,7 +63,7 @@
   function splitTable(obj, title) {
     const rows = Object.entries(obj || {});
     if (!rows.length) return `<p class="note">${title}: nothing settled yet.</p>`;
-    return `<table class="t"><tr><th>${title}</th><th>W–L</th><th>Staked</th><th>P&amp;L</th><th>ROI</th></tr>${rows.map(([k, r]) => `<tr><td>${esc(k)}</td><td>${rec(r)}</td><td>${money(r.staked)}</td><td class="${cls(r.pnl)}">${signed(r.pnl)}</td><td>${roi(r)}</td></tr>`).join("")}</table>`;
+    return `<div class="table-wrap"><table class="t"><tr><th>${title}</th><th>W–L</th><th>Staked</th><th>P&amp;L</th><th>ROI</th></tr>${rows.map(([k, r]) => `<tr><td>${esc(k)}</td><td>${rec(r)}</td><td>${money(r.staked)}</td><td class="${cls(r.pnl)}">${signed(r.pnl)}</td><td>${roi(r)}</td></tr>`).join("")}</table></div>`;
   }
 
   function sideCard(key, s) {
@@ -135,8 +135,8 @@
     return `<div class="card"><div class="card-kicker">${sideTag(key)}</div><div class="card-title">What it learned</div>
       <h3 class="muted">Combo types (funding shifts toward winners after ${(D.rules || {}).learnMinN || 10}+ settled combos of a type)</h3>${typeTable(s)}<h3 class="muted" style="margin-top:10px">Patterns</h3>
       <p class="note">Every settled single and every combo leg is graded by capper, sport, price band and Double vs non-Double. Once a group has ${(D.rules || {}).learnMinN || 10}+ graded results, its weight moves slowly (capped at 0.70×–1.30×) and tilts which picks go into the hourly combo.</p>
-      ${act.length ? `<table class="t"><tr><th>Pattern</th><th>W–L</th><th>Avg return</th><th>Combo weight</th></tr>${act.map(row).join("")}</table>` : '<p class="note"><b>Still collecting:</b> no pattern has enough results yet, so combo picks use the scanner ranking (Double-grade first).</p>'}
-      ${wait.length ? `<details style="margin-top:10px"><summary class="muted">Building samples (${wait.length})</summary><table class="t">${wait.slice(0, 25).map(row).join("")}</table></details>` : ""}</div>`;
+      ${act.length ? `<div class="table-wrap"><table class="t"><tr><th>Pattern</th><th>W–L</th><th>Avg return</th><th>Combo weight</th></tr>${act.map(row).join("")}</table></div>` : '<p class="note"><b>Still collecting:</b> no pattern has enough results yet, so combo picks use the scanner ranking (Double-grade first).</p>'}
+      ${wait.length ? `<details style="margin-top:10px"><summary class="muted">Building samples (${wait.length})</summary><div class="table-wrap"><table class="t">${wait.slice(0, 25).map(row).join("")}</table></div></details>` : ""}</div>`;
   }
 
   const trades = D.trades || [];
@@ -308,11 +308,11 @@
       if (r.status === "starting") return '<span class="rec-starting">starting</span>';
       if (r.status === "unavailable") return '<span class="rec-starting">unavailable</span>';
       const pend = r.pending ? ` <span class="muted">· ${r.pending} open</span>` : "";
-      return `${r.w || 0}–${r.l || 0}${pend}`;
+      return `<div>${r.w || 0}–${r.l || 0}${pend}</div>`;
     };
     const pnlCell = (r) => {
       if (r.status === "starting" || r.status === "unavailable") return "—";
-      return `<span class="${cls(r.pnl)}">${signed(r.pnl)}</span>${r.unit ? `<div class="rec-unit">${esc(r.unit)}</div>` : ""}`;
+      return `<div><span class="${cls(r.pnl)}">${signed(r.pnl)}</span>${r.unit ? `<div class="rec-unit">${esc(r.unit)}</div>` : ""}</div>`;
     };
     const wrCell = (r) => (r.status === "starting" || r.status === "unavailable" || r.winRate == null) ? "—" : (r.winRate + "%");
     const periodCell = (r) => {
@@ -321,7 +321,7 @@
       if (r.period) bits.push(esc(r.period));
       if (r.secondary && r.secondary.text) bits.push(`<div class="rec-unit">${esc(r.secondary.text)}</div>`);
       if (r.status === "live-money" && r.note) bits.push(`<div class="rec-unit">${esc(r.note)}</div>`);
-      return bits.join("") || "—";
+      return bits.length ? `<div>${bits.join("")}</div>` : "—";
     };
     const block = (g) => {
       const list = byG[g.id] || [];
