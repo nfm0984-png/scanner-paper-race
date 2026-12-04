@@ -22,6 +22,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 PT = ZoneInfo("America/Los_Angeles")
+from fresh_start import FRESH_START_TS, FRESH_START_PT, FRESH_PERIOD, BANNER, BANNER_NOTE, BTC_NOTE, after as _after_fresh
 
 REPOS = {
     "precision": "nfm0984-png/precision-scanner",
@@ -38,8 +39,8 @@ PRECISION_RECORD = "data/precision_record.json"
 
 # Learning Bot is being built in a sibling repo. Try a few published-record paths.
 LEARNING_PATHS = (
-    "docs/pick_trading.json",
     "docs/record.json",
+    "docs/pick_trading.json",
     "docs/public_record.json",
     "data/pick_trading.json",
     "data/record.json",
@@ -299,6 +300,13 @@ def _learning_from_obj(obj):
 
 def _race_lane(sides, key, period):
     s = (sides or {}).get(key) or {}
+    if isinstance(s.get("fresh"), dict):  # fresh start: trades opened at/after the cutoff only
+        rec = s["fresh"]
+        return pack_record(
+            w=rec.get("w"), l=rec.get("l"), pending=_i(s.get("freshOpen")),
+            pnl=rec.get("pnl"), unit="$100 paper race (bankroll not reset)", period=FRESH_PERIOD,
+            p=rec.get("p") or rec.get("co") or 0,
+        )
     rec = s.get("all") or s.get("record") or {}
     eq = ((s.get("portfolio") or {}).get("total") if isinstance(s.get("portfolio"), dict) else None)
     if eq is None:
@@ -308,6 +316,36 @@ def _race_lane(sides, key, period):
         pnl=rec.get("pnl"), unit="$100 paper race", period=period,
         equity=_f(eq), p=rec.get("p") or rec.get("co") or 0,
     )
+
+
+def _prescreen_rows(learn_obj):
+    """Main Kalshi / Polymarket rows: each feed's own Learning Bot pre-screening + paper results."""
+    feeds = (learn_obj or {}).get("feeds") if isinstance(learn_obj, dict) else None
+    out = []
+    for fid, rid, name, accent in (("kalshi_scanner", "kalshi-prescreen", "Kalshi Scanner", "#047857"),
+                                   ("polymarket_scanner", "poly-prescreen", "Polymarket Scanner", "#1D4ED8")):
+        f = (feeds or {}).get(fid)
+        if not isinstance(f, dict):
+            out.append(row(rid, "scanners", name, pack_record(unit="$4 paper per passed pick", period=FRESH_PERIOD),
+                           url=URLS["learning"], status="starting", accent=accent,
+                           subtitle="Learning Bot pre-screen of this feed's picks",
+                           note="Waiting for the Learning Bot's first pre-screening record."))
+            continue
+        rec = pack_record(w=f.get("w"), l=f.get("l"), pending=f.get("open"), pnl=f.get("pnl") or 0,
+                          unit="$4 paper per passed pick", period=FRESH_PERIOD)
+        top = f.get("topSkip") or {}
+        txt = "%s screened · %s passed · %s skipped" % (_i(f.get("screened")), _i(f.get("passed")), _i(f.get("skipped")))
+        if top.get("reason"):
+            txt += " · top skip: %s (%s)" % (top["reason"], _i(top.get("n")))
+        if f.get("misses"):
+            txt += " · %s passed but no fill" % _i(f.get("misses"))
+        rec["secondary"] = {"label": "Pre-screen", "text": txt, "screened": _i(f.get("screened")),
+                            "passed": _i(f.get("passed")), "skipped": _i(f.get("skipped"))}
+        out.append(row(rid, "scanners", name, rec, url=URLS["learning"], status="live", accent=accent,
+                       subtitle="Learning Bot pre-screen · own feed only · rules v%s" % (f.get("version") or 1),
+                       updated_at=(learn_obj or {}).get("generatedPt"),
+                       note="Every pick this feed showed since 8:15 AM PT, screened by its own learner; passed picks are $4 paper trades."))
+    return out
 
 
 def build(now=None, fetch=None, sources=None, passcode=None, published=None, sides=None,
@@ -341,15 +379,25 @@ def build(now=None, fetch=None, sources=None, passcode=None, published=None, sid
 
     rows = []
 
+    # --- Learning Bot record (per feed): drives the main Kalshi / Polymarket rows ---
+    learn_obj = sources.get("learning")
+    if learn_obj is None and fetch:
+        for path in LEARNING_PATHS:
+            learn_obj = load("learning", path, timeout=15)
+            if learn_obj:
+                break
+    rows.extend(_prescreen_rows(learn_obj))
+
     # --- Kalshi Scanner (live precision site) ---
     prec_side = published.get("precision") or {}
     prec_rec = None
     if prec_side.get("all"):
         started = prec_side.get("started") or "2026-11-30"
-        prec_rec = _from_published_side(prec_side, "flat $1 at first-shown ask", period_from_iso(started))
+        prec_rec = _from_published_side(prec_side, "flat $1 at first-shown ask", FRESH_PERIOD)
     else:
         raw = load("precision", PRECISION_RECORD, "precision_record") or {}
         picks = list((raw.get("picks") or {}).values()) if isinstance(raw.get("picks"), dict) else (raw.get("picks") or [])
+        picks = [p for p in picks if _after_fresh(p.get("firstTs"))]  # fresh start
         w = sum(1 for p in picks if (p.get("status") or "") == "win")
         l = sum(1 for p in picks if (p.get("status") or "") == "loss")
         pending = sum(1 for p in picks if (p.get("status") or "") in ("open", "pending"))
@@ -368,15 +416,16 @@ def build(now=None, fetch=None, sources=None, passcode=None, published=None, sid
             ts = p.get("startTs")
             if ts and (first is None or int(ts) < first):
                 first = int(ts)
-        period = period_from_iso(datetime.fromtimestamp(first, PT).date().isoformat()) if first else "since Nov 30, 2026"
+        period = FRESH_PERIOD
         prec_rec = pack_record(w=w, l=l, pending=pending, pnl=round(pnl, 2) if pnl_n else None,
                                unit="flat $1 at first-shown ask", period=period)
         if raw.get("updatedAt"):
             prec_rec["updatedAt"] = raw.get("updatedAt")
+    prec_rec.pop("secondary", None)
     rows.append(row(
-        "kalshi-live", "scanners", "Kalshi Scanner", prec_rec,
+        "kalshi-live", "scanners", "Kalshi Scanner · raw ledger", prec_rec,
         url=URLS["kalshi-live"], status="live",
-        subtitle="Live Kalshi-ready short list",
+        subtitle="Every pick the live site showed, flat $1",
         accent="#047857", updated_at=(prec_rec or {}).get("updatedAt"),
         note="From the Precision Scanner ledger (this is the live Kalshi Scanner).",
     ))
@@ -386,16 +435,17 @@ def build(now=None, fetch=None, sources=None, passcode=None, published=None, sid
     if poly_side.get("all") or (poly_side.get("official") or {}).get("all"):
         poly_rec = _from_published_side(
             poly_side, "flat $1 · all published unique contracts",
-            "all-time published ledger",
+            FRESH_PERIOD,
         )
         updated = (poly_rec or {}).get("updatedAt") or ((poly_side.get("official") or {}).get("updatedAt"))
     else:
-        poly_rec = pack_record(unit="flat $1", period="all-time published ledger")
+        poly_rec = pack_record(unit="flat $1", period=FRESH_PERIOD)
         updated = None
+    poly_rec.pop("secondary", None)  # official scorecard is pre-reset history (shown separately, labeled)
     rows.append(row(
-        "poly", "scanners", "Polymarket Scanner", poly_rec,
+        "poly", "scanners", "Polymarket Scanner · raw ledger", poly_rec,
         url=URLS["poly"], status="live",
-        subtitle="Scorecard and published ledger",
+        subtitle="Every published unique contract, flat $1",
         accent="#1D4ED8", updated_at=updated,
     ))
 
@@ -404,12 +454,13 @@ def build(now=None, fetch=None, sources=None, passcode=None, published=None, sid
     if k_side.get("all"):
         k_rec = _from_published_side(
             k_side, "flat $1 · all published unique contracts",
-            "historical ledger · site retired",
+            FRESH_PERIOD + " · site retired",
         )
         k_updated = (k_rec or {}).get("updatedAt")
     else:
-        k_rec = pack_record(unit="flat $1", period="historical ledger · site retired")
+        k_rec = pack_record(unit="flat $1", period=FRESH_PERIOD + " · site retired")
         k_updated = None
+    k_rec.pop("secondary", None)
     rows.append(row(
         "kalshi-retired", "scanners", "Retired Kalshi Scanner", k_rec,
         url=None, status="retired",
@@ -445,7 +496,7 @@ def build(now=None, fetch=None, sources=None, passcode=None, published=None, sid
         period = rec.get("period")
         if rec.get("retired"):
             period = (period or "since Nov 29, 2026") + " · retired Dec 3, 2026"
-            rec["period"] = period
+        rec["period"] = (period or "since Nov 29, 2026") + " · " + BTC_NOTE
         rows.append(row(
             "btc-" + key, "btc", label, rec,
             url=URLS["btc"], status=status,
@@ -476,6 +527,7 @@ def build(now=None, fetch=None, sources=None, passcode=None, published=None, sid
             live_note = "Live ledger could not be decrypted this tick."
     if live_rec is None:
         live_rec = pack_record(unit="$50 baseline", period="since Dec 3, 3:11 PM PT")
+    live_rec["period"] = (live_rec.get("period") or "since Dec 3, 3:11 PM PT") + " · " + BTC_NOTE
     rows.append(row(
         "btc-live", "btc", "BTC bot · Live", live_rec,
         url=URLS["btc"], status=live_status,
@@ -485,24 +537,28 @@ def build(now=None, fetch=None, sources=None, passcode=None, published=None, sid
     ))
 
     # --- Learning Bot Pick Trading ---
-    learn_obj = sources.get("learning")
-    if learn_obj is None and fetch:
-        for path in LEARNING_PATHS:
-            learn_obj = load("learning", path, timeout=15)
-            if learn_obj:
-                break
-    learn_rec = _learning_from_obj(learn_obj)
+    learn_rec = None
+    if isinstance(learn_obj, dict) and isinstance(learn_obj.get("combined"), dict):
+        c = learn_obj["combined"]
+        learn_rec = pack_record(w=c.get("w"), l=c.get("l"), pending=c.get("open"), pnl=c.get("pnl") or 0,
+                                unit="$4 paper per passed pick", period=FRESH_PERIOD)
+        tr = learn_obj.get("trial") or {}
+        if tr.get("endPt"):
+            learn_rec["secondary"] = {"label": "Trial", "text": "Both feeds combined · 48h trial %s → %s · %s" % (
+                tr.get("startPt") or "", tr.get("endPt"), tr.get("status") or "")}
+    elif not (isinstance(learn_obj, dict) and learn_obj.get("feeds")):
+        learn_rec = _learning_from_obj(learn_obj)
     if learn_rec:
         rows.append(row(
             "learning-pick-trading", "learning", "Learning Bot · Pick Trading", learn_rec,
             url=URLS["learning"], status="live",
-            subtitle="Paper trades from both scanners",
+            subtitle="Combined total of the two feed rows above (paper only, no Kalshi key)",
             accent="#6D28D9",
         ))
     else:
         rows.append(row(
             "learning-pick-trading", "learning", "Learning Bot · Pick Trading",
-            pack_record(unit="paper", period="trial not started"),
+            pack_record(unit="paper", period=FRESH_PERIOD),
             url=None, status="starting",
             subtitle="Paper trades from both scanners",
             accent="#6D28D9",
@@ -517,7 +573,9 @@ def build(now=None, fetch=None, sources=None, passcode=None, published=None, sid
     ]
     return {
         "updatedAt": now.astimezone(PT).strftime("%a %b %-d · %-I:%M %p PT"),
-        "note": "Each number is pulled on the scoreboard's regular 30-minute tick from that project's published record. BTC Live is a summary only (record and realized P&L). TEST fills are not in that record.",
+        "freshStart": {"ts": FRESH_START_TS, "pt": FRESH_START_PT, "text": BANNER, "note": BANNER_NOTE,
+                       "btcNote": "Bitcoin bot rows: " + BTC_NOTE + "."},
+        "note": "Each number is pulled on the scoreboard's regular 30-minute tick from that project's published record. Kalshi Scanner and Polymarket Scanner (top rows) are each feed's own Learning Bot pre-screen and paper results; the raw ledgers are listed below them. BTC Live is a summary only (record and realized P&L). TEST fills are not in that record.",
         "groups": groups,
         "rows": rows,
     }
@@ -536,6 +594,7 @@ def public_review(board):
 
     return {
         "updatedAt": board.get("updatedAt"),
+        "freshStart": board.get("freshStart"),
         "note": board.get("note"),
         "rows": [clean(r) for r in (board.get("rows") or [])],
     }

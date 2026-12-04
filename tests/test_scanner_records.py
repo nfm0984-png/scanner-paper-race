@@ -109,11 +109,15 @@ class BuildBoardTest(unittest.TestCase):
             started_at="Sun Nov 29 · 10:53 AM PT", race_no=2,
         )
         by = {r["id"]: r for r in board["rows"]}
-        self.assertEqual(by["kalshi-live"]["name"], "Kalshi Scanner")
+        self.assertEqual(by["kalshi-live"]["name"], "Kalshi Scanner · raw ledger")
         self.assertEqual((by["kalshi-live"]["w"], by["kalshi-live"]["l"], by["kalshi-live"]["pnl"]), (21, 19, 0.89))
-        self.assertIn("Nov 30", by["kalshi-live"]["period"])
+        self.assertIn("Dec 4, 8:15 AM PT", by["kalshi-live"]["period"])
         self.assertEqual((by["poly"]["w"], by["poly"]["l"], by["poly"]["pnl"]), (1454, 1108, 54.7))
-        self.assertEqual(by["poly"]["secondary"]["pnl"], 435.02)
+        self.assertIsNone(by["poly"]["secondary"])  # official scorecard is pre-reset; shown separately
+        self.assertEqual(by["kalshi-prescreen"]["status"], "starting")
+        self.assertIn("not reset", by["btc-v2"]["period"])
+        self.assertIn("not reset", by["btc-live"]["period"])
+        self.assertIn("Bitcoin bot not reset", board["freshStart"]["text"])
         self.assertEqual(by["kalshi-retired"]["status"], "retired")
         self.assertEqual((by["race-poly"]["w"], by["race-poly"]["l"], by["race-poly"]["pnl"]), (35, 75, 7.13))
         self.assertEqual(by["race-poly"]["pending"], 2)
@@ -127,6 +131,25 @@ class BuildBoardTest(unittest.TestCase):
         self.assertNotIn("trades", review)
         self.assertTrue(all("trades" not in r for r in review["rows"]))
         self.assertEqual(len(review["rows"]), len(board["rows"]))
+
+    def test_fresh_rows_use_cutoff_records_and_learning_feeds(self):
+        sides = {"poly": {"all": {"w": 35, "l": 75, "pnl": 7.13}, "fresh": {"w": 1, "l": 0, "pnl": 2.5, "n": 1},
+                          "freshOpen": 2, "open": 5}}
+        learning = {"generatedPt": "Dec 4, 2026, 9:00 AM PT", "trial": {"startPt": "Dec 4, 2026, 8:15 AM PT", "endPt": "Dec 6, 2026, 8:15 AM PT", "status": "Running"},
+                    "feeds": {"kalshi_scanner": {"screened": 4, "passed": 1, "skipped": 3, "w": 0, "l": 0, "open": 1, "pnl": 0, "version": 1,
+                                                 "topSkip": {"reason": "verdict LEAN not in STRONG+GOOD", "n": 3}},
+                              "polymarket_scanner": {"screened": 20, "passed": 2, "skipped": 18, "w": 1, "l": 1, "open": 0, "pnl": -0.4, "version": 1}},
+                    "combined": {"w": 1, "l": 1, "open": 1, "pnl": -0.4}}
+        board = sr.build(now=datetime(2026, 12, 4, 9, 0, tzinfo=PT),
+                         sources={"published": {}, "sides": sides, "btc_state": {}, "learning": learning})
+        by = {r["id"]: r for r in board["rows"]}
+        self.assertEqual((by["race-poly"]["w"], by["race-poly"]["l"], by["race-poly"]["pending"]), (1, 0, 2))
+        self.assertEqual(by["kalshi-prescreen"]["name"], "Kalshi Scanner")
+        self.assertEqual(by["kalshi-prescreen"]["pending"], 1)
+        self.assertIn("4 screened · 1 passed · 3 skipped", by["kalshi-prescreen"]["secondary"]["text"])
+        self.assertEqual((by["poly-prescreen"]["w"], by["poly-prescreen"]["l"], by["poly-prescreen"]["pnl"]), (1, 1, -0.4))
+        self.assertEqual((by["learning-pick-trading"]["w"], by["learning-pick-trading"]["l"]), (1, 1))
+        self.assertEqual([r["id"] for r in board["rows"]][:2], ["kalshi-prescreen", "poly-prescreen"])
 
     def test_encrypted_live_without_key_is_unavailable_not_guessed(self):
         board = sr.build(now=datetime(2026, 12, 3, 22, 30, tzinfo=PT), sources={

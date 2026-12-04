@@ -11,6 +11,34 @@ import published_board as pb
 import race
 
 PT = ZoneInfo("America/Los_Angeles")
+_REAL_AFTER = pb._after_fresh
+
+
+def setUpModule():
+    # Legacy fixtures predate the Dec 4 fresh start; count them so the grading math stays tested.
+    pb._after_fresh = lambda ts: True
+
+
+def tearDownModule():
+    pb._after_fresh = _REAL_AFTER
+
+
+class FreshStartCutoffTest(unittest.TestCase):
+    def test_only_picks_first_shown_after_cutoff_count(self):
+        from fresh_start import FRESH_START_TS
+        pb._after_fresh = _REAL_AFTER
+        try:
+            rec = {"picks": {
+                "a": {"ticker": "KXNBAGAME-A", "side": "YES", "price": 0.5, "status": "win", "startTs": FRESH_START_TS + 9000, "firstTs": FRESH_START_TS - 60},
+                "b": {"ticker": "KXNBAGAME-B", "side": "YES", "price": 0.5, "status": "loss", "startTs": FRESH_START_TS + 9000, "firstTs": FRESH_START_TS + 60},
+                "c": {"ticker": "KXNBAGAME-C", "side": "YES", "price": 0.5, "status": "win", "startTs": FRESH_START_TS + 9000},
+            }}
+            board = pb.build(now=datetime(2026, 12, 4, 12, 0, tzinfo=PT), sources={"precision_record": rec})
+            a = board["precision"]["all"]
+            self.assertEqual((a["w"], a["l"]), (0, 1))
+            self.assertEqual(board["freshStartTs"], FRESH_START_TS)
+        finally:
+            pb._after_fresh = lambda ts: True
 
 
 class TestUnits(unittest.TestCase):

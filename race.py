@@ -152,6 +152,9 @@ def band_of(px) -> str:
     return "90¢+"
 
 
+from fresh_start import FRESH_START_TS  # noqa: E402  (Scoreboard counting cutoff only)
+
+
 # --------------------------------------------------------------------------- crypto
 def passcode():
     v = os.environ.get("KALSHI_SCANNER_PASSCODE") or ""
@@ -1465,6 +1468,9 @@ def side_summary(state, side, log_rows, agg, weights, info, notes):
         "change": round(eq - START_BAL, 2), "open": len([t for t in trades if t["status"] == "open"]),
         "openCost": round(sum(t["cost"] for t in trades if t["status"] == "open"), 2),
         "all": record(done), "singles": record(singles), "combos": record(combos),
+        # Scoreboard fresh start: only trades opened at/after Fri Dec 4, 8:15 AM PT (bankroll not reset)
+        "fresh": record([t for t in done if (t.get("openedAt") or 0) >= FRESH_START_TS]),
+        "freshOpen": len([t for t in trades if t["status"] == "open" and (t.get("openedAt") or 0) >= FRESH_START_TS]),
         "byDouble": split_by(singles, dbl), "byDoubleCombos": split_by(combos, dbl),
         "bySport": split_by(singles, lambda t: t.get("sport") or "Other"),
         "byBand": split_by(singles, lambda t: t.get("band") or "?"),

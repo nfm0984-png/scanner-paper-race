@@ -175,20 +175,24 @@
     const title = esc(key === "kalshi" ? "Kalshi side" : key === "poly" ? "Polymarket side" : ((s && s.name) || (key === "optimal" ? "Optimal (test lane)" : key)));
     const eq = (s.portfolio || {}).total ?? s.equity;
     const cash = (s.portfolio || {}).cash ?? s.cash;
-    const all = s.all || {};
+    const fresh = !!s.fresh;
+    const all = s.fresh || s.all || {};
     const today = s.today || {};
     const last7 = s.last7rec || {};
+    const openN = fresh ? (s.freshOpen || 0) : (s.open || 0);
+    const preOpen = Math.max(0, (s.open || 0) - openN);
     return `<article class="board-lane ${cl}${isLeader ? " leader" : ""}">
       <div class="board-name"><h2>${title}</h2>${isLeader ? '<span class="pill-leader">LEADER</span>' : (key === "optimal" ? '<span class="pill-test">TEST LANE</span>' : "")}</div>
       <div class="wl-big">${rec(all)}</div>
-      <div class="wl-sub">${(all.n || 0)} settled · ${s.open || 0} open</div>
+      <div class="wl-sub">${(all.n || 0)} settled · ${openN} open${fresh ? " · since Fri Dec 4, 8:15 AM PT" : ""}</div>
       <div class="board-grid">
         <div><span>Net P&amp;L</span><b class="${cls(all.pnl)}">${signed(all.pnl)}</b></div>
         <div><span>ROI</span><b class="${cls(all.roi)}">${roi(all)}</b></div>
         <div><span>Bankroll</span><b class="${cls((eq || 0) - 100)}">${money(eq)}</b></div>
         <div><span>Cash</span><b>${money(cash)}</b></div>
-        <div><span>Today</span><b>${recFull(today)}${today.pnl != null ? ` <span class="${cls(today.pnl)}">${signed(today.pnl)}</span>` : ""}</b></div>
-        <div><span>Last 7 days</span><b>${recFull(last7)} · ${streakTxt(s.streak)} streak</b>${spark(s.last7)}</div>
+        ${fresh ? `<div><span>Opened before 8:15</span><b>${preOpen} open · not counted</b></div>
+        <div><span>Bankroll</span><b>Not reset (paper race keeps running)</b></div>` : `<div><span>Today</span><b>${recFull(today)}${today.pnl != null ? ` <span class="${cls(today.pnl)}">${signed(today.pnl)}</span>` : ""}</b></div>
+        <div><span>Last 7 days</span><b>${recFull(last7)} · ${streakTxt(s.streak)} streak</b>${spark(s.last7)}</div>`}
       </div>
     </article>`;
   }
@@ -336,8 +340,11 @@
           <td class="rec-period">${periodCell(r)}</td>
         </tr>`).join("")}</table></div></div>`;
     };
+    const FS = B.freshStart;
+    const banner = FS ? `<div class="fresh-banner" style="margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46"><b style="display:block;font-size:15px">${esc(FS.text)}</b><span style="font-size:12.5px">${esc(FS.note || "")} ${esc(FS.btcNote || "")}</span></div>` : "";
     return `<div class="records-board">
       <div class="scoreboard-kicker">All records · pulled every 30 minutes from each site</div>
+      ${banner}
       ${groups.map(block).join("")}
       <p class="note" style="margin:8px 2px 0">${esc(B.note || "Each number is pulled on the scoreboard tick from that project's published record.")} Updated ${esc(B.updatedAt || D.updatedAt || "—")}.</p>
     </div>`;
@@ -353,7 +360,7 @@
       <div class="scoreboard-kicker" style="margin-top:18px">Paper race · $100 lanes · Race ${D.race || 0}</div>
       <div class="board-lanes">${laneCard("kalshi", K, kLead)}${laneCard("poly", P, pLead)}${laneCard("optimal", O, oLead)}</div>
       <p class="note" style="margin:8px 2px 0">${lead === "Tied" ? "Race lanes are tied on bankroll." : esc(lead) + " leads the paper race by " + money(gap) + " of bankroll (cash + open positions)."} Optimal is a test lane and does not change the two scanners.</p>
-      <div class="scoreboard-kicker" style="margin-top:18px">Official daily scorecards · retired Kalshi Scanner and Polymarket Scanner</div>
+      <div class="scoreboard-kicker" style="margin-top:18px">Official daily scorecards · retired Kalshi Scanner and Polymarket Scanner · pre-reset history (not part of the fresh start)</div>
       <div class="off-row">${officialCard("kalshi", Pub.kalshi)}${officialCard("poly", Pub.poly)}</div>
       <p class="note" style="margin:8px 2px 0">Today / Yesterday / Week / All official cards come from each site's public scorecard.json history. Official cards begin ${esc(((Pub.kalshi || {}).official || {}).history && ((Pub.kalshi || {}).official.history[0] || {}).date || "when daily cards started")}. The “what's working” board below uses the full published ledgers at a common flat $1 so the two scanners are comparable.</p>
       ${helperStrip()}

@@ -14,6 +14,7 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 PT = ZoneInfo("America/Los_Angeles")
+from fresh_start import FRESH_START_TS, FRESH_START_PT, after as _after_fresh
 PX_MIN, PX_MAX = 0.03, 0.97
 WORK_N = 8  # all-time highlight minimum
 WORK_N_WEEK = 5
@@ -403,6 +404,7 @@ def _norm_kalshi(row):
         "ticker": (row.get("ticker") or "").upper(),
         "sideBet": (row.get("side") or "").upper(),
         "startTs": int(st) if st else None,
+        "firstTs": int(row["firstTs"]) if row.get("firstTs") else None,
         "key": "%s|%s|%s" % (dt or "", (row.get("ticker") or "").upper(), (row.get("side") or "").upper()),
     }
 
@@ -428,6 +430,7 @@ def _norm_precision(row):
         "combo": bool(row.get("combo")), "sport": sport, "tabs": tabs, "agree": int(row.get("agree") or 1),
         "capper": "", "band": band_of(px) if px is not None else "?", "ticker": (row.get("ticker") or "").upper(),
         "sideBet": (row.get("side") or "").upper(), "startTs": int(st) if st else None,
+        "firstTs": int(row["firstTs"]) if row.get("firstTs") else None,
         "key": "%s|%s|%s" % (dt or "", (row.get("ticker") or "").upper(), (row.get("side") or "").upper()),
         "verdict": row.get("verdict"),
     }
@@ -490,6 +493,7 @@ def _norm_poly(row, year_hint):
         "ticker": ticker.upper(),
         "sideBet": (row.get("side") or row.get("yesNo") or "").upper(),
         "startTs": int(st.timestamp()) if st else None,
+        "firstTs": int(row["first_seen"]) if row.get("first_seen") else None,
         "key": "%s|%s|%s|%s" % (dt or "", ticker.upper() or label[:80], (row.get("side") or "").upper(), agree),
         "label": label[:80],
     }
@@ -662,8 +666,12 @@ def build(now=None, fetch=None, sources=None):
     p_card = load("poly", POLY_SCORECARD) if not sources else (sources.get("poly_card") or {})
     x_rec = load("precision", PRECISION_RECORD) if not sources else (sources.get("precision_record") or {})
 
+    # Fresh start: only picks the scanner first showed at/after 8:15 AM PT Dec 4 count.
+    def fresh(rows):
+        return [p for p in rows if p and _after_fresh(p.get("firstTs"))]
+
     k_raw = [_norm_kalshi(r) for r in (k_rec.get("picks") or {}).values()]
-    k_raw = [p for p in k_raw if p]
+    k_raw = fresh(k_raw)
     k_uniq = _dedupe(k_raw)
 
     raw_poly = p_hist.get("picks") or {}
@@ -674,12 +682,14 @@ def build(now=None, fetch=None, sources=None):
         n = _norm_poly(r, year_hint)
         if n:
             p_raw.append(n)
+    p_raw = fresh(p_raw)
     p_uniq = _dedupe(p_raw)
 
     kalshi = side_report(k_uniq, k_raw, today, k_card, "Kalshi Scanner", 1)
     poly = side_report(p_uniq, p_raw, today, p_card, "Polymarket Scanner", 100)
     x_raw = [_norm_precision(r) for r in (x_rec.get("picks") or {}).values()]
-    x_uniq = _dedupe([p for p in x_raw if p])
+    x_raw = fresh(x_raw)
+    x_uniq = _dedupe(x_raw)
     precision = side_report(x_uniq, x_raw, today, {}, "Precision Scanner", 1)
     precision["byVerdict"] = _split(x_uniq, lambda p: p.get("verdict") or "?", min_n=WORK_N)
     precision["started"] = min([p["date"] for p in x_uniq if p.get("date")] or [None]) if x_uniq else None
@@ -714,8 +724,9 @@ def build(now=None, fetch=None, sources=None):
         pub_gap = round(p_pnl - k_pnl, 2)
 
     return {
+        "freshStartTs": FRESH_START_TS, "freshStartPt": FRESH_START_PT,
         "updatedAt": now.astimezone(PT).strftime("%a %b %-d · %-I:%M %p PT"),
-        "note": "Every unique contract the scanners published, graded at flat $1 at the first-shown Kalshi price. Does not change which picks the scanners show or how the paper race bets. Official Polymarket daily cards use the same units × $100; the official row keeps those published dollars and also shows the $1 equivalent. Coming Up and Ranked share the same Kalshi published pool. Polymarket history is tagged with the scan list at the time (Top 20, Fun, and the older lists). Capper rows can count a shared pick more than once.",
+        "note": "Fresh start: only picks first shown at or after Fri Dec 4, 8:15 AM PT count. Every unique contract the scanners published, graded at flat $1 at the first-shown Kalshi price. Does not change which picks the scanners show or how the paper race bets. Official Polymarket daily cards use the same units × $100; the official row keeps those published dollars and also shows the $1 equivalent. Coming Up and Ranked share the same Kalshi published pool. Polymarket history is tagged with the scan list at the time (Top 20, Fun, and the older lists). Capper rows can count a shared pick more than once.",
         "unit": "flat $1",
         "leader": pub_leader,
         "gap": pub_gap,
