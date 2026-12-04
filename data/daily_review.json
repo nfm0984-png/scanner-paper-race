@@ -1,6 +1,6 @@
 {
- "generatedAt": "Fri Dec 4 \u00b7 1:40 AM PT",
- "ts": 1796377222,
+ "generatedAt": "Fri Dec 4 \u00b7 2:12 AM PT",
+ "ts": 1796379147,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -2687,7 +2687,7 @@
   "mostPrecise": "Precision Scanner"
  },
  "allRecords": {
-  "updatedAt": "Fri Dec 4 \u00b7 1:40 AM PT",
+  "updatedAt": "Fri Dec 4 \u00b7 2:12 AM PT",
   "note": "Each number is pulled on the scoreboard's regular 30-minute tick from that project's published record. BTC Live is a summary only (record and realized P&L). TEST fills are not in that record.",
   "rows": [
    {
@@ -2798,15 +2798,15 @@
     "name": "BTC bot \u00b7 Paper V2",
     "subtitle": "Version 2.2",
     "status": "live",
-    "w": 34,
+    "w": 35,
     "l": 10,
     "pending": 0,
-    "n": 44,
-    "winRate": 77.3,
-    "pnl": 80.43,
+    "n": 45,
+    "winRate": 77.8,
+    "pnl": 85.02,
     "unit": "$100 paper",
     "period": "since Nov 29, 2026",
-    "equity": 180.43,
+    "equity": 185.02,
     "note": "STRICT + FAIR VALUE \u00b7 v23"
    },
    {
