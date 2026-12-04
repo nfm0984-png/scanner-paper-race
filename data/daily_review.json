@@ -1,6 +1,6 @@
 {
- "generatedAt": "Fri Dec 4 \u00b7 9:05 AM PT",
- "ts": 1796403958,
+ "generatedAt": "Fri Dec 4 \u00b7 9:46 AM PT",
+ "ts": 1796406406,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -167,7 +167,7 @@
    "name": "Polymarket Scanner",
    "mode": "full",
    "equity": 107.13,
-   "cash": 85.96,
+   "cash": 83.82,
    "change": 7.13,
    "record": {
     "n": 110,
@@ -199,7 +199,7 @@
     "pnl": 7.13,
     "roi": 2.6
    },
-   "open": 8,
+   "open": 9,
    "today": {
     "n": 0,
     "w": 0,
@@ -1512,20 +1512,20 @@
   "precision": {
    "name": "Precision Scanner",
    "all": {
-    "n": 0,
+    "n": 1,
     "w": 0,
     "l": 0,
-    "pending": 0,
+    "pending": 1,
     "pnl": null,
     "staked": 0.0,
     "roi": null,
     "verdict": "thin"
    },
    "today": {
-    "n": 0,
+    "n": 1,
     "w": 0,
     "l": 0,
-    "pending": 0,
+    "pending": 1,
     "pnl": null,
     "staked": 0.0,
     "roi": null,
@@ -1542,20 +1542,80 @@
     "verdict": "thin"
    },
    "week": {
-    "n": 0,
+    "n": 1,
     "w": 0,
     "l": 0,
-    "pending": 0,
+    "pending": 1,
     "pnl": null,
     "staked": 0.0,
     "roi": null,
     "verdict": "thin"
    },
-   "byTab": [],
-   "bySport": [],
-   "byBand": [],
-   "byAgree": [],
-   "byKind": [],
+   "byTab": [
+    {
+     "n": 1,
+     "w": 0,
+     "l": 0,
+     "pending": 1,
+     "pnl": null,
+     "staked": 0.0,
+     "roi": null,
+     "verdict": "thin",
+     "label": "e-lead"
+    }
+   ],
+   "bySport": [
+    {
+     "n": 1,
+     "w": 0,
+     "l": 0,
+     "pending": 1,
+     "pnl": null,
+     "staked": 0.0,
+     "roi": null,
+     "verdict": "thin",
+     "label": "NBA"
+    }
+   ],
+   "byBand": [
+    {
+     "n": 1,
+     "w": 0,
+     "l": 0,
+     "pending": 1,
+     "pnl": null,
+     "staked": 0.0,
+     "roi": null,
+     "verdict": "thin",
+     "label": "40\u201354\u00a2"
+    }
+   ],
+   "byAgree": [
+    {
+     "n": 1,
+     "w": 0,
+     "l": 0,
+     "pending": 1,
+     "pnl": null,
+     "staked": 0.0,
+     "roi": null,
+     "verdict": "thin",
+     "label": "Single capper"
+    }
+   ],
+   "byKind": [
+    {
+     "n": 1,
+     "w": 0,
+     "l": 0,
+     "pending": 1,
+     "pnl": null,
+     "staked": 0.0,
+     "roi": null,
+     "verdict": "thin",
+     "label": "Singles"
+    }
+   ],
    "trend": [
     {
      "n": 0,
@@ -1624,10 +1684,10 @@
      "date": "2026-12-03"
     },
     {
-     "n": 0,
+     "n": 1,
      "w": 0,
      "l": 0,
-     "pending": 0,
+     "pending": 1,
      "pnl": null,
      "staked": 0.0,
      "roi": null,
@@ -1642,10 +1702,10 @@
    "working": [],
    "notWorking": [],
    "counts": {
-    "raw": 0,
-    "unique": 0,
+    "raw": 1,
+    "unique": 1,
     "graded": 0,
-    "pending": 0
+    "pending": 1
    },
    "unit": "Flat $1 at the first-shown Kalshi price",
    "official": {
@@ -1692,7 +1752,7 @@
   "mostPrecise": null
  },
  "allRecords": {
-  "updatedAt": "Fri Dec 4 \u00b7 9:05 AM PT",
+  "updatedAt": "Fri Dec 4 \u00b7 9:46 AM PT",
   "freshStart": {
    "ts": 1796400900,
    "pt": "Fri Dec 4, 8:15 AM PT",
@@ -1744,8 +1804,8 @@
     "status": "live",
     "w": 0,
     "l": 0,
-    "pending": 0,
-    "n": 0,
+    "pending": 1,
+    "n": 1,
     "winRate": null,
     "pnl": null,
     "unit": "flat $1 at first-shown ask",
@@ -1812,8 +1872,8 @@
     "status": "live",
     "w": 0,
     "l": 0,
-    "pending": 3,
-    "n": 3,
+    "pending": 4,
+    "n": 4,
     "winRate": null,
     "pnl": 0.0,
     "unit": "$100 paper race (bankroll not reset)",
@@ -1844,15 +1904,15 @@
     "name": "BTC bot \u00b7 Paper V2",
     "subtitle": "Version 2.2",
     "status": "live",
-    "w": 35,
+    "w": 36,
     "l": 12,
     "pending": 0,
-    "n": 47,
-    "winRate": 74.5,
-    "pnl": 76.57,
+    "n": 48,
+    "winRate": 75.0,
+    "pnl": 80.03,
     "unit": "$100 paper",
     "period": "since Nov 29, 2026 \u00b7 running since start (not reset)",
-    "equity": 176.57,
+    "equity": 180.03,
     "note": "STRICT + FAIR VALUE \u00b7 v24"
    },
    {
@@ -1878,15 +1938,15 @@
     "name": "BTC bot \u00b7 Live",
     "subtitle": "Real money \u00b7 $50 baseline",
     "status": "live-money",
-    "w": 1,
+    "w": 2,
     "l": 1,
     "pending": 0,
-    "n": 2,
-    "winRate": 50.0,
-    "pnl": -2.48,
+    "n": 3,
+    "winRate": 66.7,
+    "pnl": 0.55,
     "unit": "$50 baseline",
     "period": "since Dec 3, 3:11 PM PT \u00b7 running since start (not reset)",
-    "equity": 47.52,
+    "equity": 50.55,
     "note": "A 22\u00a2 test fill (\u2212$0.23) is listed as TEST, not in this record."
    },
    {
