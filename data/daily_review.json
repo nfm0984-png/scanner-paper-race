@@ -1,6 +1,6 @@
 {
- "generatedAt": "Thu Dec 3 \u00b7 7:29 PM PT",
- "ts": 1796354941,
+ "generatedAt": "Thu Dec 3 \u00b7 7:57 PM PT",
+ "ts": 1796356622,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -176,18 +176,18 @@
   "poly": {
    "name": "Polymarket Scanner",
    "mode": "full",
-   "equity": 107.01,
-   "cash": 88.21,
-   "change": 7.01,
+   "equity": 110.91,
+   "cash": 93.92,
+   "change": 10.91,
    "record": {
-    "n": 105,
-    "w": 33,
+    "n": 106,
+    "w": 34,
     "l": 72,
     "p": 0,
     "co": 6,
-    "staked": 256.51,
-    "pnl": 7.01,
-    "roi": 2.7
+    "staked": 258.32,
+    "pnl": 10.91,
+    "roi": 4.2
    },
    "singles": {
     "n": 0,
@@ -200,45 +200,45 @@
     "roi": null
    },
    "combos": {
-    "n": 105,
-    "w": 33,
+    "n": 106,
+    "w": 34,
     "l": 72,
     "p": 0,
     "co": 6,
-    "staked": 256.51,
-    "pnl": 7.01,
-    "roi": 2.7
+    "staked": 258.32,
+    "pnl": 10.91,
+    "roi": 4.2
    },
-   "open": 7,
+   "open": 6,
    "today": {
-    "n": 15,
-    "w": 4,
+    "n": 16,
+    "w": 5,
     "l": 11,
     "p": 0,
     "co": 0,
-    "staked": 34.86,
-    "pnl": 6.24,
-    "roi": 17.9
+    "staked": 36.67,
+    "pnl": 10.14,
+    "roi": 27.7
    },
    "last24h": {
-    "n": 22,
-    "w": 6,
+    "n": 23,
+    "w": 7,
     "l": 16,
     "p": 0,
     "co": 0,
-    "staked": 55.43,
-    "pnl": 2.91,
-    "roi": 5.2
+    "staked": 57.24,
+    "pnl": 6.81,
+    "roi": 11.9
    },
    "last7rec": {
-    "n": 105,
-    "w": 33,
+    "n": 106,
+    "w": 34,
     "l": 72,
     "p": 0,
     "co": 6,
-    "staked": 256.51,
-    "pnl": 7.01,
-    "roi": 2.7
+    "staked": 258.32,
+    "pnl": 10.91,
+    "roi": 4.2
    },
    "last7": [
     {
@@ -308,20 +308,20 @@
      "date": "2026-12-02"
     },
     {
-     "n": 15,
-     "w": 4,
+     "n": 16,
+     "w": 5,
      "l": 11,
      "p": 0,
      "co": 0,
-     "staked": 34.86,
-     "pnl": 6.24,
-     "roi": 17.9,
+     "staked": 36.67,
+     "pnl": 10.14,
+     "roi": 27.7,
      "date": "2026-12-03"
     }
    ],
    "streak": {
-    "result": "L",
-    "n": 4
+    "result": "W",
+    "n": 1
    },
    "byDouble": {},
    "bySport": {},
@@ -364,12 +364,12 @@
      "active": true
     },
     {
-     "feature": "sport:NBA",
-     "n": 68,
-     "w": 33,
-     "l": 35,
-     "meanRoi": -0.109,
-     "weight": 0.958,
+     "feature": "double:yes",
+     "n": 103,
+     "w": 63,
+     "l": 40,
+     "meanRoi": 0.103,
+     "weight": 1.043,
      "active": true
     },
     {
@@ -382,15 +382,6 @@
      "active": true
     },
     {
-     "feature": "double:yes",
-     "n": 102,
-     "w": 62,
-     "l": 40,
-     "meanRoi": 0.098,
-     "weight": 1.041,
-     "active": true
-    },
-    {
      "feature": "sport:NFL",
      "n": 41,
      "w": 25,
@@ -398,19 +389,19 @@
      "meanRoi": 0.123,
      "weight": 1.041,
      "active": true
+    },
+    {
+     "feature": "sport:NBA",
+     "n": 69,
+     "w": 34,
+     "l": 35,
+     "meanRoi": -0.098,
+     "weight": 0.962,
+     "active": true
     }
    ],
    "activeCapperWeights": 9,
    "settledLast24h": [
-    {
-     "label": "Legacy + Over 2.5",
-     "kind": "combo",
-     "sport": "Esports/Soccer",
-     "entry": 0.204,
-     "result": "loss",
-     "pnl": -2.26,
-     "double": false
-    },
     {
      "label": "Over 2.5 + Minnesota wins by over 4.5 points",
      "kind": "combo",
@@ -436,6 +427,15 @@
      "entry": 0.3111,
      "result": "loss",
      "pnl": -1.81,
+     "double": false
+    },
+    {
+     "label": "Cavaliers + Wizards +10.5",
+     "kind": "combo",
+     "sport": "NBA",
+     "entry": 0.3172,
+     "result": "win",
+     "pnl": 3.9,
      "double": false
     },
     {
@@ -825,7 +825,7 @@
   }
  ],
  "leader": "Polymarket Scanner",
- "gap": 4.84,
+ "gap": 8.74,
  "cashoutHelper": {
   "rule": "lock-profit: one leg won, combo >= 1.5x cost, last leg down 8c to <= 60c",
   "sold": 6,
