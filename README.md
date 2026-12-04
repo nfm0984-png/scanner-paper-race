@@ -10,6 +10,8 @@ Dashboard: https://nfm0984-png.github.io/scanner-paper-race/
 
 **Scoreboard lanes (flat $1):** Kalshi Scanner, Polymarket Scanner and the Precision Scanner (https://nfm0984-png.github.io/precision-scanner/, ledger `data/precision_record.json` in nfm0984-png/precision-scanner), plus a "which scanner is most precise" ROI-per-pick board. The Precision lane is scoreboard-only (no $100 paper bankroll yet).
 
+**All records** (top of the page, refreshed each tick): the live Kalshi Scanner (precision-scanner), the Polymarket Scanner scorecard and ledger, the retired Kalshi Scanner ledger, the $100 paper-race lanes, BTC bot paper V1 and V2 plus the real-money Live record (summary only; TEST fills excluded), and a Learning Bot Pick Trading row (shows "starting" until that site publishes a record).
+
 ## How it runs
 - GitHub Actions every 30 minutes (`.github/workflows/race.yml`), with backup crons.
 - Reads each scanner's encrypted `data.json` in memory with the `KALSHI_SCANNER_PASSCODE` Actions secret,

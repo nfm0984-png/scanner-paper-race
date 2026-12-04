@@ -172,7 +172,7 @@
   };
   function laneCard(key, s, isLeader) {
     const cl = key === "kalshi" ? "k" : key === "poly" ? "p" : "o";
-    const title = esc((s && s.name) || (key === "optimal" ? "Optimal (test lane)" : key));
+    const title = esc(key === "kalshi" ? "Kalshi side" : key === "poly" ? "Polymarket side" : ((s && s.name) || (key === "optimal" ? "Optimal (test lane)" : key)));
     const eq = (s.portfolio || {}).total ?? s.equity;
     const cash = (s.portfolio || {}).cash ?? s.cash;
     const all = s.all || {};
@@ -204,7 +204,8 @@
     const note = key === "poly" ? "Official card is flat $100; $1 equivalent in parentheses on all-time." : "Official card is flat $1 at the first shown price.";
     const all = off.all || {};
     const allExtra = key === "poly" && all.pnl != null ? ` <span class="muted">(${signed(all.pnl1)} at $1)</span>` : "";
-    return `<div class="off-card ${cl}"><h3>${esc((side && side.name) || key)}</h3>
+    const offName = key === "kalshi" ? "Retired Kalshi Scanner" : ((side && side.name) || key);
+    return `<div class="off-card ${cl}"><h3>${esc(offName)}</h3>
       <div class="off-grid">
         <div><span>Today</span>${officialCell(off.today, key === "poly")}</div>
         <div><span>Yesterday</span>${officialCell(off.yesterday, key === "poly")}</div>
@@ -236,7 +237,7 @@
   function pubSide(key, s) {
     const all = (s && s.all) || {};
     return `<div class="pub-card">
-      <div class="board-name"><h2 style="margin:0;font-size:16px;color:${key === "kalshi" ? "#5B21B6" : key === "precision" ? "#047857" : "#1D4ED8"}">${esc((s && s.name) || key)}</h2>${verdictTag(all.verdict)}</div>
+      <div class="board-name"><h2 style="margin:0;font-size:16px;color:${key === "kalshi" ? "#5B21B6" : key === "precision" ? "#047857" : "#1D4ED8"}">${esc(key === "kalshi" ? "Retired Kalshi Scanner" : key === "precision" ? "Kalshi Scanner" : ((s && s.name) || key))}</h2>${verdictTag(all.verdict)}</div>
       <div class="wl-big" style="font-size:32px">${rec(all)}</div>
       <div class="wl-sub">All published unique contracts · ${signed(all.pnl)} · ${roi(all)} at flat $1 · ${(s.counts || {}).graded || 0} graded, ${(s.counts || {}).pending || 0} pending</div>
       <div class="board-grid" style="margin-bottom:8px">
@@ -276,23 +277,83 @@
     if (!rows.length) return "";
     const col = { "Kalshi Scanner": "#7C3AED", "Polymarket Scanner": "#2563EB", "Precision Scanner": "#10B981" };
     const url = { "Polymarket Scanner": "https://nfm0984-png.github.io/whale-scanner-kexg2auz/", "Precision Scanner": "https://nfm0984-png.github.io/precision-scanner/" };
-    return `<div class="precise-board"><div class="pb-head"><div><div class="pb-kicker">Which scanner is most precise?</div><div class="pb-title">${Pub.mostPrecise ? esc(Pub.mostPrecise) + " leads on ROI per pick" : "Not enough graded picks yet"}</div></div><div class="pb-unit">flat $1 · every published pick</div></div>
+    const showName = (n) => n === "Precision Scanner" ? "Kalshi Scanner" : n === "Kalshi Scanner" ? "Retired Kalshi" : (n || "").replace(" Scanner", "");
+    const leadName = Pub.mostPrecise === "Precision Scanner" ? "Kalshi Scanner" : Pub.mostPrecise === "Kalshi Scanner" ? "Retired Kalshi" : Pub.mostPrecise;
+    return `<div class="precise-board"><div class="pb-head"><div><div class="pb-kicker">Which scanner is most precise?</div><div class="pb-title">${leadName ? esc(leadName) + " leads on ROI per pick" : "Not enough graded picks yet"}</div></div><div class="pb-unit">flat $1 · every published pick</div></div>
       <div class="pb-tiles">${rows.map((r) => { const href = url[r.name]; const tag = href ? "a" : "div"; const link = href ? ` href="${href}" target="_blank" rel="noopener"` : ""; return `<${tag} class="pb-tile${r.name === Pub.mostPrecise ? " lead" : ""}"${link} style="--c:${col[r.name] || "#64748B"}">
-        <div class="pb-name">${esc(r.name.replace(" Scanner", ""))}${r.name === Pub.mostPrecise ? " 🎯" : ""}</div>
+        <div class="pb-name">${esc(showName(r.name))}${r.name === Pub.mostPrecise ? " 🎯" : ""}</div>
         <div class="pb-roi ${r.roi == null ? "" : r.roi >= 0 ? "pos" : "neg"}">${r.roi == null ? "—" : (r.roi > 0 ? "+" : "") + r.roi + "%"}</div>
         <div class="pb-sub">${r.w || 0}–${r.l || 0} · ${r.graded || 0} graded · ${r.pnl == null ? "$0.00" : signed(r.pnl)}</div></${tag}>`; }).join("")}</div>
       <p class="pb-note">ROI per graded pick at a flat $1 is the fair comparison — Precision started Nov 30 2026, so its totals are small until it has 10+ graded picks.</p></div>`;
   }
+  function allRecordsBoard() {
+    const B = D.allRecords || {};
+    const rows = B.rows || [];
+    if (!rows.length) return `<div class="records-board"><div class="scoreboard-kicker">All records · pulled every 30 minutes from each site</div><p class="note">Records will appear on the next scoreboard update.</p></div>`;
+    const groups = B.groups || [];
+    const byG = {};
+    rows.forEach((r) => { (byG[r.group] = byG[r.group] || []).push(r); });
+    const pill = (r) => {
+      if (r.status === "live-money") return '<span class="pill-real">REAL MONEY</span>';
+      if (r.status === "retired") return '<span class="pill-retired">RETIRED</span>';
+      if (r.status === "test") return '<span class="pill-test">TEST LANE</span>';
+      if (r.status === "starting") return '<span class="pill-retired">STARTING</span>';
+      return "";
+    };
+    const nameCell = (r) => {
+      const title = r.url ? `<a class="rec-link" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>` : `<span class="rec-link">${esc(r.name)}</span>`;
+      return `<div class="rec-name">${title}${pill(r)}${r.subtitle ? `<span class="rec-sub">${esc(r.subtitle)}</span>` : ""}</div>`;
+    };
+    const recCell = (r) => {
+      if (r.status === "starting") return '<span class="rec-starting">starting</span>';
+      if (r.status === "unavailable") return '<span class="rec-starting">unavailable</span>';
+      const pend = r.pending ? ` <span class="muted">· ${r.pending} open</span>` : "";
+      return `${r.w || 0}–${r.l || 0}${pend}`;
+    };
+    const pnlCell = (r) => {
+      if (r.status === "starting" || r.status === "unavailable") return "—";
+      return `<span class="${cls(r.pnl)}">${signed(r.pnl)}</span>${r.unit ? `<div class="rec-unit">${esc(r.unit)}</div>` : ""}`;
+    };
+    const wrCell = (r) => (r.status === "starting" || r.status === "unavailable" || r.winRate == null) ? "—" : (r.winRate + "%");
+    const periodCell = (r) => {
+      if (r.status === "starting") return '<span class="rec-starting">starting</span>';
+      const bits = [];
+      if (r.period) bits.push(esc(r.period));
+      if (r.secondary && r.secondary.text) bits.push(`<div class="rec-unit">${esc(r.secondary.text)}</div>`);
+      if (r.status === "live-money" && r.note) bits.push(`<div class="rec-unit">${esc(r.note)}</div>`);
+      return bits.join("") || "—";
+    };
+    const block = (g) => {
+      const list = byG[g.id] || [];
+      if (!list.length) return "";
+      return `<div class="rec-group"><div class="scoreboard-kicker">${esc(g.label)}</div>
+        <div class="rec-table-wrap"><table class="t rec-table"><tr><th>Book</th><th>Record</th><th>Win rate</th><th>P&amp;L</th><th>Period</th></tr>
+        ${list.map((r) => `<tr class="rec-${esc(r.status || "")}">
+          <td>${nameCell(r)}</td>
+          <td class="rec-wl">${recCell(r)}</td>
+          <td>${wrCell(r)}</td>
+          <td>${pnlCell(r)}</td>
+          <td class="rec-period">${periodCell(r)}</td>
+        </tr>`).join("")}</table></div></div>`;
+    };
+    return `<div class="records-board">
+      <div class="scoreboard-kicker">All records · pulled every 30 minutes from each site</div>
+      ${groups.map(block).join("")}
+      <p class="note" style="margin:8px 2px 0">${esc(B.note || "Each number is pulled on the scoreboard tick from that project's published record.")} Updated ${esc(B.updatedAt || D.updatedAt || "—")}.</p>
+    </div>`;
+  }
   function scoreboardBlock() {
+
     const Pub = D.published || {};
     const kLead = lead === "Kalshi" || lead === "Kalshi Scanner";
     const pLead = lead === "Polymarket" || lead === "Polymarket Scanner";
     const oLead = lead === "Optimal";
     return `<div class="scoreboard">
-      <div class="scoreboard-kicker">Paper race · $100 lanes · Race ${D.race || 0}</div>
+      ${allRecordsBoard()}
+      <div class="scoreboard-kicker" style="margin-top:18px">Paper race · $100 lanes · Race ${D.race || 0}</div>
       <div class="board-lanes">${laneCard("kalshi", K, kLead)}${laneCard("poly", P, pLead)}${laneCard("optimal", O, oLead)}</div>
       <p class="note" style="margin:8px 2px 0">${lead === "Tied" ? "Race lanes are tied on bankroll." : esc(lead) + " leads the paper race by " + money(gap) + " of bankroll (cash + open positions)."} Optimal is a test lane and does not change the two scanners.</p>
-      <div class="scoreboard-kicker" style="margin-top:18px">Official daily scorecards · every unique contract the scanners published</div>
+      <div class="scoreboard-kicker" style="margin-top:18px">Official daily scorecards · retired Kalshi Scanner and Polymarket Scanner</div>
       <div class="off-row">${officialCard("kalshi", Pub.kalshi)}${officialCard("poly", Pub.poly)}</div>
       <p class="note" style="margin:8px 2px 0">Today / Yesterday / Week / All official cards come from each site's public scorecard.json history. Official cards begin ${esc(((Pub.kalshi || {}).official || {}).history && ((Pub.kalshi || {}).official.history[0] || {}).date || "when daily cards started")}. The “what's working” board below uses the full published ledgers at a common flat $1 so the two scanners are comparable.</p>
       ${helperStrip()}
@@ -306,8 +367,11 @@
   const R = D.rules || {};
   document.getElementById("root").innerHTML = `<div class="wrap">
     <header class="hero"><div class="hero-row"><div class="hero-copy"><div class="hero-kicker">Paper money only · updates on GitHub every 30 min</div><h1>Scanner Scoreboard</h1>
-      <p class="hero-sub">Kalshi Scanner vs Polymarket Scanner vs Precision Scanner — a scoreboard of every pick all three publish, plus the $100 paper race (and an Optimal test lane). The point is to see what is working and what isn't. Nothing here changes live pick logic or places a real bet.</p></div>
-      <div class="hero-live"><div class="hero-live-label">Updated</div><div class="hero-refresh" style="font-size:15px;color:#fff;font-weight:800">${esc(D.updatedAt || "—")}</div><div class="hero-refresh">Race ${D.race || 0} started ${esc(D.startedAt || "—")}</div></div></div></header>
+      <p class="hero-sub">Every scanner's current record in one place — the live Kalshi Scanner, the Polymarket Scanner, the $100 paper race, the BTC bot (paper and live), and the Learning Bot's Pick Trading tab. The boards below still show what's working at a flat $1. Nothing here changes live pick logic.</p></div>
+      <div class="hero-live"><div class="hero-live-label">Updated</div><div class="hero-refresh" style="font-size:15px;color:#fff;font-weight:800">${esc(D.updatedAt || "—")}</div><div class="hero-refresh">Race ${D.race || 0} started ${esc(D.startedAt || "—")}</div>
+        <div class="herobtns"><button type="button" class="refresh-now" id="refresh-now" aria-label="Refresh now">↻ Refresh</button></div>
+        <div class="hero-refresh">Auto-refreshes when new data is posted</div>
+      </div></div></header>
     ${scoreboardBlock()}
     <nav class="tabs" role="tablist">${["Race", "Open", "Settled", "Learned", "Rules", "Archive"].map((t, i) => `<button type="button" data-tab="${t}" aria-selected="${i === 0}">${t}${t === "Open" ? " (" + open.length + ")" : t === "Settled" ? " (" + done.length + ")" : ""}</button>`).join("")}</nav>
     <section data-panel="Race"><div class="card"><div class="card-kicker">Equity</div><div class="card-title">Kalshi vs Polymarket vs Optimal</div>${chart(D.equity)}</div><div class="grid3">${sideCard("kalshi", K)}${sideCard("poly", P)}${sideCard("optimal", O)}</div>${portfolio("kalshi", K, open, "Kalshi side · live bets")}${portfolio("poly", P, open, "Polymarket side · live bets")}${portfolio("optimal", O, open, "Optimal test lane · live bets")}</section>
@@ -336,4 +400,17 @@
     document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
     document.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.getAttribute("data-panel") !== b.getAttribute("data-tab"); });
   }));
+  const refreshBtn = document.getElementById("refresh-now");
+  if (refreshBtn) refreshBtn.addEventListener("click", () => {
+    refreshBtn.disabled = true;
+    refreshBtn.textContent = "Refreshing…";
+    location.reload();
+  });
+  setInterval(() => {
+    if (document.visibilityState === "hidden") return;
+    if (typeof window.__RELOAD !== "function") return;
+    window.__RELOAD().then((next) => {
+      if (next && next.ts && D.ts && next.ts > D.ts) location.reload();
+    }).catch(() => {});
+  }, 180000);
 })();

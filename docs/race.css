@@ -118,3 +118,30 @@ table.t tr.not-working td:first-child { box-shadow: inset 4px 0 0 #DC2626; }
 .pb-roi.pos{color:#34D399}.pb-roi.neg{color:#F87171}
 .pb-sub{font-size:12px;color:#8B95A8;font-variant-numeric:tabular-nums}
 .pb-note{font-size:12px;color:#8B95A8;margin:10px 0 0}
+
+
+/* —— All-records board (Dec 3 2026) —— */
+.records-board { margin: 0 0 4px; }
+.rec-group { margin-top: 10px; }
+.rec-table-wrap { background: #fff; border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; }
+table.rec-table { margin: 0; }
+table.rec-table th, table.rec-table td { padding: 10px 12px; vertical-align: top; }
+table.rec-table td.rec-wl { font-weight: 850; font-variant-numeric: tabular-nums; font-size: 16px; white-space: nowrap; }
+table.rec-table tr.rec-live-money { background: #FFFBEB; }
+table.rec-table tr.rec-starting { background: #FBFAFF; }
+table.rec-table tr.rec-retired td { color: #5B4B7A; }
+.rec-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.rec-link { font-weight: 850; text-decoration: none; color: inherit; }
+a.rec-link:hover { text-decoration: underline; }
+.rec-sub, .rec-unit { display: block; width: 100%; font-size: 11px; font-weight: 650; color: var(--muted); letter-spacing: 0; text-transform: none; margin-top: 2px; }
+.rec-starting { color: var(--muted); font-weight: 750; font-style: italic; }
+.rec-period { font-size: 13px; font-weight: 650; color: #1B1233; }
+.pill-real { display: inline-block; background: #FFEDD5; color: #9A3412; font-size: 10px; font-weight: 900; letter-spacing: 0.06em; border-radius: 999px; padding: 3px 8px; }
+.pill-retired { display: inline-block; background: #F1F5F9; color: #475569; font-size: 10px; font-weight: 800; letter-spacing: 0.04em; border-radius: 999px; padding: 3px 8px; }
+.herobtns { display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end; }
+button.refresh-now { min-height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: #7C3AED; color: #fff; font: 800 14px inherit; cursor: pointer; white-space: nowrap; }
+button.refresh-now:disabled { opacity: 0.7; }
+@media (max-width: 860px) {
+  table.rec-table th:nth-child(3), table.rec-table td:nth-child(3) { display: none; }
+  .herobtns { justify-content: flex-start; }
+}

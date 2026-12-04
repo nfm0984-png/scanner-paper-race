@@ -1480,7 +1480,7 @@ def side_summary(state, side, log_rows, agg, weights, info, notes):
     }
 
 
-def daily_review(state, summaries, now, published=None):
+def daily_review(state, summaries, now, published=None, all_records=None):
     today = datetime.fromtimestamp(now, PT).date()
     cut24 = now - 86400
     out = {"generatedAt": pt_str(now), "ts": now, "race": state.get("race", 0), "raceStarted": pt_str(state.get("startedAt")),
@@ -1514,6 +1514,12 @@ def daily_review(state, summaries, now, published=None):
             out["published"] = _pb.public_review(published)
         except Exception:
             out["published"] = {"leader": published.get("leader"), "gap": published.get("gap")}
+    if all_records:
+        try:
+            import scanner_records as _sr
+            out["allRecords"] = _sr.public_review(all_records)
+        except Exception:
+            out["allRecords"] = {"updatedAt": all_records.get("updatedAt")}
     return out
 
 
@@ -1731,15 +1737,26 @@ def main():
     summaries = {side: side_summary(state, side, log_rows, learn[side][1], learn[side][0], infos[side], notes) for side in LANES}
     for side, s in summaries.items():
         s.update(race_form(state, side, now))
+    def _fetch(repo, path, timeout=25):
+        return http_json(raw_url(repo, path), timeout=max(int(timeout or 25), 25))
     published = {}
     try:
         import published_board as _pb
-        def _fetch(repo, path, timeout=25):
-            return http_json(raw_url(repo, path), timeout=max(int(timeout or 25), 25))
         published = _pb.build(now=now, fetch=_fetch)
     except Exception as e:
         print("published board skipped:", type(e).__name__, flush=True)
         published = {}
+    all_records = {}
+    try:
+        import scanner_records as _sr
+        all_records = _sr.build(
+            now=now, fetch=_fetch, passcode=pw, published=published,
+            sides=summaries, started_at=pt_str(state.get("startedAt")),
+            race_no=state.get("race", 0),
+        )
+    except Exception as e:
+        print("all records skipped:", type(e).__name__, flush=True)
+        all_records = {}
     trades = sorted(state["trades"], key=lambda t: (t["status"] != "open", -(t.get("settledAt") or t["openedAt"])))
     dash = {
         "updatedAt": pt_str(now), "ts": now, "startedAt": pt_str(state["startedAt"]), "startBalance": START_BAL,
@@ -1759,11 +1776,11 @@ def main():
                               "stakeMax": LANES["optimal"]["stakeMax"], "demote": sorted(DEMOTE_CAPPERS)}},
         "thisTick": {"entered": len(entered), "combos": len(combos), "settled": len(settled), "cashouts": len(cashed)},
         "cashoutHelper": helper_metric(state, log_rows),
-        "published": published,
+        "published": published, "allRecords": all_records,
         "race": state.get("race", 0), "archives": [archive_view(a) for a in reversed(state.get("archive") or [])],
         "combosNow": [trade_view(t) for t in combos],
     }
-    review = daily_review(state, summaries, now, published=published)
+    review = daily_review(state, summaries, now, published=published, all_records=all_records)
     os.makedirs(DATA, exist_ok=True)
     save_private(STATE_PATH, state, gate, pw)
     save_private(LOG_PATH, log_rows, gate, pw)
