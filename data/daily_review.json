@@ -1,6 +1,6 @@
 {
- "generatedAt": "Fri Dec 4 \u00b7 5:23 PM PT",
- "ts": 1796433826,
+ "generatedAt": "Fri Dec 4 \u00b7 5:56 PM PT",
+ "ts": 1796435765,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -167,7 +167,7 @@
    "name": "Polymarket Scanner",
    "mode": "full",
    "equity": 101.42,
-   "cash": 29.93,
+   "cash": 26.23,
    "change": 1.42,
    "record": {
     "n": 112,
@@ -199,7 +199,7 @@
     "pnl": 1.42,
     "roi": 0.5
    },
-   "open": 25,
+   "open": 27,
    "today": {
     "n": 2,
     "w": 0,
@@ -1936,7 +1936,7 @@
   "mostPrecise": "Polymarket Scanner"
  },
  "allRecords": {
-  "updatedAt": "Fri Dec 4 \u00b7 5:23 PM PT",
+  "updatedAt": "Fri Dec 4 \u00b7 5:56 PM PT",
   "freshStart": {
    "ts": 1796400900,
    "pt": "Fri Dec 4, 8:15 AM PT",
@@ -2056,8 +2056,8 @@
     "status": "live",
     "w": 0,
     "l": 2,
-    "pending": 20,
-    "n": 22,
+    "pending": 22,
+    "n": 24,
     "winRate": 0.0,
     "pnl": -5.71,
     "unit": "$100 paper race (bankroll not reset)",
