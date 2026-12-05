@@ -1,6 +1,6 @@
 {
- "generatedAt": "Sat Dec 5 \u00b7 4:17 AM PT",
- "ts": 1796473067,
+ "generatedAt": "Sat Dec 5 \u00b7 5:02 AM PT",
+ "ts": 1796475728,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -345,6 +345,15 @@
      "active": true
     },
     {
+     "feature": "sport:Esports",
+     "n": 48,
+     "w": 31,
+     "l": 17,
+     "meanRoi": 0.144,
+     "weight": 1.051,
+     "active": true
+    },
+    {
      "feature": "band:80\u201389\u00a2",
      "n": 15,
      "w": 15,
@@ -354,21 +363,12 @@
      "active": true
     },
     {
-     "feature": "sport:Esports",
-     "n": 47,
-     "w": 30,
-     "l": 17,
-     "meanRoi": 0.126,
-     "weight": 1.044,
-     "active": true
-    },
-    {
      "feature": "band:40\u201354\u00a2",
-     "n": 150,
-     "w": 78,
+     "n": 151,
+     "w": 79,
      "l": 72,
-     "meanRoi": 0.085,
-     "weight": 1.038,
+     "meanRoi": 0.091,
+     "weight": 1.04,
      "active": true
     },
     {
@@ -2120,7 +2120,7 @@
   "mostPrecise": "Polymarket Scanner"
  },
  "allRecords": {
-  "updatedAt": "Sat Dec 5 \u00b7 4:17 AM PT",
+  "updatedAt": "Sat Dec 5 \u00b7 5:02 AM PT",
   "freshStart": {
    "ts": 1796400900,
    "pt": "Fri Dec 4, 8:15 AM PT",
@@ -2273,14 +2273,14 @@
     "subtitle": "Version 2.2",
     "status": "live",
     "w": 41,
-    "l": 13,
+    "l": 14,
     "pending": 0,
-    "n": 54,
-    "winRate": 75.9,
-    "pnl": 95.31,
+    "n": 55,
+    "winRate": 74.5,
+    "pnl": 87.9,
     "unit": "$100 paper",
     "period": "since Nov 29, 2026 \u00b7 running since start (not reset)",
-    "equity": 195.31,
+    "equity": 187.9,
     "note": "STRICT + FAIR VALUE \u00b7 v24"
    },
    {
@@ -2290,14 +2290,14 @@
     "subtitle": "Version 1 (Live mirror, paper)",
     "status": "live",
     "w": 2,
-    "l": 1,
+    "l": 2,
     "pending": 0,
-    "n": 3,
-    "winRate": 66.7,
-    "pnl": 1.39,
+    "n": 4,
+    "winRate": 50.0,
+    "pnl": -4.78,
     "unit": "$100 paper",
     "period": "since Dec 4, 2026 \u00b7 running since start (not reset)",
-    "equity": 51.39,
+    "equity": 45.22,
     "note": "LIVE MIRROR \u00b7 $6 \u00b7 +3\u00a2 FILL"
    },
    {
@@ -2307,14 +2307,14 @@
     "subtitle": "Real money \u00b7 $50 baseline",
     "status": "live-money",
     "w": 4,
-    "l": 1,
+    "l": 2,
     "pending": 0,
-    "n": 5,
-    "winRate": 80.0,
-    "pnl": 6.23,
+    "n": 6,
+    "winRate": 66.7,
+    "pnl": 2.47,
     "unit": "$50 baseline",
     "period": "since Dec 3, 3:11 PM PT \u00b7 running since start (not reset)",
-    "equity": 56.23,
+    "equity": 52.47,
     "note": "A 22\u00a2 test fill (\u2212$0.23) is listed as TEST, not in this record."
    },
    {
