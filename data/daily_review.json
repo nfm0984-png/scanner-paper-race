@@ -1,6 +1,6 @@
 {
- "generatedAt": "Fri Dec 4 \u00b7 6:42 PM PT",
- "ts": 1796438568,
+ "generatedAt": "Fri Dec 4 \u00b7 7:26 PM PT",
+ "ts": 1796441176,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -166,18 +166,18 @@
   "poly": {
    "name": "Polymarket Scanner",
    "mode": "full",
-   "equity": 101.42,
+   "equity": 96.2,
    "cash": 26.23,
-   "change": 1.42,
+   "change": -3.8,
    "record": {
-    "n": 112,
+    "n": 114,
     "w": 35,
-    "l": 77,
+    "l": 79,
     "p": 0,
     "co": 6,
-    "staked": 275.67,
-    "pnl": 1.42,
-    "roi": 0.5
+    "staked": 280.89,
+    "pnl": -3.8,
+    "roi": -1.4
    },
    "singles": {
     "n": 0,
@@ -190,45 +190,45 @@
     "roi": null
    },
    "combos": {
-    "n": 112,
+    "n": 114,
     "w": 35,
-    "l": 77,
+    "l": 79,
     "p": 0,
     "co": 6,
-    "staked": 275.67,
-    "pnl": 1.42,
-    "roi": 0.5
+    "staked": 280.89,
+    "pnl": -3.8,
+    "roi": -1.4
    },
-   "open": 27,
+   "open": 25,
    "today": {
-    "n": 2,
+    "n": 4,
     "w": 0,
-    "l": 2,
+    "l": 4,
     "p": 0,
     "co": 0,
-    "staked": 5.71,
-    "pnl": -5.71,
+    "staked": 10.93,
+    "pnl": -10.93,
     "roi": -100.0
    },
    "last24h": {
-    "n": 11,
+    "n": 13,
     "w": 2,
-    "l": 9,
+    "l": 11,
     "p": 0,
     "co": 0,
-    "staked": 28.08,
-    "pnl": -14.51,
-    "roi": -51.7
+    "staked": 33.3,
+    "pnl": -19.73,
+    "roi": -59.2
    },
    "last7rec": {
-    "n": 112,
+    "n": 114,
     "w": 35,
-    "l": 77,
+    "l": 79,
     "p": 0,
     "co": 6,
-    "staked": 275.67,
-    "pnl": 1.42,
-    "roi": 0.5
+    "staked": 280.89,
+    "pnl": -3.8,
+    "roi": -1.4
    },
    "last7": [
     {
@@ -298,20 +298,20 @@
      "date": "2026-12-03"
     },
     {
-     "n": 2,
+     "n": 4,
      "w": 0,
-     "l": 2,
+     "l": 4,
      "p": 0,
      "co": 0,
-     "staked": 5.71,
-     "pnl": -5.71,
+     "staked": 10.93,
+     "pnl": -10.93,
      "roi": -100.0,
      "date": "2026-12-04"
     }
    ],
    "streak": {
     "result": "L",
-    "n": 2
+    "n": 4
    },
    "byDouble": {},
    "bySport": {},
@@ -381,12 +381,12 @@
      "active": true
     },
     {
-     "feature": "double:yes",
-     "n": 111,
-     "w": 66,
-     "l": 45,
-     "meanRoi": 0.065,
-     "weight": 1.027,
+     "feature": "band:55\u201369\u00a2",
+     "n": 65,
+     "w": 36,
+     "l": 29,
+     "meanRoi": -0.071,
+     "weight": 0.973,
      "active": true
     }
    ],
@@ -490,6 +490,24 @@
      "result": "loss",
      "pnl": -2.3,
      "double": false
+    },
+    {
+     "label": "Islanders + Gabriel Santos",
+     "kind": "combo",
+     "sport": "NHL/UFC/MMA",
+     "entry": 0.2773,
+     "result": "loss",
+     "pnl": -2.03,
+     "double": false
+    },
+    {
+     "label": "Islanders + BIG",
+     "kind": "combo",
+     "sport": "Esports/NHL",
+     "entry": 0.29,
+     "result": "loss",
+     "pnl": -3.19,
+     "double": true
     }
    ]
   },
@@ -779,7 +797,7 @@
   }
  ],
  "leader": "Kalshi Scanner",
- "gap": 0.75,
+ "gap": 5.97,
  "cashoutHelper": {
   "rule": "lock-profit: one leg won, combo >= 1.5x cost, last leg down 8c to <= 60c",
   "sold": 6,
@@ -1665,22 +1683,22 @@
    "name": "Precision Scanner",
    "all": {
     "n": 9,
-    "w": 1,
-    "l": 1,
-    "pending": 7,
-    "pnl": -0.15,
-    "staked": 2.0,
-    "roi": -7.4,
+    "w": 2,
+    "l": 2,
+    "pending": 5,
+    "pnl": -0.11,
+    "staked": 4.0,
+    "roi": -2.7,
     "verdict": "not-working"
    },
    "today": {
     "n": 9,
-    "w": 1,
-    "l": 1,
-    "pending": 7,
-    "pnl": -0.15,
-    "staked": 2.0,
-    "roi": -7.4,
+    "w": 2,
+    "l": 2,
+    "pending": 5,
+    "pnl": -0.11,
+    "staked": 4.0,
+    "roi": -2.7,
     "verdict": "not-working"
    },
    "yesterday": {
@@ -1695,34 +1713,34 @@
    },
    "week": {
     "n": 9,
-    "w": 1,
-    "l": 1,
-    "pending": 7,
-    "pnl": -0.15,
-    "staked": 2.0,
-    "roi": -7.4,
+    "w": 2,
+    "l": 2,
+    "pending": 5,
+    "pnl": -0.11,
+    "staked": 4.0,
+    "roi": -2.7,
     "verdict": "not-working"
    },
    "byTab": [
     {
      "n": 6,
-     "w": 1,
+     "w": 2,
      "l": 0,
-     "pending": 5,
-     "pnl": 0.85,
-     "staked": 1.0,
-     "roi": 85.2,
+     "pending": 4,
+     "pnl": 1.89,
+     "staked": 2.0,
+     "roi": 94.6,
      "verdict": "thin",
      "label": "e-lead"
     },
     {
      "n": 2,
      "w": 0,
-     "l": 0,
-     "pending": 2,
-     "pnl": null,
-     "staked": 0.0,
-     "roi": null,
+     "l": 1,
+     "pending": 1,
+     "pnl": -1.0,
+     "staked": 1.0,
+     "roi": -100.0,
      "verdict": "thin",
      "label": "Single proven whale"
     },
@@ -1763,12 +1781,12 @@
     },
     {
      "n": 2,
-     "w": 0,
-     "l": 0,
-     "pending": 2,
-     "pnl": null,
-     "staked": 0.0,
-     "roi": null,
+     "w": 1,
+     "l": 1,
+     "pending": 0,
+     "pnl": 0.04,
+     "staked": 2.0,
+     "roi": 2.0,
      "verdict": "thin",
      "label": "NBA"
     },
@@ -1809,12 +1827,12 @@
    "byBand": [
     {
      "n": 7,
-     "w": 1,
-     "l": 1,
-     "pending": 5,
-     "pnl": -0.15,
-     "staked": 2.0,
-     "roi": -7.4,
+     "w": 2,
+     "l": 2,
+     "pending": 3,
+     "pnl": -0.11,
+     "staked": 4.0,
+     "roi": -2.7,
      "verdict": "thin",
      "label": "40\u201354\u00a2"
     },
@@ -1844,12 +1862,12 @@
    "byAgree": [
     {
      "n": 9,
-     "w": 1,
-     "l": 1,
-     "pending": 7,
-     "pnl": -0.15,
-     "staked": 2.0,
-     "roi": -7.4,
+     "w": 2,
+     "l": 2,
+     "pending": 5,
+     "pnl": -0.11,
+     "staked": 4.0,
+     "roi": -2.7,
      "verdict": "not-working",
      "label": "Single capper"
     }
@@ -1857,12 +1875,12 @@
    "byKind": [
     {
      "n": 9,
-     "w": 1,
-     "l": 1,
-     "pending": 7,
-     "pnl": -0.15,
-     "staked": 2.0,
-     "roi": -7.4,
+     "w": 2,
+     "l": 2,
+     "pending": 5,
+     "pnl": -0.11,
+     "staked": 4.0,
+     "roi": -2.7,
      "verdict": "not-working",
      "label": "Singles"
     }
@@ -1936,12 +1954,12 @@
     },
     {
      "n": 9,
-     "w": 1,
-     "l": 1,
-     "pending": 7,
-     "pnl": -0.15,
-     "staked": 2.0,
-     "roi": -7.4,
+     "w": 2,
+     "l": 2,
+     "pending": 5,
+     "pnl": -0.11,
+     "staked": 4.0,
+     "roi": -2.7,
      "verdict": "not-working",
      "date": "2026-12-04"
     }
@@ -1954,12 +1972,12 @@
    "notWorking": [
     {
      "n": 9,
-     "w": 1,
-     "l": 1,
-     "pending": 7,
-     "pnl": -0.15,
-     "staked": 2.0,
-     "roi": -7.4,
+     "w": 2,
+     "l": 2,
+     "pending": 5,
+     "pnl": -0.11,
+     "staked": 4.0,
+     "roi": -2.7,
      "verdict": "not-working",
      "label": "Singles"
     }
@@ -1967,8 +1985,8 @@
    "counts": {
     "raw": 9,
     "unique": 9,
-    "graded": 2,
-    "pending": 7
+    "graded": 4,
+    "pending": 5
    },
    "unit": "Flat $1 at the first-shown Kalshi price",
    "official": {
@@ -2004,18 +2022,18 @@
    },
    {
     "name": "Precision Scanner",
-    "w": 1,
-    "l": 1,
-    "graded": 2,
-    "pnl": -0.15,
-    "roi": -7.4,
+    "w": 2,
+    "l": 2,
+    "graded": 4,
+    "pnl": -0.11,
+    "roi": -2.7,
     "verdict": "not-working"
    }
   ],
   "mostPrecise": "Polymarket Scanner"
  },
  "allRecords": {
-  "updatedAt": "Fri Dec 4 \u00b7 6:42 PM PT",
+  "updatedAt": "Fri Dec 4 \u00b7 7:26 PM PT",
   "freshStart": {
    "ts": 1796400900,
    "pt": "Fri Dec 4, 8:15 AM PT",
@@ -2031,12 +2049,12 @@
     "name": "Kalshi Scanner",
     "subtitle": "Learning Bot pre-screen \u00b7 own feed only \u00b7 rules v1",
     "status": "live",
-    "w": 0,
-    "l": 1,
-    "pending": 4,
+    "w": 1,
+    "l": 2,
+    "pending": 2,
     "n": 5,
-    "winRate": 0.0,
-    "pnl": -3.7,
+    "winRate": 33.3,
+    "pnl": -3.67,
     "unit": "$4 paper per passed pick",
     "period": "since Fri Dec 4, 8:15 AM PT",
     "equity": null,
@@ -2065,12 +2083,12 @@
     "name": "Kalshi Scanner \u00b7 raw ledger",
     "subtitle": "Every pick the live site showed, flat $1",
     "status": "live",
-    "w": 1,
-    "l": 1,
-    "pending": 7,
+    "w": 2,
+    "l": 2,
+    "pending": 5,
     "n": 9,
     "winRate": 50.0,
-    "pnl": -0.15,
+    "pnl": -0.11,
     "unit": "flat $1 at first-shown ask",
     "period": "since Fri Dec 4, 8:15 AM PT",
     "equity": null,
@@ -2134,11 +2152,11 @@
     "subtitle": "Copies the Polymarket Scanner",
     "status": "live",
     "w": 0,
-    "l": 2,
-    "pending": 22,
+    "l": 4,
+    "pending": 20,
     "n": 24,
     "winRate": 0.0,
-    "pnl": -5.71,
+    "pnl": -10.93,
     "unit": "$100 paper race (bankroll not reset)",
     "period": "since Fri Dec 4, 8:15 AM PT",
     "equity": null,
@@ -2218,12 +2236,12 @@
     "name": "Learning Bot \u00b7 Pick Trading",
     "subtitle": "Combined total of the two feed rows above (paper only, no Kalshi key)",
     "status": "live",
-    "w": 0,
-    "l": 1,
-    "pending": 5,
+    "w": 1,
+    "l": 2,
+    "pending": 3,
     "n": 6,
-    "winRate": 0.0,
-    "pnl": -3.7,
+    "winRate": 33.3,
+    "pnl": -3.67,
     "unit": "$4 paper per passed pick",
     "period": "since Fri Dec 4, 8:15 AM PT",
     "equity": null,
