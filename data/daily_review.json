@@ -1,6 +1,6 @@
 {
- "generatedAt": "Sat Dec 5 \u00b7 5:02 AM PT",
- "ts": 1796475728,
+ "generatedAt": "Sat Dec 5 \u00b7 5:34 AM PT",
+ "ts": 1796477694,
  "race": 2,
  "raceStarted": "Sun Nov 29 \u00b7 10:53 AM PT",
  "rules": "combo-only (2 legs), best pairs, ride to settlement",
@@ -166,18 +166,18 @@
   "poly": {
    "name": "Polymarket Scanner",
    "mode": "full",
-   "equity": 84.82,
-   "cash": 12.59,
-   "change": -15.18,
+   "equity": 88.14,
+   "cash": 17.76,
+   "change": -11.86,
    "record": {
-    "n": 119,
-    "w": 35,
+    "n": 120,
+    "w": 36,
     "l": 84,
     "p": 0,
-    "co": 6,
-    "staked": 292.27,
-    "pnl": -15.18,
-    "roi": -5.2
+    "co": 7,
+    "staked": 294.12,
+    "pnl": -11.86,
+    "roi": -4.0
    },
    "singles": {
     "n": 0,
@@ -190,45 +190,45 @@
     "roi": null
    },
    "combos": {
-    "n": 119,
-    "w": 35,
+    "n": 120,
+    "w": 36,
     "l": 84,
     "p": 0,
-    "co": 6,
-    "staked": 292.27,
-    "pnl": -15.18,
-    "roi": -5.2
+    "co": 7,
+    "staked": 294.12,
+    "pnl": -11.86,
+    "roi": -4.0
    },
-   "open": 26,
+   "open": 25,
    "today": {
-    "n": 1,
-    "w": 0,
+    "n": 2,
+    "w": 1,
     "l": 1,
     "p": 0,
-    "co": 0,
-    "staked": 3.0,
-    "pnl": -3.0,
-    "roi": -100.0
+    "co": 1,
+    "staked": 4.85,
+    "pnl": 0.32,
+    "roi": 6.6
    },
    "last24h": {
-    "n": 9,
-    "w": 0,
+    "n": 10,
+    "w": 1,
     "l": 9,
     "p": 0,
-    "co": 0,
-    "staked": 22.31,
-    "pnl": -22.31,
-    "roi": -100.0
+    "co": 1,
+    "staked": 24.16,
+    "pnl": -18.99,
+    "roi": -78.6
    },
    "last7rec": {
-    "n": 119,
-    "w": 35,
+    "n": 120,
+    "w": 36,
     "l": 84,
     "p": 0,
-    "co": 6,
-    "staked": 292.27,
-    "pnl": -15.18,
-    "roi": -5.2
+    "co": 7,
+    "staked": 294.12,
+    "pnl": -11.86,
+    "roi": -4.0
    },
    "last7": [
     {
@@ -298,20 +298,20 @@
      "date": "2026-12-04"
     },
     {
-     "n": 1,
-     "w": 0,
+     "n": 2,
+     "w": 1,
      "l": 1,
      "p": 0,
-     "co": 0,
-     "staked": 3.0,
-     "pnl": -3.0,
-     "roi": -100.0,
+     "co": 1,
+     "staked": 4.85,
+     "pnl": 0.32,
+     "roi": 6.6,
      "date": "2026-12-05"
     }
    ],
    "streak": {
-    "result": "L",
-    "n": 9
+    "result": "W",
+    "n": 1
    },
    "byDouble": {},
    "bySport": {},
@@ -463,6 +463,15 @@
      "result": "loss",
      "pnl": -3.19,
      "double": true
+    },
+    {
+     "label": "Aurora Gaming + North Dakota State Bison +4.5",
+     "kind": "combo",
+     "sport": "Esports/NCAAF",
+     "entry": 0.1476,
+     "result": "cashout",
+     "pnl": 3.32,
+     "double": false
     },
     {
      "label": "Over 2.5 + Nemiga",
@@ -761,19 +770,19 @@
   }
  ],
  "leader": "Kalshi Scanner",
- "gap": 17.35,
+ "gap": 14.03,
  "cashoutHelper": {
   "rule": "lock-profit: one leg won, combo >= 1.5x cost, last leg down 8c to <= 60c",
-  "sold": 6,
-  "soldPnl": 7.0,
+  "sold": 7,
+  "soldPnl": 10.32,
   "heldWouldBe": {
    "win": 2,
    "loss": 4,
    "push": 0,
-   "pending": 0
+   "pending": 1
   },
   "heldPnl": 8.95,
-  "netVsHold": -1.95
+  "netVsHold": 1.37
  },
  "published": {
   "note": "Fresh start: only picks first shown at or after Fri Dec 4, 8:15 AM PT count. Every unique contract the scanners published, graded at flat $1 at the first-shown Kalshi price. Does not change which picks the scanners show or how the paper race bets. Official Polymarket daily cards use the same units \u00d7 $100; the official row keeps those published dollars and also shows the $1 equivalent. Coming Up and Ranked share the same Kalshi published pool. Polymarket history is tagged with the scan list at the time (Top 20, Fun, and the older lists). Capper rows can count a shared pick more than once.",
@@ -2120,7 +2129,7 @@
   "mostPrecise": "Polymarket Scanner"
  },
  "allRecords": {
-  "updatedAt": "Sat Dec 5 \u00b7 5:02 AM PT",
+  "updatedAt": "Sat Dec 5 \u00b7 5:34 AM PT",
   "freshStart": {
    "ts": 1796400900,
    "pt": "Fri Dec 4, 8:15 AM PT",
@@ -2238,12 +2247,12 @@
     "name": "Paper race \u00b7 Polymarket side",
     "subtitle": "Copies the Polymarket Scanner",
     "status": "live",
-    "w": 0,
+    "w": 1,
     "l": 7,
-    "pending": 23,
+    "pending": 22,
     "n": 30,
-    "winRate": 0.0,
-    "pnl": -18.03,
+    "winRate": 12.5,
+    "pnl": -14.71,
     "unit": "$100 paper race (bankroll not reset)",
     "period": "since Fri Dec 4, 8:15 AM PT",
     "equity": null,
